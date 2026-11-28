@@ -8,6 +8,7 @@ import { summerTrailsPartners } from "../data/partners.js";
 import RouteCard from "../components/RouteCard.jsx";
 import ChallengeTeaser from "../components/ChallengeTeaser.jsx";
 import ExpandableText from "../components/ExpandableText.jsx";
+import MstDescription from "../components/MstDescription.jsx";
 import RouteAccordionList from "../components/RouteAccordionList.jsx";
 import useMediaQuery from "../lib/useMediaQuery.js";
 
@@ -53,10 +54,8 @@ export default function MediasSummerTrails() {
           <h2 className="font-display text-2xl font-black uppercase mb-4">
             Despre<span className="text-trail">.</span>
           </h2>
-          <ExpandableText>
-            <p className="text-ink/70 leading-relaxed">
-              Informații noi în curând...
-            </p>
+          <ExpandableText collapsedHeight={260}>
+            <MstDescription />
           </ExpandableText>
         </section>
   

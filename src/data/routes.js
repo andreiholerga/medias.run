@@ -162,7 +162,7 @@ Este un traseu variat, cu peisaje frumoase și porțiuni tehnice, ideal pentru a
 export const summerTrailsRoutes = [
   {
     id: 1,
-    name: "24K",
+    name: "Cursa Regină",
     tag: "24 KM • TRAIL",
     km: 24,
     elevation: 684,
@@ -173,7 +173,7 @@ export const summerTrailsRoutes = [
   },
   {
     id: 2,
-    name: "12K",
+    name: "Cursa Celor Ambițioși",
     tag: "12 KM • TRAIL",
     km: 12,
     elevation: 348,
@@ -184,7 +184,7 @@ export const summerTrailsRoutes = [
   },
   {
     id: 3,
-    name: "6.5K",
+    name: "Cursa Scurtă",
     tag: "6.5 KM • TRAIL",
     km: 6.5,
     elevation: 155,
