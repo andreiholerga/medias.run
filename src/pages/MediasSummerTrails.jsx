@@ -7,10 +7,15 @@ import { summerTrailsOrganizers } from "../data/partners.js";
 import { summerTrailsPartners } from "../data/partners.js";
 import RouteCard from "../components/RouteCard.jsx";
 import ChallengeTeaser from "../components/ChallengeTeaser.jsx";
+import ExpandableText from "../components/ExpandableText.jsx";
+import RouteAccordionList from "../components/RouteAccordionList.jsx";
+import useMediaQuery from "../lib/useMediaQuery.js";
 
 const EVENT_DATE = new Date("June 19, 2027 09:30:00");
 
 export default function MediasSummerTrails() {
+  const isMobile = useMediaQuery("(max-width: 767px)");
+
   return (
     <main className="bg-[#fadfce]">
       <title>Mediaș Summer Trails | MST 2027</title>
@@ -48,20 +53,26 @@ export default function MediasSummerTrails() {
           <h2 className="font-display text-2xl font-black uppercase mb-4">
             Despre<span className="text-trail">.</span>
           </h2>
-          <p className="text-ink/70 leading-relaxed">
-            Informații noi în curând...
-          </p>
+          <ExpandableText>
+            <p className="text-ink/70 leading-relaxed">
+              Informații noi în curând...
+            </p>
+          </ExpandableText>
         </section>
   
         <section className="max-w-5xl mx-auto px-6 pb-16">
           <h2 className="font-display text-2xl font-black uppercase mb-6">
             Trasee<span className="text-trail">.</span>
           </h2>
+          {isMobile ? (
+            <RouteAccordionList routes={summerTrailsRoutes} />
+          ) : (
             <div className="grid sm:grid-cols-2 lg:grid-cols-2 gap-5">
-            {summerTrailsRoutes.map((route) => (
-              <RouteCard key={route.id} route={route} />
-            ))}
-          </div>
+              {summerTrailsRoutes.map((route) => (
+                <RouteCard key={route.id} route={route} />
+              ))}
+            </div>
+          )}
         </section>
 
       <TopoDivider />
