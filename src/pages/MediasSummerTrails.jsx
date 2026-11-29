@@ -12,6 +12,9 @@ import MstDescription from "../components/MstDescription.jsx";
 import RouteAccordionList from "../components/RouteAccordionList.jsx";
 import useMediaQuery from "../lib/useMediaQuery.js";
 
+// Pune aici linkul către site-ul de înscrieri
+const REGISTER_URL = "#";
+
 const EVENT_DATE = new Date("June 19, 2027 09:30:00");
 
 export default function MediasSummerTrails() {
@@ -42,9 +45,14 @@ export default function MediasSummerTrails() {
           19 Iunie 2027
         </h2>
         <br></br>
-        <h2 className="font-display text-2xl md:text-3xl text-[#ff751f] mb-2">
-          Start înscrieri MST: 7 Decembrie 2026
-        </h2>
+        <a
+          href={REGISTER_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-2 bg-[#ff751f] text-ink font-display font-bold uppercase tracking-wide text-lg md:text-xl px-10 py-4 hover:bg-ink hover:text-paper transition-colors"
+        >
+          Înscrie-te acum →
+        </a>
       </section>
       
       <ChallengeTeaser />
