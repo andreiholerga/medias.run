@@ -5,11 +5,14 @@ import HighFiveButton from "../components/HighFiveButton.jsx";
 import TopoDivider from "../components/TopoDivider.jsx";
 import {events, brhEvents} from "../data/events.js";
 import ChallengeTeaser from "../components/ChallengeTeaser.jsx";
+import MstBanner from "../components/MstBanner.jsx";
 
 export default function Home() {
   return (
     <main>
       <title>Binderbubi Run & Hike | Mediaș</title>
+      <MstBanner />
+
       {/* HERO */}
       <section className="relative h-[85vh] min-h-[480px] flex items-end overflow-hidden">
         <img
