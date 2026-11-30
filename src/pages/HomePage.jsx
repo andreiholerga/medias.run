@@ -8,7 +8,6 @@ import ArticleCard from "../features/articles/ArticleCard.jsx";
 import api from "../services/api.js";
 import HighFiveButton from "../components/shared/HighFiveButton.jsx";
 import ChallengeTeaser from "../components/shared/ChallengeTeaser.jsx";
-import MstBanner from "../components/shared/MstBanner.jsx";
 import Formular230 from "../components/shared/Formular230.jsx";
 import SectionHeader from "../components/ui/SectionHeader.jsx";
 import TopoDivider from "../components/ui/TopoDivider.jsx";
@@ -64,8 +63,6 @@ export default function HomePage() {
 
   return (
     <div>
-      <MstBanner />
-
       {/* HERO */}
       <section className="relative min-h-[76vh] md:min-h-[82vh] flex items-end overflow-hidden bg-ink">
         <img

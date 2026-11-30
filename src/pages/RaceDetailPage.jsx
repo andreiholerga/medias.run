@@ -193,7 +193,7 @@ export default function RaceDetailPage() {
           <h2 className="font-display text-3xl font-black uppercase mb-5">
             Despre eveniment<span className="text-trail">.</span>
           </h2>
-          <div className="bg-white border border-ink/10 p-6 md:p-10">
+          <div className="bg-white border border-ink/10 p-6 md:p-10 overflow-hidden">
             <MarkdownContent content={race.description} />
           </div>
         </section>
@@ -235,7 +235,7 @@ export default function RaceDetailPage() {
               </a>
             )}
           </div>
-          <div className="bg-white border border-ink/10 p-6 md:p-10">
+          <div className="bg-white border border-ink/10 p-6 md:p-10 overflow-hidden">
             <MarkdownContent content={race.rules} />
           </div>
         </section>

@@ -103,11 +103,11 @@ export default function ArticleDetailPage() {
           </span>
         </div>
 
-        <h1 className="font-display text-4xl md:text-6xl font-black uppercase leading-[0.98] text-ink mb-4">
+        <h1 className="font-display text-4xl md:text-6xl font-black uppercase leading-[0.98] text-ink mb-4 break-words [overflow-wrap:anywhere]">
           {article.title}
         </h1>
         {article.excerpt && (
-          <p className="text-lg md:text-xl text-ink/70 leading-relaxed">{article.excerpt}</p>
+          <p className="text-lg md:text-xl text-ink/70 leading-relaxed break-words [overflow-wrap:anywhere]">{article.excerpt}</p>
         )}
       </header>
 
@@ -121,7 +121,7 @@ export default function ArticleDetailPage() {
         </div>
       )}
 
-      <div className="bg-white border border-ink/10 p-6 md:p-10">
+      <div className="bg-white border border-ink/10 p-6 md:p-10 overflow-hidden">
         <MarkdownContent content={article.content} />
       </div>
 

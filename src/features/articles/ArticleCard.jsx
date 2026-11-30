@@ -33,11 +33,11 @@ export default function ArticleCard({ article }) {
           <Calendar className="w-3.5 h-3.5 text-trail/80" />
           {formatShortDateRo(article.published_at)}
         </p>
-        <h2 className="font-display font-bold text-2xl leading-tight text-ink group-hover:text-trail transition-colors mb-2">
+        <h2 className="font-display font-bold text-2xl leading-tight text-ink group-hover:text-trail transition-colors mb-2 break-words [overflow-wrap:anywhere]">
           {article.title}
         </h2>
         {article.excerpt && (
-          <p className="text-sm text-ink/70 leading-relaxed line-clamp-3 mb-4">{article.excerpt}</p>
+          <p className="text-sm text-ink/70 leading-relaxed line-clamp-3 mb-4 break-words [overflow-wrap:anywhere]">{article.excerpt}</p>
         )}
         <span className="mt-auto inline-flex items-center gap-1.5 font-display font-bold uppercase text-xs tracking-wide text-trail">
           Citește articolul
