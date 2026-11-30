@@ -13,6 +13,7 @@ const STATS = [
   ["∞", "Speranță"],
 ];
 
+
 function DonationTeam({ name, current, goal, moneyRaised, moneyGoal, href }) {
   const pct = Math.min(100, Math.round((current / goal) * 100));
   return (
