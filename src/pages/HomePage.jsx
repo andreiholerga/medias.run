@@ -41,7 +41,7 @@ const HIGHLIGHTS = [
 
 export default function HomePage() {
   usePageMeta({
-    title: "Binderbubi Running Mediaș | Alergare și Comunitate în Mediaș",
+    title: "Binderbubi Backyard Running | Alergare și Comunitate în Mediaș",
   });
 
   const dynamicRaces = useDynamicRaces();
@@ -80,7 +80,7 @@ export default function HomePage() {
           <h1 className="font-display text-[13vw] sm:text-7xl md:text-8xl leading-[0.88] font-black uppercase text-paper mb-5 max-w-4xl">
             Binderbubi
             <br />
-            <span className="text-trail-light">Running Mediaș</span>
+            <span className="text-trail-light">Backyard Running</span>
           </h1>
           <p className="text-paper/85 max-w-xl text-base md:text-lg leading-relaxed mb-8">
             O comunitate unită de pasiune, energie și dorința de a face bine prin sport. Alergări
