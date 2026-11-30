@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ExternalLink,
   FileUp,
+  History,
   ImagePlus,
   MapPin,
   Pencil,
@@ -14,9 +15,17 @@ import {
 } from "lucide-react";
 import api from "../../services/api.js";
 import RichMarkdownEditor from "./RichMarkdownEditor.jsx";
+import AutosaveStatusBadge from "./AutosaveStatusBadge.jsx";
 import GpxMap from "../maps/GpxMap.jsx";
 import { parseGpxXml } from "../maps/parseGpx.js";
 import { compressImageFile, slugifyClient } from "./imageCompress.js";
+import {
+  clearLocalDraft,
+  formatSaveTime,
+  listLocalDrafts,
+  readLocalDraft,
+  useDraftAutosave,
+} from "./useDraftAutosave.js";
 import { formatShortDateRo } from "../../utils/formatDate.js";
 
 const ACCENT_PRESETS = ["#C7361F", "#ff751f", "#4B5D45", "#AC0000", "#1E40AF"];
@@ -52,15 +61,29 @@ const emptyRoute = () => ({
   _gpxText: "",
 });
 
+function stripGpxTextForStorage(raceForm) {
+  return {
+    ...raceForm,
+    routes: (raceForm.routes || []).map(({ _gpxText, ...rest }) => rest),
+  };
+}
+
 export default function RacesManager() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState(emptyRace);
+  const [dirty, setDirty] = useState(false);
   const [slugTouched, setSlugTouched] = useState(false);
   const [busyKey, setBusyKey] = useState(null);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState(null);
+  const [localDrafts, setLocalDrafts] = useState(() => listLocalDrafts("race"));
+  const editVersionRef = useRef(0);
+
+  function refreshLocalDrafts() {
+    setLocalDrafts(listLocalDrafts("race"));
+  }
 
   async function load() {
     setLoading(true);
@@ -71,6 +94,7 @@ export default function RacesManager() {
       setFeedback({ type: "error", text: err?.message || "Nu am putut încărca concursurile." });
     } finally {
       setLoading(false);
+      refreshLocalDrafts();
     }
   }
 
@@ -78,48 +102,173 @@ export default function RacesManager() {
     load();
   }, []);
 
+  const canServerSave = Boolean(form.title.trim() && (form.slug.trim() || slugifyClient(form.title)));
+
+  const { autosaveState } = useDraftAutosave({
+    entity: "race",
+    active: editing,
+    form,
+    dirty,
+    canServerSave,
+    serializeForLocal: stripGpxTextForStorage,
+    onServerSave: async (snapshot) => {
+      const snapVersion = editVersionRef.current;
+      const baseSlug = slugifyClient(snapshot.slug || snapshot.title);
+      const payload = {
+        ...snapshot,
+        slug: baseSlug,
+        status: "draft",
+        routes: (snapshot.routes || []).map(({ _key, _gpxText, ...rest }) => rest),
+      };
+
+      if (snapshot.id) {
+        const res = await api.put(`/api/admin/races/${snapshot.id}`, payload);
+        clearLocalDraft("race", snapshot.id);
+        if (editVersionRef.current === snapVersion) {
+          setDirty(false);
+        }
+        return res;
+      }
+
+      let res;
+      try {
+        res = await api.post("/api/admin/races", payload);
+      } catch (err) {
+        if (err?.status === 409) {
+          const uniqueSlug = `${baseSlug}-${Math.random().toString(36).slice(2, 6)}`;
+          res = await api.post("/api/admin/races", { ...payload, slug: uniqueSlug });
+        } else {
+          throw err;
+        }
+      }
+
+      clearLocalDraft("race", null);
+      if (res?.item?.id) {
+        setSlugTouched(true);
+        setForm((prev) => ({
+          ...prev,
+          id: res.item.id,
+          slug: res.item.slug,
+          status: "draft",
+        }));
+      }
+      if (editVersionRef.current === snapVersion) {
+        setDirty(false);
+      }
+      return res;
+    },
+  });
+
   function startNew() {
-    setForm(emptyRace());
-    setSlugTouched(false);
-    setFeedback(null);
+    const saved = readLocalDraft("race", null);
+    if (saved?.data) {
+      setForm({
+        ...emptyRace(),
+        ...saved.data,
+        id: null,
+        routes: (saved.data.routes || []).map((r) => ({
+          ...emptyRoute(),
+          ...r,
+          _key: r._key || crypto.randomUUID(),
+          _gpxText: "",
+        })),
+      });
+      setDirty(true);
+      setSlugTouched(Boolean(saved.data.slug));
+      setFeedback({ type: "ok", text: "Am restaurat automat ciorna nesalvată local." });
+    } else {
+      setForm(emptyRace());
+      setDirty(false);
+      setSlugTouched(false);
+      setFeedback(null);
+    }
     setEditing(true);
   }
 
   function startEdit(race) {
-    setForm({
-      id: race.id,
-      title: race.title || "",
-      slug: race.slug || "",
-      eyebrow: race.eyebrow || "Mediaș",
-      event_date: race.event_date || "",
-      date_label: race.date_label || "",
-      location: race.location || "",
-      location_url: race.location_url || "",
-      summary: race.summary || "",
-      description: race.description || "",
-      rules: race.rules || "",
-      rules_pdf_url: race.rules_pdf_url || "",
-      register_url: race.register_url || "",
-      cover_url: race.cover_url || "",
-      accent_color: race.accent_color || "#C7361F",
-      status: race.status || "draft",
-      routes: (race.routes || []).map((r) => ({
-        _key: String(r.id || crypto.randomUUID()),
-        name: r.name || "",
-        distance_km: r.distance_km ?? "",
-        elevation_m: r.elevation_m ?? "",
-        surface: r.surface || "trail",
-        description: r.description || "",
-        gpx_url: r.gpx_url || "",
-        _gpxText: "",
-      })),
-    });
+    const saved = readLocalDraft("race", race.id);
+    if (saved?.data) {
+      setForm({
+        ...emptyRace(),
+        ...saved.data,
+        id: race.id,
+        routes: (saved.data.routes || []).map((r) => ({
+          ...emptyRoute(),
+          ...r,
+          _key: r._key || String(r.id || crypto.randomUUID()),
+          _gpxText: "",
+        })),
+      });
+      setDirty(true);
+      setFeedback({ type: "ok", text: "Am restaurat modificările nesalvate local pentru acest concurs." });
+    } else {
+      setForm({
+        id: race.id,
+        title: race.title || "",
+        slug: race.slug || "",
+        eyebrow: race.eyebrow || "Mediaș",
+        event_date: race.event_date || "",
+        date_label: race.date_label || "",
+        location: race.location || "",
+        location_url: race.location_url || "",
+        summary: race.summary || "",
+        description: race.description || "",
+        rules: race.rules || "",
+        rules_pdf_url: race.rules_pdf_url || "",
+        register_url: race.register_url || "",
+        cover_url: race.cover_url || "",
+        accent_color: race.accent_color || "#C7361F",
+        status: race.status || "draft",
+        routes: (race.routes || []).map((r) => ({
+          _key: String(r.id || crypto.randomUUID()),
+          name: r.name || "",
+          distance_km: r.distance_km ?? "",
+          elevation_m: r.elevation_m ?? "",
+          surface: r.surface || "trail",
+          description: r.description || "",
+          gpx_url: r.gpx_url || "",
+          _gpxText: "",
+        })),
+      });
+      setDirty(false);
+      setFeedback(null);
+    }
     setSlugTouched(true);
-    setFeedback(null);
     setEditing(true);
   }
 
+  function restoreLocalDraft(draft) {
+    const id = draft.id === "new" ? null : Number(draft.id);
+    setForm({
+      ...emptyRace(),
+      ...draft.data,
+      id: Number.isFinite(id) ? id : null,
+      routes: (draft.data?.routes || []).map((r) => ({
+        ...emptyRoute(),
+        ...r,
+        _key: r._key || String(r.id || crypto.randomUUID()),
+        _gpxText: "",
+      })),
+    });
+    setSlugTouched(Boolean(draft.data?.slug));
+    setDirty(true);
+    setFeedback({ type: "ok", text: "Ciornă locală restaurată." });
+    setEditing(true);
+  }
+
+  function discardLocalDraft(draft) {
+    clearLocalDraft("race", draft.id === "new" ? null : draft.id);
+    refreshLocalDrafts();
+  }
+
+  function closeEditor() {
+    setEditing(false);
+    load();
+  }
+
   function updateField(key, val) {
+    editVersionRef.current += 1;
+    setDirty(true);
     setForm((prev) => {
       const next = { ...prev, [key]: val };
       if (key === "title" && !slugTouched) {
@@ -130,6 +279,8 @@ export default function RacesManager() {
   }
 
   function updateRoute(routeKey, patch) {
+    editVersionRef.current += 1;
+    setDirty(true);
     setForm((prev) => ({
       ...prev,
       routes: prev.routes.map((r) => (r._key === routeKey ? { ...r, ...patch } : r)),
@@ -137,10 +288,14 @@ export default function RacesManager() {
   }
 
   function addRoute() {
+    editVersionRef.current += 1;
+    setDirty(true);
     setForm((prev) => ({ ...prev, routes: [...prev.routes, emptyRoute()] }));
   }
 
   function removeRoute(routeKey) {
+    editVersionRef.current += 1;
+    setDirty(true);
     setForm((prev) => ({
       ...prev,
       routes: prev.routes.filter((r) => r._key !== routeKey),
@@ -188,9 +343,12 @@ export default function RacesManager() {
     try {
       if (form.id) {
         await api.put(`/api/admin/races/${form.id}`, payload);
+        clearLocalDraft("race", form.id);
       } else {
         await api.post("/api/admin/races", payload);
+        clearLocalDraft("race", null);
       }
+      setDirty(false);
       await load();
       setEditing(false);
       setFeedback({
@@ -211,6 +369,7 @@ export default function RacesManager() {
     if (!window.confirm(`Ștergi definitiv concursul „${race.title}” și traseele asociate?`)) return;
     try {
       await api.del(`/api/admin/races/${race.id}`);
+      clearLocalDraft("race", race.id);
       await load();
       setFeedback({ type: "ok", text: "Concurs șters." });
     } catch (err) {
@@ -224,15 +383,19 @@ export default function RacesManager() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
-            onClick={() => setEditing(false)}
+            onClick={closeEditor}
             className="inline-flex items-center gap-1.5 text-sm font-display font-bold uppercase text-ink/70 hover:text-trail"
           >
             <ArrowLeft className="w-4 h-4" />
             Înapoi la concursuri
           </button>
-          <h2 className="font-display text-2xl font-black uppercase">
-            {form.id ? "Editează concurs" : "Concurs nou"}
-          </h2>
+
+          <div className="flex flex-wrap items-center gap-4">
+            <AutosaveStatusBadge state={autosaveState} />
+            <h2 className="font-display text-2xl font-black uppercase">
+              {form.id ? "Editează concurs" : "Concurs nou"}
+            </h2>
+          </div>
         </div>
 
         {feedback && (
@@ -248,7 +411,6 @@ export default function RacesManager() {
         )}
 
         <div className="bg-white border border-ink/10 p-6 md:p-8 space-y-6">
-          {/* Date de bază */}
           <div className="grid md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-display font-bold uppercase tracking-wider text-ink/70 mb-1.5">
@@ -429,7 +591,7 @@ export default function RacesManager() {
               value={form.summary}
               onChange={(e) => updateField("summary", e.target.value)}
               placeholder="Descriere scurtă care apare în antetul concursului..."
-              className="w-full border border-ink/20 px-3.5 py-2.5 text-sm focus:border-trail outline-none"
+              className="w-full border border-ink/20 px-3.5 py-2.5 text-sm whitespace-pre-wrap break-words focus:border-trail outline-none"
             />
           </div>
 
@@ -584,7 +746,7 @@ export default function RacesManager() {
                     value={rt.description}
                     onChange={(e) => updateRoute(rt._key, { description: e.target.value })}
                     placeholder="Detalii opționale despre traseu (puncte de hidratare, teren, recomandări)..."
-                    className="w-full bg-white border border-ink/20 px-3 py-2 text-sm focus:border-trail outline-none"
+                    className="w-full bg-white border border-ink/20 px-3 py-2 text-sm whitespace-pre-wrap break-words focus:border-trail outline-none"
                   />
 
                   {(rt._gpxText || rt.gpx_url) && (
@@ -604,25 +766,28 @@ export default function RacesManager() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-ink/10">
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => handleSave("draft")}
-              className="inline-flex items-center gap-2 border border-ink/25 px-5 py-3 text-xs font-display font-bold uppercase tracking-wide hover:bg-ink hover:text-paper disabled:opacity-50 transition-colors"
-            >
-              <Save className="w-4 h-4" />
-              Salvează Ciornă
-            </button>
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => handleSave("published")}
-              className="inline-flex items-center gap-2 bg-trail text-paper px-6 py-3 text-xs font-display font-bold uppercase tracking-wide hover:bg-ink disabled:opacity-50 transition-colors"
-            >
-              <Send className="w-4 h-4" />
-              {saving ? "Se salvează…" : "Publică Concurs"}
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-ink/10">
+            <AutosaveStatusBadge state={autosaveState} />
+            <div className="flex flex-wrap items-center gap-3 ml-auto">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => handleSave("draft")}
+                className="inline-flex items-center gap-2 border border-ink/25 px-5 py-3 text-xs font-display font-bold uppercase tracking-wide hover:bg-ink hover:text-paper disabled:opacity-50 transition-colors"
+              >
+                <Save className="w-4 h-4" />
+                Salvează Ciornă
+              </button>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => handleSave("published")}
+                className="inline-flex items-center gap-2 bg-trail text-paper px-6 py-3 text-xs font-display font-bold uppercase tracking-wide hover:bg-ink disabled:opacity-50 transition-colors"
+              >
+                <Send className="w-4 h-4" />
+                {saving ? "Se salvează…" : "Publică Concurs"}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -635,7 +800,7 @@ export default function RacesManager() {
         <div>
           <h2 className="font-display text-2xl md:text-3xl font-black uppercase">Concursuri &amp; Evenimente</h2>
           <p className="text-sm text-ink/60">
-            Creează pagini noi de concurs cu regulament, înscriere și hărți GPX interactive.
+            Modificările se salvează automat ca ciornă pe măsură ce editezi.
           </p>
         </div>
         <button
@@ -647,6 +812,41 @@ export default function RacesManager() {
           Concurs nou
         </button>
       </div>
+
+      {localDrafts.length > 0 && (
+        <div className="bg-gold/15 border border-gold p-4 space-y-2">
+          <p className="inline-flex items-center gap-2 text-xs font-display font-bold uppercase tracking-wider text-ink">
+            <History className="w-4 h-4 text-trail" />
+            Modificări nesalvate recuperabile din browser
+          </p>
+          {localDrafts.map((d) => (
+            <div key={d.key} className="flex flex-wrap items-center justify-between gap-3 text-sm bg-white/80 p-3 border border-ink/10">
+              <span className="truncate">
+                <strong>{d.data?.title || "Concurs fără titlu"}</strong>{" "}
+                <span className="text-xs font-mono text-mist">
+                  · salvat local la {formatSaveTime(d.savedAt)}
+                </span>
+              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => restoreLocalDraft(d)}
+                  className="bg-ink text-paper px-3 py-1.5 text-xs font-display font-bold uppercase hover:bg-trail transition-colors"
+                >
+                  Continuă editarea
+                </button>
+                <button
+                  type="button"
+                  onClick={() => discardLocalDraft(d)}
+                  className="border border-ink/20 px-3 py-1.5 text-xs font-display font-bold uppercase text-ink/70 hover:text-trail transition-colors"
+                >
+                  Renunță
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {feedback && (
         <div

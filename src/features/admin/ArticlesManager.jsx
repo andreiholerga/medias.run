@@ -1,8 +1,16 @@
-import { useEffect, useState } from "react";
-import { ArrowLeft, ExternalLink, ImagePlus, Pencil, Plus, Save, Send, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ExternalLink, History, ImagePlus, Pencil, Plus, Save, Send, Trash2 } from "lucide-react";
 import api from "../../services/api.js";
 import RichMarkdownEditor from "./RichMarkdownEditor.jsx";
+import AutosaveStatusBadge from "./AutosaveStatusBadge.jsx";
 import { compressImageFile, slugifyClient } from "./imageCompress.js";
+import {
+  clearLocalDraft,
+  formatSaveTime,
+  listLocalDrafts,
+  readLocalDraft,
+  useDraftAutosave,
+} from "./useDraftAutosave.js";
 import { formatShortDateRo } from "../../utils/formatDate.js";
 
 const CATEGORIES = ["Noutăți", "Evenimente", "Comunitate", "Caritabil", "Trasee"];
@@ -24,10 +32,17 @@ export default function ArticlesManager() {
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState(emptyForm);
+  const [dirty, setDirty] = useState(false);
   const [slugTouched, setSlugTouched] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState(null);
+  const [localDrafts, setLocalDrafts] = useState(() => listLocalDrafts("article"));
+  const editVersionRef = useRef(0);
+
+  function refreshLocalDrafts() {
+    setLocalDrafts(listLocalDrafts("article"));
+  }
 
   async function load() {
     setLoading(true);
@@ -38,6 +53,7 @@ export default function ArticlesManager() {
       setFeedback({ type: "error", text: err?.message || "Nu am putut încărca articolele." });
     } finally {
       setLoading(false);
+      refreshLocalDrafts();
     }
   }
 
@@ -45,31 +61,121 @@ export default function ArticlesManager() {
     load();
   }, []);
 
+  const canServerSave = Boolean(form.title.trim() && (form.slug.trim() || slugifyClient(form.title)));
+
+  const { autosaveState } = useDraftAutosave({
+    entity: "article",
+    active: editing,
+    form,
+    dirty,
+    canServerSave,
+    onServerSave: async (snapshot) => {
+      const snapVersion = editVersionRef.current;
+      const baseSlug = slugifyClient(snapshot.slug || snapshot.title);
+      const payload = { ...snapshot, slug: baseSlug, status: "draft" };
+
+      if (snapshot.id) {
+        const res = await api.put(`/api/admin/articles/${snapshot.id}`, payload);
+        clearLocalDraft("article", snapshot.id);
+        if (editVersionRef.current === snapVersion) {
+          setDirty(false);
+        }
+        return res;
+      }
+
+      // Creare automată ca ciornă; dacă slug-ul există deja, adăugăm un sufix scurt
+      let res;
+      try {
+        res = await api.post("/api/admin/articles", payload);
+      } catch (err) {
+        if (err?.status === 409) {
+          const uniqueSlug = `${baseSlug}-${Math.random().toString(36).slice(2, 6)}`;
+          res = await api.post("/api/admin/articles", { ...payload, slug: uniqueSlug });
+        } else {
+          throw err;
+        }
+      }
+
+      clearLocalDraft("article", null);
+      if (res?.item?.id) {
+        setSlugTouched(true);
+        setForm((prev) => ({
+          ...prev,
+          id: res.item.id,
+          slug: res.item.slug,
+          status: "draft",
+        }));
+      }
+      if (editVersionRef.current === snapVersion) {
+        setDirty(false);
+      }
+      return res;
+    },
+  });
+
   function startNew() {
-    setForm(emptyForm());
-    setSlugTouched(false);
-    setFeedback(null);
+    const saved = readLocalDraft("article", null);
+    if (saved?.data) {
+      setForm({ ...emptyForm(), ...saved.data, id: null });
+      setDirty(true);
+      setSlugTouched(Boolean(saved.data.slug));
+      setFeedback({ type: "ok", text: "Am restaurat automat ciorna nesalvată local." });
+    } else {
+      setForm(emptyForm());
+      setDirty(false);
+      setSlugTouched(false);
+      setFeedback(null);
+    }
     setEditing(true);
   }
 
   function startEdit(article) {
-    setForm({
-      id: article.id,
-      title: article.title || "",
-      slug: article.slug || "",
-      category: article.category || "Noutăți",
-      published_at: article.published_at || new Date().toISOString().slice(0, 10),
-      excerpt: article.excerpt || "",
-      cover_url: article.cover_url || "",
-      content: article.content || "",
-      status: article.status || "draft",
-    });
+    const saved = readLocalDraft("article", article.id);
+    if (saved?.data) {
+      setForm({ ...emptyForm(), ...saved.data, id: article.id });
+      setDirty(true);
+      setFeedback({ type: "ok", text: "Am restaurat modificările nesalvate local pentru acest articol." });
+    } else {
+      setForm({
+        id: article.id,
+        title: article.title || "",
+        slug: article.slug || "",
+        category: article.category || "Noutăți",
+        published_at: article.published_at || new Date().toISOString().slice(0, 10),
+        excerpt: article.excerpt || "",
+        cover_url: article.cover_url || "",
+        content: article.content || "",
+        status: article.status || "draft",
+      });
+      setDirty(false);
+      setFeedback(null);
+    }
     setSlugTouched(true);
-    setFeedback(null);
     setEditing(true);
   }
 
+  function restoreLocalDraft(draft) {
+    const id = draft.id === "new" ? null : Number(draft.id);
+    setForm({ ...emptyForm(), ...draft.data, id: Number.isFinite(id) ? id : null });
+    setSlugTouched(Boolean(draft.data?.slug));
+    setDirty(true);
+    setFeedback({ type: "ok", text: "Ciornă locală restaurată." });
+    setEditing(true);
+  }
+
+  function discardLocalDraft(draft) {
+    clearLocalDraft("article", draft.id === "new" ? null : draft.id);
+    refreshLocalDrafts();
+  }
+
+  function closeEditor() {
+    setEditing(false);
+    load();
+  }
+
   function updateField(key, val) {
+    editVersionRef.current += 1;
+    setDirty(true);
     setForm((prev) => {
       const next = { ...prev, [key]: val };
       if (key === "title" && !slugTouched) {
@@ -92,7 +198,10 @@ export default function ArticlesManager() {
       fd.append("kind", "image");
       const res = await api.post("/api/admin/upload", fd);
       updateField("cover_url", res.url);
-      setFeedback({ type: "ok", text: `Imagine încărcată (${Math.round(res.size / 1024)} KB, ${res.storage.toUpperCase()}).` });
+      setFeedback({
+        type: "ok",
+        text: `Imagine încărcată (${Math.round(res.size / 1024)} KB, ${res.storage.toUpperCase()}).`,
+      });
     } catch (err) {
       setFeedback({ type: "error", text: err?.message || "Eroare la încărcarea imaginii." });
     } finally {
@@ -107,9 +216,12 @@ export default function ArticlesManager() {
     try {
       if (form.id) {
         await api.put(`/api/admin/articles/${form.id}`, payload);
+        clearLocalDraft("article", form.id);
       } else {
         await api.post("/api/admin/articles", payload);
+        clearLocalDraft("article", null);
       }
+      setDirty(false);
       await load();
       setEditing(false);
       setFeedback({
@@ -127,6 +239,7 @@ export default function ArticlesManager() {
     if (!window.confirm(`Ștergi definitiv articolul „${article.title}”?`)) return;
     try {
       await api.del(`/api/admin/articles/${article.id}`);
+      clearLocalDraft("article", article.id);
       await load();
       setFeedback({ type: "ok", text: "Articol șters." });
     } catch (err) {
@@ -140,15 +253,19 @@ export default function ArticlesManager() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
-            onClick={() => setEditing(false)}
+            onClick={closeEditor}
             className="inline-flex items-center gap-1.5 text-sm font-display font-bold uppercase text-ink/70 hover:text-trail"
           >
             <ArrowLeft className="w-4 h-4" />
             Înapoi la listă
           </button>
-          <h2 className="font-display text-2xl font-black uppercase">
-            {form.id ? "Editează articol" : "Articol nou"}
-          </h2>
+
+          <div className="flex flex-wrap items-center gap-4">
+            <AutosaveStatusBadge state={autosaveState} />
+            <h2 className="font-display text-2xl font-black uppercase">
+              {form.id ? "Editează articol" : "Articol nou"}
+            </h2>
+          </div>
         </div>
 
         {feedback && (
@@ -235,7 +352,7 @@ export default function ArticlesManager() {
               value={form.excerpt}
               onChange={(e) => updateField("excerpt", e.target.value)}
               placeholder="1-2 propoziții despre ce conține articolul..."
-              className="w-full border border-ink/20 px-3.5 py-2.5 text-sm focus:border-trail outline-none"
+              className="w-full border border-ink/20 px-3.5 py-2.5 text-sm whitespace-pre-wrap break-words focus:border-trail outline-none"
             />
           </div>
 
@@ -276,29 +393,32 @@ export default function ArticlesManager() {
             label="Conținut articol *"
             value={form.content}
             onChange={(val) => updateField("content", val)}
-            placeholder="Scrie articolul aici. Folosește bara de mai sus pentru titluri, bold, liste sau link-uri..."
+            placeholder="Scrie articolul aici. Folosește bara de mai sus pentru titluri, bold, liste, link-uri sau imagini..."
             rows={12}
           />
 
-          <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-ink/10">
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => handleSave("draft")}
-              className="inline-flex items-center gap-2 border border-ink/25 px-5 py-3 text-xs font-display font-bold uppercase tracking-wide hover:bg-ink hover:text-paper disabled:opacity-50 transition-colors"
-            >
-              <Save className="w-4 h-4" />
-              Salvează Ciornă
-            </button>
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => handleSave("published")}
-              className="inline-flex items-center gap-2 bg-trail text-paper px-6 py-3 text-xs font-display font-bold uppercase tracking-wide hover:bg-ink disabled:opacity-50 transition-colors"
-            >
-              <Send className="w-4 h-4" />
-              {saving ? "Se salvează…" : "Publică Articol"}
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-ink/10">
+            <AutosaveStatusBadge state={autosaveState} />
+            <div className="flex flex-wrap items-center gap-3 ml-auto">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => handleSave("draft")}
+                className="inline-flex items-center gap-2 border border-ink/25 px-5 py-3 text-xs font-display font-bold uppercase tracking-wide hover:bg-ink hover:text-paper disabled:opacity-50 transition-colors"
+              >
+                <Save className="w-4 h-4" />
+                Salvează Ciornă
+              </button>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => handleSave("published")}
+                className="inline-flex items-center gap-2 bg-trail text-paper px-6 py-3 text-xs font-display font-bold uppercase tracking-wide hover:bg-ink disabled:opacity-50 transition-colors"
+              >
+                <Send className="w-4 h-4" />
+                {saving ? "Se salvează…" : "Publică Articol"}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -310,7 +430,9 @@ export default function ArticlesManager() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="font-display text-2xl md:text-3xl font-black uppercase">Articole &amp; Noutăți</h2>
-          <p className="text-sm text-ink/60">Publică noutăți fără cod, direct pe pagina /articole.</p>
+          <p className="text-sm text-ink/60">
+            Modificările se salvează automat ca ciornă pe măsură ce scrii.
+          </p>
         </div>
         <button
           type="button"
@@ -321,6 +443,41 @@ export default function ArticlesManager() {
           Articol nou
         </button>
       </div>
+
+      {localDrafts.length > 0 && (
+        <div className="bg-gold/15 border border-gold p-4 space-y-2">
+          <p className="inline-flex items-center gap-2 text-xs font-display font-bold uppercase tracking-wider text-ink">
+            <History className="w-4 h-4 text-trail" />
+            Modificări nesalvate recuperabile din browser
+          </p>
+          {localDrafts.map((d) => (
+            <div key={d.key} className="flex flex-wrap items-center justify-between gap-3 text-sm bg-white/80 p-3 border border-ink/10">
+              <span className="truncate">
+                <strong>{d.data?.title || "Articol fără titlu"}</strong>{" "}
+                <span className="text-xs font-mono text-mist">
+                  · salvat local la {formatSaveTime(d.savedAt)}
+                </span>
+              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => restoreLocalDraft(d)}
+                  className="bg-ink text-paper px-3 py-1.5 text-xs font-display font-bold uppercase hover:bg-trail transition-colors"
+                >
+                  Continuă editarea
+                </button>
+                <button
+                  type="button"
+                  onClick={() => discardLocalDraft(d)}
+                  className="border border-ink/20 px-3 py-1.5 text-xs font-display font-bold uppercase text-ink/70 hover:text-trail transition-colors"
+                >
+                  Renunță
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {feedback && (
         <div
@@ -349,9 +506,7 @@ export default function ArticlesManager() {
                 <div className="flex flex-wrap items-center gap-2 mb-1">
                   <span
                     className={`font-mono text-[10px] font-bold uppercase px-2 py-0.5 ${
-                      a.status === "published"
-                        ? "bg-moss/15 text-moss"
-                        : "bg-gold/25 text-ink"
+                      a.status === "published" ? "bg-moss/15 text-moss" : "bg-gold/25 text-ink"
                     }`}
                   >
                     {a.status === "published" ? "Publicat" : "Ciornă"}

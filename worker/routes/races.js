@@ -2,6 +2,7 @@ import { isAuthorized } from "../lib/auth.js";
 import { isSameOrigin, json, readJsonBody, slugify } from "../lib/response.js";
 
 function normalizeRaceInput(body) {
+  const status = body?.status === "published" ? "published" : "draft";
   const title = String(body?.title || "").trim();
   if (!title) throw Object.assign(new Error("Titlul concursului este obligatoriu."), { status: 400 });
 
@@ -9,8 +10,10 @@ function normalizeRaceInput(body) {
   if (!slug) throw Object.assign(new Error("Slug invalid."), { status: 400 });
 
   const event_date = String(body?.event_date || "").trim();
-  if (!event_date) {
-    throw Object.assign(new Error("Data concursului este obligatorie."), { status: 400 });
+  if (status === "published" && !event_date) {
+    throw Object.assign(new Error("Data concursului este obligatorie pentru publicare."), {
+      status: 400,
+    });
   }
 
   const routes = Array.isArray(body?.routes)
@@ -50,7 +53,7 @@ function normalizeRaceInput(body) {
     accent_color: /^#[0-9a-fA-F]{6}$/.test(body?.accent_color || "")
       ? body.accent_color
       : "#C7361F",
-    status: body?.status === "published" ? "published" : "draft",
+    status,
     routes,
   };
 }

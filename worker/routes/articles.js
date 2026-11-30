@@ -2,10 +2,15 @@ import { isAuthorized } from "../lib/auth.js";
 import { isSameOrigin, json, readJsonBody, slugify } from "../lib/response.js";
 
 function normalizeArticleInput(body) {
+  const status = body?.status === "published" ? "published" : "draft";
   const title = String(body?.title || "").trim();
   const content = String(body?.content || "").trim();
   if (!title) throw Object.assign(new Error("Titlul articolului este obligatoriu."), { status: 400 });
-  if (!content) throw Object.assign(new Error("Conținutul articolului este obligatoriu."), { status: 400 });
+  if (status === "published" && !content) {
+    throw Object.assign(new Error("Conținutul articolului este obligatoriu pentru publicare."), {
+      status: 400,
+    });
+  }
 
   const slug = slugify(body?.slug || title);
   if (!slug) throw Object.assign(new Error("Slug invalid."), { status: 400 });
@@ -15,7 +20,6 @@ function normalizeArticleInput(body) {
   const category = String(body?.category || "Noutăți").trim() || "Noutăți";
   const published_at =
     String(body?.published_at || "").trim() || new Date().toISOString().slice(0, 10);
-  const status = body?.status === "published" ? "published" : "draft";
 
   return { slug, title, excerpt, content, cover_url, category, published_at, status };
 }
