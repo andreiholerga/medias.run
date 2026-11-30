@@ -6,6 +6,7 @@ import {
   verifyPassword,
 } from "../lib/auth.js";
 import { isSameOrigin, json, readJsonBody } from "../lib/response.js";
+import { getMediaBucket } from "../lib/storage.js";
 
 export async function handleAuth(request, env, url) {
   if (url.pathname === "/api/auth/me" && request.method === "GET") {
@@ -14,7 +15,7 @@ export async function handleAuth(request, env, url) {
       {
         authenticated,
         configured: isAuthConfigured(env),
-        storage: env.MEDIA ? "r2" : "d1",
+        storage: getMediaBucket(env) ? "r2" : "d1",
       },
       { headers: { "cache-control": "private, no-store" } },
     );
@@ -37,7 +38,7 @@ export async function handleAuth(request, env, url) {
     }
     const cookie = await createSessionCookie(url, env);
     return json(
-      { authenticated: true, storage: env.MEDIA ? "r2" : "d1" },
+      { authenticated: true, storage: getMediaBucket(env) ? "r2" : "d1" },
       {
         headers: {
           "set-cookie": cookie,

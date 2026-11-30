@@ -2,6 +2,10 @@ const ALLOWED_IMAGES = new Set(["image/webp", "image/jpeg", "image/png", "image/
 const MAX_R2_BYTES = 5 * 1024 * 1024; // 5 MB
 const MAX_D1_BYTES = 1_600_000; // ~1.6 MB safe limit for D1 BLOB rows
 
+export function getMediaBucket(env) {
+  return env.MEDIA || env.medias_run_media || null;
+}
+
 function extFor(kind, mime, filename = "") {
   const cleanName = filename.toLowerCase();
   if (kind === "gpx") return "gpx";
@@ -54,7 +58,8 @@ export async function saveMedia(env, { file, kind }) {
     throw Object.assign(new Error("Fișierul este gol."), { status: 400 });
   }
 
-  const useR2 = Boolean(env.MEDIA);
+  const bucket = getMediaBucket(env);
+  const useR2 = Boolean(bucket);
   const limit = useR2 ? MAX_R2_BYTES : MAX_D1_BYTES;
   if (size > limit) {
     const mb = (limit / (1024 * 1024)).toFixed(1);
@@ -78,7 +83,7 @@ export async function saveMedia(env, { file, kind }) {
   const key = `${folder}/${ym}/${crypto.randomUUID()}.${ext}`;
 
   if (useR2) {
-    await env.MEDIA.put(key, buffer, {
+    await bucket.put(key, buffer, {
       httpMetadata: {
         contentType,
         cacheControl: "public, max-age=31536000, immutable",
@@ -111,8 +116,9 @@ export async function getMediaResponse(env, key, { download = false } = {}) {
     baseHeaders["content-disposition"] = `attachment; filename="${filename}"`;
   }
 
-  if (env.MEDIA) {
-    const obj = await env.MEDIA.get(key);
+  const bucket = getMediaBucket(env);
+  if (bucket) {
+    const obj = await bucket.get(key);
     if (obj) {
       return new Response(obj.body, {
         headers: {
