@@ -15,4 +15,13 @@
       "database_id": "15823201-cd3d-445b-81c8-7cb761080438"
     }
   ]
+  // Opțional — decomentează după ce creezi bucket-ul R2 cu:
+  //   npx wrangler r2 bucket create medias-run-media
+  // Fără acest bloc, upload-urile din Admin folosesc automat fallback-ul în D1 (`media_blobs`).
+  // ,"r2_buckets": [
+  //   {
+  //     "binding": "MEDIA",
+  //     "bucket_name": "medias-run-media"
+  //   }
+  // ]
 }

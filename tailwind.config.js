@@ -1,3 +1,5 @@
+import typography from "@tailwindcss/typography";
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{js,jsx}"],
@@ -22,7 +24,7 @@ export default {
           light: "#6E8A63",
         },
         gold: "#D9A441",
-        mist: "#8C9187",
+        mist: "#6F756B",
       },
       fontFamily: {
         display: ["'Big Shoulders Display'", "sans-serif"],
@@ -35,19 +37,14 @@ export default {
       },
       keyframes: {
         fadein: {
-          "0%": { opacity: 0, transform: "translateY(16px)" },
+          "0%": { opacity: 0, transform: "translateY(12px)" },
           "100%": { opacity: 1, transform: "translateY(0)" },
-        },
-        marquee: {
-          "0%": { transform: "translateX(0)" },
-          "100%": { transform: "translateX(-50%)" },
         },
       },
       animation: {
-        fadein: "fadein 0.7s cubic-bezier(0.16,1,0.3,1) both",
-        marquee: "marquee 40s linear infinite",
+        fadein: "fadein 0.5s cubic-bezier(0.16,1,0.3,1) both",
       },
     },
   },
-  plugins: [],
+  plugins: [typography],
 };

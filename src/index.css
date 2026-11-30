@@ -2,14 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
-
-
 @layer base {
   html {
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-paper text-ink font-body antialiased;
+    @apply bg-paper text-ink font-body antialiased selection:bg-trail selection:text-paper;
   }
   h1,
   h2,
@@ -17,12 +15,11 @@
   h4 {
     @apply font-display uppercase tracking-tight;
   }
-  ::selection {
-    @apply bg-trail text-paper;
-  }
   a:focus-visible,
   button:focus-visible,
-  input:focus-visible {
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
     outline: 2px solid #c7361f;
     outline-offset: 3px;
   }
@@ -35,13 +32,6 @@
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
-  }
-  .text-stroke-paper {
-    text-shadow:
-      1px 0 #f1eee6,
-      -1px 0 #f1eee6,
-      0 1px #f1eee6,
-      0 -1px #f1eee6;
   }
 }
 

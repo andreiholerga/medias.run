@@ -1,0 +1,59 @@
+import { Suspense, lazy } from "react";
+import { Routes, Route } from "react-router-dom";
+import Layout from "./Layout.jsx";
+
+import HomePage from "../pages/HomePage.jsx";
+import AsociatiePage from "../pages/AsociatiePage.jsx";
+import TraseePage from "../pages/TraseePage.jsx";
+import ArticlesPage from "../pages/ArticlesPage.jsx";
+import FaqPage from "../pages/legacy/FaqPage.jsx";
+import PrivacyPolicyPage from "../pages/legacy/PrivacyPolicyPage.jsx";
+import NotFoundPage from "../pages/legacy/NotFoundPage.jsx";
+
+const Autism24hPage = lazy(() => import("../pages/legacy/Autism24hPage.jsx"));
+const CoffeeRunPage = lazy(() => import("../pages/legacy/CoffeeRunPage.jsx"));
+const CoffeeRun2Page = lazy(() => import("../pages/legacy/CoffeeRun2Page.jsx"));
+const CoffeeRunAndWinePage = lazy(() => import("../pages/legacy/CoffeeRunAndWinePage.jsx"));
+const MediasSummerTrailsPage = lazy(() => import("../pages/legacy/MediasSummerTrailsPage.jsx"));
+const ProvocarePage = lazy(() => import("../pages/legacy/ProvocarePage.jsx"));
+const StatisticiPage = lazy(() => import("../pages/StatisticiPage.jsx"));
+const ArticleDetailPage = lazy(() => import("../pages/ArticleDetailPage.jsx"));
+const RaceDetailPage = lazy(() => import("../pages/RaceDetailPage.jsx"));
+const AdminPage = lazy(() => import("../pages/AdminPage.jsx"));
+
+function PageFallback() {
+  return (
+    <div className="max-w-6xl mx-auto px-6 py-24 text-center">
+      <p className="font-mono text-xs tracking-[0.2em] uppercase text-mist">Se încarcă…</p>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <Layout>
+      <Suspense fallback={<PageFallback />}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/asociatie" element={<AsociatiePage />} />
+          <Route path="/trasee" element={<TraseePage />} />
+          <Route path="/articole" element={<ArticlesPage />} />
+          <Route path="/articole/:slug" element={<ArticleDetailPage />} />
+          <Route path="/concurs/:slug" element={<RaceDetailPage />} />
+          <Route path="/faq" element={<FaqPage />} />
+          <Route path="/autism24h" element={<Autism24hPage />} />
+          <Route path="/coffeerun" element={<CoffeeRunPage />} />
+          <Route path="/coffeerun2" element={<CoffeeRun2Page />} />
+          <Route path="/coffeerunandwine" element={<CoffeeRunAndWinePage />} />
+          <Route path="/summertrails" element={<MediasSummerTrailsPage />} />
+          <Route path="/mst" element={<MediasSummerTrailsPage />} />
+          <Route path="/provocare" element={<ProvocarePage />} />
+          <Route path="/statistici" element={<StatisticiPage />} />
+          <Route path="/admin" element={<AdminPage />} />
+          <Route path="/politica-confidentialitate" element={<PrivacyPolicyPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
+    </Layout>
+  );
+}
