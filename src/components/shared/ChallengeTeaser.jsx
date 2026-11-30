@@ -9,7 +9,7 @@ export default function ChallengeTeaser() {
           Provocare comunitară
         </span>
         <h2 className="font-display text-3xl md:text-5xl font-black uppercase leading-[1.1] mb-4">
-          Câștigă o înscriere gratuită
+          Câștigă o înscriere gratuită la MST 2027
           <br />
           <span className="text-[#ff751f]">Aleargă pe străzile Mediașului</span>
         </h2>
