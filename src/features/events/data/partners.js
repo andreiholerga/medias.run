@@ -291,6 +291,16 @@ export const coffeeRunPartners6Dec = [
   { name: "Kendra Salon", href: "https://www.facebook.com/salon.kendra/" , img: "/images/kendra1.webp"},
   { name: "Fan Sport", href: "https://www.facebook.com/fansportmedias/", img:"/images/fan_sport.webp"},
   { name: "Colegiul Școala Națională de Gaz", href: "https://sngmedias.ro", img:"/images/csng.webp"},
+  {
+    name: "Ambient",
+    href: "https://www.ambient.ro",
+    img: "/images/logo-ambient.webp",
+  },
+  {
+    name:"Aria",
+    href: "https://ariasibiu.ro",
+    img: "/images/ariasibiu.webp"
+  }
 ];
 
 export const coffeeRunBeneficiari6Dec = [
