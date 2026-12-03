@@ -3,13 +3,13 @@ import { Routes, Route } from "react-router-dom";
 import Layout from "./Layout.jsx";
 
 import HomePage from "../pages/HomePage.jsx";
-import AsociatiePage from "../pages/AsociatiePage.jsx";
-import TraseePage from "../pages/TraseePage.jsx";
-import ArticlesPage from "../pages/ArticlesPage.jsx";
-import FaqPage from "../pages/legacy/FaqPage.jsx";
-import PrivacyPolicyPage from "../pages/legacy/PrivacyPolicyPage.jsx";
-import NotFoundPage from "../pages/legacy/NotFoundPage.jsx";
 
+const AsociatiePage = lazy(() => import("../pages/AsociatiePage.jsx"));
+const TraseePage = lazy(() => import("../pages/TraseePage.jsx"));
+const ArticlesPage = lazy(() => import("../pages/ArticlesPage.jsx"));
+const FaqPage = lazy(() => import("../pages/legacy/FaqPage.jsx"));
+const PrivacyPolicyPage = lazy(() => import("../pages/legacy/PrivacyPolicyPage.jsx"));
+const NotFoundPage = lazy(() => import("../pages/legacy/NotFoundPage.jsx"));
 const Autism24hPage = lazy(() => import("../pages/legacy/Autism24hPage.jsx"));
 const CoffeeRunPage = lazy(() => import("../pages/legacy/CoffeeRunPage.jsx"));
 const CoffeeRun2Page = lazy(() => import("../pages/legacy/CoffeeRun2Page.jsx"));

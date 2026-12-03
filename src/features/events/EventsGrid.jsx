@@ -19,6 +19,8 @@ function CardInner({ event }) {
         <img
           src={event.img}
           alt={event.title}
+          width={480}
+          height={662}
           loading="lazy"
           decoding="async"
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"

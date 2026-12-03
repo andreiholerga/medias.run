@@ -30,8 +30,7 @@ function toAbsoluteUrl(maybePath, origin) {
 
 const STATIC_PRELOADS = {
   "/": [
-    `<link rel="preload" as="image" href="/images/hero1-800.webp" imagesrcset="/images/hero1-800.webp 800w, /images/hero1.webp 1600w" imagesizes="100vw" fetchpriority="high" />`,
-    `<link rel="preload" as="image" href="/images/evenimente/summertrails1-800.webp" imagesrcset="/images/evenimente/summertrails1-800.webp 800w, /images/evenimente/summertrails1.webp 1600w" imagesizes="(max-width: 768px) 300px, 480px" fetchpriority="high" />`,
+    `<link rel="preload" as="image" href="/images/hero1-800.webp" imagesrcset="/images/hero1-800.webp 800w, /images/hero1-1000.webp 1000w, /images/hero1.webp 1600w" imagesizes="100vw" fetchpriority="high" />`,
   ],
   "/coffeerun": [
     `<link rel="preload" as="image" href="/images/evenimente/coffeerun6dec-800.webp" imagesrcset="/images/evenimente/coffeerun6dec-800.webp 800w, /images/evenimente/coffeerun6dec.webp 1600w" imagesizes="100vw" fetchpriority="high" />`,

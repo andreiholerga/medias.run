@@ -67,7 +67,7 @@ export default function HomePage() {
       <section className="relative min-h-[76vh] md:min-h-[82vh] flex items-end overflow-hidden bg-ink">
         <img
           src="/images/hero1.webp"
-          srcSet="/images/hero1-800.webp 800w, /images/hero1.webp 1600w"
+          srcSet="/images/hero1-800.webp 800w, /images/hero1-1000.webp 1000w, /images/hero1.webp 1600w"
           sizes="100vw"
           width={1600}
           height={1200}

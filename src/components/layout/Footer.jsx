@@ -11,10 +11,10 @@ export default function Footer() {
       <div className="max-w-6xl mx-auto px-6 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-10 text-sm">
         <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center gap-3">
-            <img src="/logo/logo.webp" alt="Binderbubi Backyard Running" className="h-10 w-auto" />
-            <img src="/images/logo-brh.webp" alt="Binderbubi Run & Hike" className="h-10 w-auto" />
+            <img src="/logo/logo.webp" width={40} height={40} loading="lazy" decoding="async" alt="Binderbubi Backyard Running" className="h-10 w-10 object-contain" />
+            <img src="/images/logo-brh.webp" width={40} height={40} loading="lazy" decoding="async" alt="Binderbubi Run & Hike" className="h-10 w-10 object-contain" />
           </div>
-          <p className="text-paper/65 max-w-md leading-relaxed">
+          <p className="text-paper/75 max-w-md leading-relaxed">
             Asociația <strong className="text-paper">Binderbubi Run &amp; Hike</strong> — comunitatea de
             alergare, drumeție și solidaritate din Mediaș. Mișcare în aer liber, trasee locale și
             evenimente caritabile pentru comunitate.
@@ -22,7 +22,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className="font-display text-xs font-bold tracking-[0.22em] uppercase text-paper/45 mb-4">
+          <h3 className="font-display text-xs font-bold tracking-[0.22em] uppercase text-paper/70 mb-4">
             Navigație
           </h3>
           <ul className="space-y-2.5">
@@ -50,7 +50,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className="font-display text-xs font-bold tracking-[0.22em] uppercase text-paper/45 mb-4">
+          <h3 className="font-display text-xs font-bold tracking-[0.22em] uppercase text-paper/70 mb-4">
             Contact &amp; Social
           </h3>
           <ul className="space-y-2.5">
@@ -85,7 +85,7 @@ export default function Footer() {
       <VisitStats />
 
       <div className="border-t border-paper/10">
-        <div className="max-w-6xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-paper/45">
+        <div className="max-w-6xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-paper/70">
           <p>&copy; {new Date().getFullYear()} Asociația Binderbubi Run &amp; Hike.</p>
           <div className="flex items-center gap-4">
             <Link to="/politica-confidentialitate" className="hover:text-trail-light transition-colors">

@@ -24,7 +24,7 @@ export default {
           light: "#6E8A63",
         },
         gold: "#D9A441",
-        mist: "#6F756B",
+        mist: "#5A6056",
       },
       fontFamily: {
         display: ["'Big Shoulders Display'", "'Big Shoulders Fallback'", "sans-serif"],

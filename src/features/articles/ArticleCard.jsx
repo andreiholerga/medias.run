@@ -13,6 +13,8 @@ export default function ArticleCard({ article }) {
           <img
             src={article.cover_url}
             alt={article.title}
+            width={640}
+            height={400}
             loading="lazy"
             decoding="async"
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"

@@ -34,7 +34,7 @@ export default function VisitStats() {
 
   return (
     <div className="border-t border-paper/10 py-6 px-6 min-h-[112px]">
-      <p className="text-center font-display text-[11px] font-bold tracking-[0.3em] uppercase text-paper/40 mb-4">
+      <p className="text-center font-display text-[11px] font-bold tracking-[0.3em] uppercase text-paper/70 mb-4">
         Vizite
       </p>
       <div className="flex flex-wrap justify-center gap-x-8 gap-y-4">
@@ -43,7 +43,7 @@ export default function VisitStats() {
             <div className="font-mono text-xl font-bold text-paper tabular-nums">
               {value !== undefined && value !== null ? fmt(value) : "—"}
             </div>
-            <div className="text-[10px] tracking-widest uppercase text-paper/40">{label}</div>
+            <div className="text-[10px] tracking-widest uppercase text-paper/70">{label}</div>
           </div>
         ))}
       </div>

@@ -33,8 +33,11 @@ export default function HighFiveButton() {
         <img
           src={clicked ? "/images/thumbsup.webp" : "/images/highfive.webp"}
           alt={clicked ? "Thumbs up" : "High five"}
+          width={144}
+          height={144}
           loading="lazy"
-          className="w-28 md:w-36"
+          decoding="async"
+          className="w-28 md:w-36 h-28 md:h-36 object-contain"
         />
       </button>
       <p
