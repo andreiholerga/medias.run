@@ -11,12 +11,6 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
-    // Canonical redirect: www.medias.run -> medias.run
-    if (url.hostname === "www.medias.run") {
-      url.hostname = "medias.run";
-      return Response.redirect(url.toString(), 301);
-    }
-
     if (url.pathname === "/sitemap.xml" || url.pathname === "/robots.txt") {
       const seoRes = await handleSeo(request, env, url);
       if (seoRes) return seoRes;

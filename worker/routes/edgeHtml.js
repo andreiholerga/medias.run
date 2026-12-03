@@ -120,12 +120,19 @@ export async function handleEdgeHtml(request, env, url) {
     return null;
   }
 
+  const assetReq = new Request(new URL("/", url.origin), {
+    method: "GET",
+    headers: { Accept: "text/html" },
+  });
+
   const [assetRes, initial] = await Promise.all([
-    env.ASSETS.fetch(new Request(new URL("/index.html", url.origin), request)),
+    env.ASSETS.fetch(assetReq),
     isDynamic ? fetchInitialData(pathname, env) : Promise.resolve(null),
   ]);
 
-  if (!assetRes.ok) return assetRes;
+  if (!assetRes.ok || !(assetRes.headers.get("content-type") || "").includes("text/html")) {
+    return null;
+  }
 
   let html = await assetRes.text();
   const headInjections = [];
