@@ -4,10 +4,16 @@ import { handleAuth } from "./routes/auth.js";
 import { handleArticles } from "./routes/articles.js";
 import { handleRaces } from "./routes/races.js";
 import { handleUploads } from "./routes/uploads.js";
+import { handleSeo } from "./routes/seo.js";
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    if (url.pathname === "/sitemap.xml" || url.pathname === "/robots.txt") {
+      const seoRes = await handleSeo(request, env, url);
+      if (seoRes) return seoRes;
+    }
 
     if (!url.pathname.startsWith("/api/")) {
       return env.ASSETS.fetch(request);

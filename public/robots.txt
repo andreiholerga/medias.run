@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /statistici
+Disallow: /api/
+
+Sitemap: https://medias.run/sitemap.xml
