@@ -18,9 +18,12 @@ export default function CoffeeRun2Page() {
     <div className="bg-[#fff0e3]">
       <img
         src="/images/evenimente/coffeerun.webp"
+        width={1290}
+        height={670}
         alt="Mediaș Coffee Run"
         fetchPriority="high"
-        className="w-full"
+        decoding="sync"
+        className="w-full h-auto aspect-[1290/670] object-cover"
       />
 
       <section className="max-w-2xl mx-auto px-6 py-10 text-center">

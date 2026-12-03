@@ -20,9 +20,14 @@ export default function CoffeeRunPage() {
     <div className="bg-[#ededed]">
       <img
         src="/images/evenimente/coffeerun6dec.webp"
+        srcSet="/images/evenimente/coffeerun6dec-800.webp 800w, /images/evenimente/coffeerun6dec.webp 1600w"
+        sizes="100vw"
+        width={1600}
+        height={737}
         alt="Mediaș Coffee Run"
         fetchPriority="high"
-        className="w-full"
+        decoding="sync"
+        className="w-full h-auto aspect-[1600/737] object-cover bg-[#ededed]"
       />
 
       <section className="max-w-2xl mx-auto px-6 py-10 text-center">
@@ -113,7 +118,7 @@ export default function CoffeeRunPage() {
         </div>
       </section>
 
-      <section className="max-w-3xl mx-auto px-6 py-10">
+      <section className="max-w-3xl mx-auto px-6 py-10 [content-visibility:auto] [contain-intrinsic-size:auto_700px]">
         <h2 className="font-display text-2xl md:text-3xl font-black uppercase mb-6">
           Regulament<span className="text-trail">.</span>
         </h2>

@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, startTransition, useEffect, useState } from "react";
 import { BarChart3, Database, FileText, Flag, LogOut } from "lucide-react";
 import api from "../services/api.js";
 import AdminLogin from "../features/admin/AdminLogin.jsx";
-import ArticlesManager from "../features/admin/ArticlesManager.jsx";
-import RacesManager from "../features/admin/RacesManager.jsx";
-import AnalyticsDashboard from "../features/analytics/AnalyticsDashboard.jsx";
 import usePageMeta from "../utils/usePageMeta.js";
+
+const ArticlesManager = lazy(() => import("../features/admin/ArticlesManager.jsx"));
+const RacesManager = lazy(() => import("../features/admin/RacesManager.jsx"));
+const AnalyticsDashboard = lazy(() => import("../features/analytics/AnalyticsDashboard.jsx"));
 
 function AdminStatsPanel() {
   const [data, setData] = useState(null);
@@ -77,12 +78,14 @@ export default function AdminPage() {
     try {
       await api.post("/api/auth/logout", {});
     } catch {}
-    setAuth((prev) => ({ ...prev, authenticated: false }));
+    startTransition(() => {
+      setAuth((prev) => ({ ...prev, authenticated: false }));
+    });
   }
 
   if (auth.loading) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center">
+      <div className="min-h-[80vh] flex items-center justify-center">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-mist">Se verifică sesiunea…</p>
       </div>
     );
@@ -90,7 +93,7 @@ export default function AdminPage() {
 
   if (offline) {
     return (
-      <div className="max-w-xl mx-auto px-6 py-24 text-center">
+      <div className="max-w-xl mx-auto px-6 py-24 min-h-[70vh] text-center">
         <h1 className="font-display text-3xl font-black uppercase mb-3">API-ul Cloudflare nu răspunde</h1>
         <p className="text-sm text-ink/70 leading-relaxed">
           Panoul de administrare necesită backend-ul Cloudflare Worker. Pe producție funcționează
@@ -104,14 +107,16 @@ export default function AdminPage() {
     return (
       <AdminLogin
         configured={auth.configured}
-        onSuccess={(res) =>
-          setAuth({
-            loading: false,
-            authenticated: true,
-            configured: true,
-            storage: res?.storage || auth.storage,
-          })
-        }
+        onSuccess={(res) => {
+          startTransition(() => {
+            setAuth({
+              loading: false,
+              authenticated: true,
+              configured: true,
+              storage: res?.storage || auth.storage,
+            });
+          });
+        }}
       />
     );
   }
@@ -150,7 +155,7 @@ export default function AdminPage() {
             <button
               key={id}
               type="button"
-              onClick={() => setTab(id)}
+              onClick={() => startTransition(() => setTab(id))}
               className={`inline-flex items-center gap-2 px-5 py-3 text-xs font-display font-bold uppercase tracking-wider border-b-2 transition-colors ${
                 tab === id
                   ? "border-trail-light text-paper bg-paper/5"
@@ -164,18 +169,26 @@ export default function AdminPage() {
         </div>
       </div>
 
-      {tab === "stats" ? (
-        <div className="bg-ink text-paper min-h-[70vh]">
-          <div className="max-w-6xl mx-auto px-6 py-10">
-            <AdminStatsPanel />
+      <Suspense
+        fallback={
+          <div className="max-w-6xl mx-auto px-6 py-16 text-center">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-mist">Se încarcă…</p>
           </div>
-        </div>
-      ) : (
-        <div className="max-w-6xl mx-auto px-6 py-10">
-          {tab === "articles" && <ArticlesManager />}
-          {tab === "races" && <RacesManager />}
-        </div>
-      )}
+        }
+      >
+        {tab === "stats" ? (
+          <div className="bg-ink text-paper min-h-[70vh]">
+            <div className="max-w-6xl mx-auto px-6 py-10">
+              <AdminStatsPanel />
+            </div>
+          </div>
+        ) : (
+          <div className="max-w-6xl mx-auto px-6 py-10">
+            {tab === "articles" && <ArticlesManager />}
+            {tab === "races" && <RacesManager />}
+          </div>
+        )}
+      </Suspense>
     </div>
   );
 }

@@ -77,7 +77,7 @@ export default function GpxMap({
           io.disconnect();
         }
       },
-      { rootMargin: "200px" },
+      { rootMargin: "80px" },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -109,73 +109,85 @@ export default function GpxMap({
     };
   }, [inView, gpxUrl, gpxText]);
 
-  // Initialize Leaflet map once parsed data is ready
+  // Initialize Leaflet map once parsed data is ready (deferred to idle frame so interactions stay crisp)
   useEffect(() => {
     if (status !== "ready" || !parsed || !mapElRef.current) return;
     let cancelled = false;
+    let idleHandle = null;
 
-    loadLeaflet().then((L) => {
+    const init = () => {
       if (cancelled || !mapElRef.current) return;
+      loadLeaflet().then((L) => {
+        if (cancelled || !mapElRef.current) return;
 
-      if (mapRef.current) {
-        mapRef.current.remove();
-        mapRef.current = null;
-      }
+        if (mapRef.current) {
+          mapRef.current.remove();
+          mapRef.current = null;
+        }
 
-      const map = L.map(mapElRef.current, {
-        scrollWheelZoom: false,
-        zoomControl: true,
-        attributionControl: true,
+        const map = L.map(mapElRef.current, {
+          scrollWheelZoom: false,
+          zoomControl: true,
+          attributionControl: true,
+        });
+
+        const layerCfg = TILE_LAYERS[layerKey] || TILE_LAYERS.osm;
+        tileLayerRef.current = L.tileLayer(layerCfg.url, {
+          attribution: layerCfg.attribution,
+          maxZoom: layerCfg.maxZoom,
+        }).addTo(map);
+
+        L.polyline(parsed.latLngs, {
+          color: "#F1EEE6",
+          weight: 6.5,
+          opacity: 0.85,
+          lineJoin: "round",
+        }).addTo(map);
+
+        const routeLine = L.polyline(parsed.latLngs, {
+          color: accent,
+          weight: 3.5,
+          opacity: 0.95,
+          lineJoin: "round",
+        }).addTo(map);
+
+        if (parsed.isLoop) {
+          L.marker(parsed.start, { icon: makeMarkerIcon(L, "S", "#2E7D32") })
+            .bindTooltip("Start / Finish", { direction: "top" })
+            .addTo(map);
+        } else {
+          L.marker(parsed.start, { icon: makeMarkerIcon(L, "S", "#2E7D32") })
+            .bindTooltip("Start", { direction: "top" })
+            .addTo(map);
+          L.marker(parsed.end, { icon: makeMarkerIcon(L, "F", accent) })
+            .bindTooltip("Finish", { direction: "top" })
+            .addTo(map);
+        }
+
+        const bounds = routeLine.getBounds();
+        boundsRef.current = bounds;
+        map.fitBounds(bounds, { padding: [24, 24] });
+        mapRef.current = map;
       });
+    };
 
-      const layerCfg = TILE_LAYERS[layerKey] || TILE_LAYERS.osm;
-      tileLayerRef.current = L.tileLayer(layerCfg.url, {
-        attribution: layerCfg.attribution,
-        maxZoom: layerCfg.maxZoom,
-      }).addTo(map);
-
-      // Halo + main route line
-      L.polyline(parsed.latLngs, {
-        color: "#F1EEE6",
-        weight: 6.5,
-        opacity: 0.85,
-        lineJoin: "round",
-      }).addTo(map);
-
-      const routeLine = L.polyline(parsed.latLngs, {
-        color: accent,
-        weight: 3.5,
-        opacity: 0.95,
-        lineJoin: "round",
-      }).addTo(map);
-
-      if (parsed.isLoop) {
-        L.marker(parsed.start, { icon: makeMarkerIcon(L, "S", "#2E7D32") })
-          .bindTooltip("Start / Finish", { direction: "top" })
-          .addTo(map);
-      } else {
-        L.marker(parsed.start, { icon: makeMarkerIcon(L, "S", "#2E7D32") })
-          .bindTooltip("Start", { direction: "top" })
-          .addTo(map);
-        L.marker(parsed.end, { icon: makeMarkerIcon(L, "F", accent) })
-          .bindTooltip("Finish", { direction: "top" })
-          .addTo(map);
-      }
-
-      const bounds = routeLine.getBounds();
-      boundsRef.current = bounds;
-      map.fitBounds(bounds, { padding: [24, 24] });
-      mapRef.current = map;
-    });
+    if (typeof requestIdleCallback === "function") {
+      idleHandle = requestIdleCallback(init, { timeout: 250 });
+    } else {
+      idleHandle = setTimeout(init, 40);
+    }
 
     return () => {
       cancelled = true;
+      if (idleHandle !== null) {
+        if (typeof cancelIdleCallback === "function") cancelIdleCallback(idleHandle);
+        else clearTimeout(idleHandle);
+      }
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;
       }
     };
-    // Intentionally initialize once per parsed dataset / accent; layer toggle handled below
   }, [status, parsed, accent]);
 
   // Swap tile layer without recreating the map

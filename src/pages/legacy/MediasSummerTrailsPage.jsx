@@ -29,9 +29,14 @@ export default function MediasSummerTrailsPage() {
       <section className="bg-[#ff751f]">
         <img
           src="/images/evenimente/summertrails1.webp"
+          srcSet="/images/evenimente/summertrails1-800.webp 800w, /images/evenimente/summertrails1.webp 1600w"
+          sizes="(max-width: 768px) 100vw, 66vw"
+          width={1600}
+          height={808}
           alt="Mediaș Summer Trails MST 2027. 19 Iunie 2027. Curse: 24k, 12k, 6.5k, Family run"
           fetchPriority="high"
-          className="w-full md:max-w-[66%] h-auto mx-auto"
+          decoding="sync"
+          className="w-full md:max-w-[66%] h-auto aspect-[1600/808] mx-auto"
         />
       </section>
 

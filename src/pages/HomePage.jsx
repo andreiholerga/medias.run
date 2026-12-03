@@ -67,8 +67,13 @@ export default function HomePage() {
       <section className="relative min-h-[76vh] md:min-h-[82vh] flex items-end overflow-hidden bg-ink">
         <img
           src="/images/hero1.webp"
+          srcSet="/images/hero1-800.webp 800w, /images/hero1.webp 1600w"
+          sizes="100vw"
+          width={1600}
+          height={1200}
           alt="Comunitatea Binderbubi Run & Hike la alergare în Mediaș"
           fetchPriority="high"
+          decoding="sync"
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/15" />
@@ -178,7 +183,7 @@ export default function HomePage() {
       <ChallengeTeaser />
 
       {/* DESPRE NOI */}
-      <section id="despre-noi" className="border-y border-ink/10 bg-white/60">
+      <section id="despre-noi" className="border-y border-ink/10 bg-white/60 [content-visibility:auto] [contain-intrinsic-size:auto_560px]">
         <div className="max-w-6xl mx-auto px-6 md:px-8 py-16 md:py-22 grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           <div className="lg:col-span-5">
             <span className="inline-block font-mono text-xs tracking-[0.2em] uppercase text-trail mb-2">

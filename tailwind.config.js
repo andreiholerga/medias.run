@@ -27,9 +27,9 @@ export default {
         mist: "#6F756B",
       },
       fontFamily: {
-        display: ["'Big Shoulders Display'", "sans-serif"],
-        body: ["'Inter'", "sans-serif"],
-        mono: ["'JetBrains Mono'", "monospace"],
+        display: ["'Big Shoulders Display'", "'Big Shoulders Fallback'", "sans-serif"],
+        body: ["'Inter'", "system-ui", "-apple-system", "sans-serif"],
+        mono: ["'JetBrains Mono'", "ui-monospace", "monospace"],
       },
       backgroundImage: {
         "topo-lines":

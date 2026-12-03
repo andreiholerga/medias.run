@@ -18,9 +18,12 @@ export default function CoffeeRunAndWinePage() {
     <div className="bg-[#b7dce3]">
       <img
         src="/images/evenimente/coffeerunandwine2.webp"
+        width={1566}
+        height={601}
         alt="Coffee Run & Wine"
         fetchPriority="high"
-        className="w-full"
+        decoding="sync"
+        className="w-full h-auto aspect-[1566/601] object-cover"
       />
 
       <section className="max-w-2xl mx-auto px-6 py-10 text-center">

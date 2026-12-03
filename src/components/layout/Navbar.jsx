@@ -25,7 +25,10 @@ export default function Navbar() {
 
   useEffect(() => {
     setOpen(false);
-    document.body.style.overflow = "";
+    const id = requestAnimationFrame(() => {
+      document.body.style.overflow = "";
+    });
+    return () => cancelAnimationFrame(id);
   }, [pathname]);
 
   useEffect(() => {
@@ -55,20 +58,34 @@ export default function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-[1000] transition-all duration-300 ${
+      className={`sticky top-0 z-[1000] transition-colors duration-200 ${
         scrolled
-          ? "bg-paper/95 backdrop-blur-md border-b border-ink/10 shadow-sm"
-          : "bg-paper/85 backdrop-blur-sm border-b border-transparent"
+          ? "bg-paper/98 md:bg-paper/95 md:backdrop-blur-md border-b border-ink/10 shadow-sm"
+          : "bg-paper/95 md:bg-paper/85 border-b border-transparent"
       }`}
     >
       <div className="max-w-6xl mx-auto flex items-center justify-between px-5 md:px-8 h-16 md:h-[72px]">
         <div className="flex items-center gap-2.5 shrink-0">
           <Link to="/" aria-label="Binderbubi Backyard Running — Acasă" className="flex items-center">
-            <img src="/logo/logo.webp" alt="Binderbubi Backyard Running" className="h-10 md:h-11 w-auto" />
+            <img
+              src="/logo/logo.webp"
+              width={44}
+              height={44}
+              decoding="async"
+              alt="Binderbubi Backyard Running"
+              className="h-10 md:h-11 w-10 md:w-11 object-contain"
+            />
           </Link>
           <span className="h-6 w-px bg-ink/15" aria-hidden="true" />
           <Link to="/asociatie" aria-label="Asociația Binderbubi Run & Hike" className="flex items-center">
-            <img src="/images/logo-brh.webp" alt="Binderbubi Run & Hike" className="h-10 md:h-11 w-auto" />
+            <img
+              src="/images/logo-brh.webp"
+              width={44}
+              height={44}
+              decoding="async"
+              alt="Binderbubi Run & Hike"
+              className="h-10 md:h-11 w-10 md:w-11 object-contain"
+            />
           </Link>
         </div>
 
@@ -113,7 +130,7 @@ export default function Navbar() {
 
       {/* Mobile overlay */}
       <div
-        className={`lg:hidden fixed inset-0 bg-ink/45 backdrop-blur-[2px] transition-opacity duration-300 z-[1040] ${
+        className={`lg:hidden fixed inset-0 bg-ink/50 transition-opacity duration-200 z-[1040] ${
           open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
         onClick={toggle}

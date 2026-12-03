@@ -2,12 +2,26 @@ import { isAuthorized } from "../lib/auth.js";
 import { isSameOrigin, json } from "../lib/response.js";
 import { getMediaResponse, saveMedia } from "../lib/storage.js";
 
-export async function handleUploads(request, env, url) {
-  // PUBLIC: Serve uploaded image / GPX / PDF
-  if (url.pathname.startsWith("/api/media/") && request.method === "GET") {
+export async function handleUploads(request, env, url, ctx) {
+  // PUBLIC: Serve uploaded image / GPX / PDF with Cloudflare Edge Cache (caches.default)
+  if (url.pathname.startsWith("/api/media/") && (request.method === "GET" || request.method === "HEAD")) {
     const key = decodeURIComponent(url.pathname.slice("/api/media/".length));
     const download = url.searchParams.get("download") === "1";
-    return getMediaResponse(env, key, { download });
+
+    const cache = typeof caches !== "undefined" ? caches.default : null;
+    const cacheKey = new Request(url.toString(), { method: "GET" });
+
+    if (cache) {
+      const cached = await cache.match(cacheKey);
+      if (cached) return cached;
+    }
+
+    const res = await getMediaResponse(env, key, { download });
+    if (cache && res.ok) {
+      const putPromise = cache.put(cacheKey, res.clone());
+      if (ctx?.waitUntil) ctx.waitUntil(putPromise);
+    }
+    return res;
   }
 
   // ADMIN: Upload image / GPX / PDF

@@ -23,7 +23,7 @@ const AdminPage = lazy(() => import("../pages/AdminPage.jsx"));
 
 function PageFallback() {
   return (
-    <div className="max-w-6xl mx-auto px-6 py-24 text-center">
+    <div className="max-w-6xl mx-auto px-6 py-24 min-h-[100dvh] text-center">
       <p className="font-mono text-xs tracking-[0.2em] uppercase text-mist">Se încarcă…</p>
     </div>
   );

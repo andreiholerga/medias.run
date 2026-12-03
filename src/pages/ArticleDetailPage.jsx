@@ -6,10 +6,21 @@ import MarkdownContent from "../components/shared/MarkdownContent.jsx";
 import { estimateReadingMinutes, formatDateRo } from "../utils/formatDate.js";
 import usePageMeta from "../utils/usePageMeta.js";
 
+function readBootstrappedArticle(slug) {
+  try {
+    const boot = window.__INITIAL_DATA__;
+    if (boot?.type === "article" && boot.slug === slug && boot.item) {
+      return boot.item;
+    }
+  } catch {}
+  return null;
+}
+
 export default function ArticleDetailPage() {
   const { slug } = useParams();
-  const [article, setArticle] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const initial = readBootstrappedArticle(slug);
+  const [article, setArticle] = useState(initial);
+  const [loading, setLoading] = useState(!initial);
   const [notFound, setNotFound] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -19,6 +30,17 @@ export default function ArticleDetailPage() {
   });
 
   useEffect(() => {
+    const boot = readBootstrappedArticle(slug);
+    if (boot) {
+      setArticle(boot);
+      setLoading(false);
+      setNotFound(false);
+      try {
+        delete window.__INITIAL_DATA__;
+      } catch {}
+      return;
+    }
+
     let cancelled = false;
     setLoading(true);
     setNotFound(false);
@@ -50,17 +72,18 @@ export default function ArticleDetailPage() {
 
   if (loading) {
     return (
-      <div className="max-w-3xl mx-auto px-6 py-20 animate-pulse space-y-4">
+      <div className="max-w-3xl mx-auto px-6 py-16 min-h-[100dvh] animate-pulse space-y-5">
         <div className="h-4 w-32 bg-ink/10" />
         <div className="h-12 w-3/4 bg-ink/10" />
         <div className="aspect-[16/9] bg-ink/10" />
+        <div className="h-64 bg-white border border-ink/10" />
       </div>
     );
   }
 
   if (notFound || !article) {
     return (
-      <div className="max-w-xl mx-auto px-6 py-28 text-center">
+      <div className="max-w-xl mx-auto px-6 py-28 min-h-[70vh] text-center">
         <h1 className="font-display text-4xl font-black uppercase mb-3">Articol negăsit</h1>
         <p className="text-ink/70 mb-8">Acest articol nu există sau nu este publicat încă.</p>
         <Link
@@ -107,16 +130,20 @@ export default function ArticleDetailPage() {
           {article.title}
         </h1>
         {article.excerpt && (
-          <p className="text-lg md:text-xl text-ink/70 leading-relaxed break-words [overflow-wrap:anywhere]">{article.excerpt}</p>
+          <p className="text-lg md:text-xl text-ink/70 leading-relaxed break-words [overflow-wrap:anywhere]">
+            {article.excerpt}
+          </p>
         )}
       </header>
 
       {article.cover_url && (
-        <div className="mb-10 border border-ink/10 bg-white overflow-hidden">
+        <div className="mb-10 border border-ink/10 bg-ink/5 overflow-hidden aspect-[16/9]">
           <img
             src={article.cover_url}
             alt={article.title}
-            className="w-full max-h-[520px] object-cover"
+            fetchPriority="high"
+            decoding="sync"
+            className="w-full h-full object-cover"
           />
         </div>
       )}

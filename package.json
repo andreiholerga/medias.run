@@ -19,9 +19,13 @@
     "react-router-dom": "^7.18.3"
   },
   "devDependencies": {
+    "@fontsource/big-shoulders-display": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.47",
+    "sharp": "^0.35.6",
     "tailwindcss": "^3.4.13",
     "vite": "^6.0.0",
     "wrangler": "^4.161.0"

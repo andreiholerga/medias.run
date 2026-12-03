@@ -14,7 +14,7 @@ export default function Layout({ children }) {
       <div className="min-h-screen flex flex-col bg-paper text-ink">
         {pathname === "/" && <MstBanner />}
         <Navbar />
-        <main className="flex-1">{children}</main>
+        <main className="flex-1 min-h-[100dvh]">{children}</main>
         <Footer />
       </div>
     </LightboxProvider>

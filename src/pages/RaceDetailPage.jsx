@@ -9,10 +9,21 @@ import TopoDivider from "../components/ui/TopoDivider.jsx";
 import { formatDateRo } from "../utils/formatDate.js";
 import usePageMeta from "../utils/usePageMeta.js";
 
+function readBootstrappedRace(slug) {
+  try {
+    const boot = window.__INITIAL_DATA__;
+    if (boot?.type === "race" && boot.slug === slug && boot.item) {
+      return boot.item;
+    }
+  } catch {}
+  return null;
+}
+
 export default function RaceDetailPage() {
   const { slug } = useParams();
-  const [race, setRace] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const initial = readBootstrappedRace(slug);
+  const [race, setRace] = useState(initial);
+  const [loading, setLoading] = useState(!initial);
   const [notFound, setNotFound] = useState(false);
 
   usePageMeta({
@@ -21,6 +32,17 @@ export default function RaceDetailPage() {
   });
 
   useEffect(() => {
+    const boot = readBootstrappedRace(slug);
+    if (boot) {
+      setRace(boot);
+      setLoading(false);
+      setNotFound(false);
+      try {
+        delete window.__INITIAL_DATA__;
+      } catch {}
+      return;
+    }
+
     let cancelled = false;
     setLoading(true);
     setNotFound(false);
@@ -44,7 +66,7 @@ export default function RaceDetailPage() {
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto px-6 py-24 text-center">
+      <div className="max-w-5xl mx-auto px-6 py-24 min-h-[100dvh] text-center">
         <p className="font-mono text-xs tracking-[0.2em] uppercase text-mist">
           Se încarcă detaliile concursului…
         </p>

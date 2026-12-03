@@ -42,8 +42,13 @@ export default function AsociatiePage() {
       <section className="relative min-h-[70vh] flex items-end overflow-hidden bg-ink">
         <img
           src="/images/hero1.webp"
+          srcSet="/images/hero1-800.webp 800w, /images/hero1.webp 1600w"
+          sizes="100vw"
+          width={1600}
+          height={1200}
           alt="Asociația Binderbubi Run & Hike"
           fetchPriority="high"
+          decoding="sync"
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/15" />
