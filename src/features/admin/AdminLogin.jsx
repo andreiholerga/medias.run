@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Lock } from "lucide-react";
+import { Eye, EyeOff, Lock } from "lucide-react";
 import api from "../../services/api.js";
 
 export default function AdminLogin({ configured = true, onSuccess }) {
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -52,15 +53,26 @@ export default function AdminLogin({ configured = true, onSuccess }) {
         >
           Parolă administrator
         </label>
-        <input
-          id="admin-password"
-          type="password"
-          autoFocus
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="w-full bg-ink border border-paper/20 px-4 py-3 text-paper focus:border-trail-light outline-none mb-4"
-        />
+        <div className="relative mb-4">
+          <input
+            id="admin-password"
+            type={showPassword ? "text" : "password"}
+            autoFocus
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full bg-ink border border-paper/20 pl-4 pr-11 py-3 text-paper focus:border-trail-light outline-none"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? "Ascunde parola" : "Afișează parola"}
+            aria-pressed={showPassword}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-8 h-8 text-paper/60 hover:text-paper transition-colors"
+          >
+            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+          </button>
+        </div>
 
         {error && <p className="text-sm text-trail-light mb-4">{error}</p>}
 
