@@ -12,7 +12,7 @@ import { summerTrailsOrganizers, summerTrailsPartners } from "../../features/eve
 import useMediaQuery from "../../utils/useMediaQuery.js";
 import usePageMeta from "../../utils/usePageMeta.js";
 
-const REGISTER_URL = "#";
+const REGISTER_URL = "https://cronohub.ro/events/medias-summer-trails-2027/registration";
 const EVENT_DATE = new Date("June 19, 2027 09:30:00");
 
 export default function MediasSummerTrailsPage() {
