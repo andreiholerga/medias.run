@@ -47,48 +47,56 @@ const STATIC_PRELOADS = {
 
 const STATIC_META = {
   "/": {
+    h1: "Binderbubi Run & Hike",
     title: "Binderbubi Run & Hike | Alergare și Comunitate în Mediaș",
     description:
       "Comunitatea de alergare și drumeție Binderbubi Run & Hike din Mediaș: alergări săptămânale în grup, trasee GPX interactive și evenimente caritabile.",
     image: "/images/hero1.webp",
   },
   "/asociatie": {
+    h1: "Asociația Binderbubi Run & Hike",
     title: "Asociația Binderbubi Run & Hike | Misiune și Formular 230",
     description:
       "Descoperă povestea și direcțiile Asociației Binderbubi Run & Hike din Mediaș. Susține proiectele sportive și caritabile prin Formularul 230 sau sponsorizări.",
     image: "/images/hero1.webp",
   },
   "/trasee": {
+    h1: "Trasee Recomandate în Mediaș",
     title: "Trasee de Alergare Mediaș cu Hărți GPX Interactive | medias.run",
     description:
       "Șapte trasee de alergare testate în jurul Mediașului, de la șosea la 21 km pe Via Transilvanica, cu hărți interactive, profil de elevație și descărcare GPX.",
     image: "/images/hero1.webp",
   },
   "/articole": {
+    h1: "Articole Comunitate",
     title: "Articole & Noutăți Comunitate | Binderbubi Run & Hike Mediaș",
     description:
       "Citește povești de pe poteci, rapoarte de la competiții, anunțuri oficiale și vești despre acțiunile caritabile ale Asociației Binderbubi Run & Hike.",
     image: "/images/hero1.webp",
   },
   "/coffeerun": {
+    h1: "Mediaș Coffee Run – 6 Decembrie 2026",
     title: "Mediaș Coffee Run – 6 Decembrie 2026 | Alergare Caritabilă Aterm",
     description:
       "Pe 6 decembrie 2026 la Aterm Mediaș alergăm pentru Bursele Specialiștilor: trasee GPX de 10 km, 5 km și 500 m copii, regulament și detalii de înscriere.",
     image: "/images/evenimente/coffeerun6dec.webp",
   },
   "/coffeerun2": {
+    h1: "Mediaș Coffee Run – 1 Iunie",
     title: "Coffee Run 1 Iunie Mediaș | Alergare Comunitară pentru Educație",
     description:
       "Ediția de 1 Iunie a Mediaș Coffee Run: patru trasee în centrul orașului cu hărți GPX interactive, organizată pentru susținerea echipei de robotică The Resistance.",
     image: "/images/evenimente/coffeerun.webp",
   },
   "/coffeerunandwine": {
+    h1: "Coffee Run & Wine – Via Medwine",
     title: "Coffee Run & Wine – Via Medwine Mediaș | Trasee GPX și Detalii",
     description:
       "Alergare printre viile Medwine din Mediaș: traseele Wine Run (5 km), Coffee Run (2,25 km) și Kids Run (650 m) cu hărți interactive și fișiere GPX.",
     image: "/images/evenimente/coffeerunandwine2.webp",
   },
   "/summertrails": {
+    h1: "Mediaș Summer Trails 2027",
     title: "Mediaș Summer Trails 2027 (MST) | Trail Running 24K, 12K, 6.5K",
     description:
       "Mediaș Summer Trails revine pe 19 iunie 2027 cu 4 probe de trail (24K, 12K, 6.5K, Family Run), hărți GPX interactive și 10% din taxe dedicate cauzelor locale.",
@@ -96,30 +104,35 @@ const STATIC_META = {
   },
   "/mst": {
     canonicalPath: "/summertrails",
+    h1: "Mediaș Summer Trails 2027",
     title: "Mediaș Summer Trails 2027 (MST) | Trail Running 24K, 12K, 6.5K",
     description:
       "Mediaș Summer Trails revine pe 19 iunie 2027 cu 4 probe de trail (24K, 12K, 6.5K, Family Run), hărți GPX interactive și 10% din taxe dedicate cauzelor locale.",
     image: "/images/evenimente/summertrails1.webp",
   },
   "/autism24h": {
+    h1: "Autism 24h Mamaia",
     title: "Autism 24h Mamaia – Echipele din Mediaș | Binderbubi Run & Hike",
     description:
       "24 de alergători din Mediaș, 24 de ore de alergare pe nisip la Autism 24h Mamaia pentru terapia copiilor cu autism. Vezi proiectele și echipele noastre.",
     image: "/images/evenimente/autism24h.webp",
   },
   "/provocare": {
+    h1: "Aleargă pe Străzile Mediașului",
     title: "Provocare: Aleargă pe Străzile Mediașului | Mediaș Summer Trails",
     description:
       "Desenează prin alergare cel mai lung traseu valid pe străzile din Mediaș și câștigă o înscriere gratuită la Mediaș Summer Trails. Vezi regulamentul complet.",
     image: "/images/exemplu.webp",
   },
   "/faq": {
+    h1: "Întrebări Frecvente",
     title: "Întrebări Frecvente (FAQ) | Alergări, GPX, Sponsorizări & IBAN",
     description:
       "Răspunsuri rapide despre alergările de grup din Mediaș, utilizarea fișierelor GPX și cum poți susține Asociația Binderbubi Run & Hike prin Formularul 230 sau donații.",
     image: "/images/hero1.webp",
   },
   "/politica-confidentialitate": {
+    h1: "Politică de Confidențialitate",
     title: "Politică de Confidențialitate | Binderbubi Run & Hike (medias.run)",
     description:
       "Informații privind protecția datelor, politica fără cookie-uri de urmărire și contorizarea anonimă a vizitelor pe site-ul Asociației Binderbubi Run & Hike.",
@@ -231,6 +244,7 @@ export async function handleEdgeHtml(request, env, url) {
 
   const meta = initial
     ? {
+        h1: initial.item?.title || initial.title,
         title: initial.title,
         description: initial.description,
         image: initial.coverUrl,
@@ -239,6 +253,7 @@ export async function handleEdgeHtml(request, env, url) {
       }
     : staticMeta
       ? {
+          h1: staticMeta.h1,
           title: staticMeta.title,
           description: staticMeta.description,
           image: staticMeta.image,
@@ -258,6 +273,12 @@ export async function handleEdgeHtml(request, env, url) {
       /<meta\s+name="description"[^>]*>/i,
       `<meta name="description" content="${escapeAttr(meta.description)}" />`,
     );
+
+    // Server-rendered semantic fallback inside #root so non-JS SEO crawlers (Bing/AI) see a real <h1> & summary immediately; React replaces #root cleanly on mount.
+    if (meta.h1) {
+      const ssrShell = `<div id="root"><main class="min-h-screen bg-paper text-ink max-w-4xl mx-auto px-6 py-16"><h1 class="font-display text-4xl md:text-6xl font-black uppercase mb-4">${escapeHtml(meta.h1)}</h1><p class="text-ink/75 text-base md:text-lg leading-relaxed">${escapeHtml(meta.description)}</p></main></div>`;
+      html = html.replace('<div id="root"></div>', ssrShell);
+    }
 
     headInjections.push(
       `<link rel="canonical" href="${escapeAttr(canonicalUrl)}" />`,
