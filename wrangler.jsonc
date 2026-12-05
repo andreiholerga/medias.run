@@ -11,11 +11,20 @@
       "/sitemap.xml",
       "/robots.txt",
       "/",
+      "/asociatie",
+      "/trasee",
+      "/articole",
+      "/articole/*",
+      "/concurs/*",
       "/coffeerun",
+      "/coffeerun2",
+      "/coffeerunandwine",
       "/summertrails",
       "/mst",
-      "/articole/*",
-      "/concurs/*"
+      "/autism24h",
+      "/provocare",
+      "/faq",
+      "/politica-confidentialitate"
     ]
   },
   "d1_databases": [

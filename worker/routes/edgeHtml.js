@@ -1,3 +1,5 @@
+const CANONICAL_ORIGIN = "https://medias.run";
+
 function escapeAttr(str = "") {
   return String(str)
     .replace(/&/g, "&amp;")
@@ -41,6 +43,88 @@ const STATIC_PRELOADS = {
   "/mst": [
     `<link rel="preload" as="image" href="/images/evenimente/summertrails1-800.webp" imagesrcset="/images/evenimente/summertrails1-800.webp 800w, /images/evenimente/summertrails1.webp 1600w" imagesizes="(max-width: 768px) 100vw, 66vw" fetchpriority="high" />`,
   ],
+};
+
+const STATIC_META = {
+  "/": {
+    title: "Binderbubi Run & Hike | Alergare și Comunitate în Mediaș",
+    description:
+      "Comunitatea de alergare și drumeție Binderbubi Run & Hike din Mediaș: alergări săptămânale în grup, trasee GPX interactive și evenimente caritabile.",
+    image: "/images/hero1.webp",
+  },
+  "/asociatie": {
+    title: "Asociația Binderbubi Run & Hike | Misiune și Formular 230",
+    description:
+      "Descoperă povestea și direcțiile Asociației Binderbubi Run & Hike din Mediaș. Susține proiectele sportive și caritabile prin Formularul 230 sau sponsorizări.",
+    image: "/images/hero1.webp",
+  },
+  "/trasee": {
+    title: "Trasee de Alergare Mediaș cu Hărți GPX Interactive | medias.run",
+    description:
+      "Șapte trasee de alergare testate în jurul Mediașului, de la șosea la 21 km pe Via Transilvanica, cu hărți interactive, profil de elevație și descărcare GPX.",
+    image: "/images/hero1.webp",
+  },
+  "/articole": {
+    title: "Articole & Noutăți Comunitate | Binderbubi Run & Hike Mediaș",
+    description:
+      "Citește povești de pe poteci, rapoarte de la competiții, anunțuri oficiale și vești despre acțiunile caritabile ale Asociației Binderbubi Run & Hike.",
+    image: "/images/hero1.webp",
+  },
+  "/coffeerun": {
+    title: "Mediaș Coffee Run – 6 Decembrie 2026 | Alergare Caritabilă Aterm",
+    description:
+      "Pe 6 decembrie 2026 la Aterm Mediaș alergăm pentru Bursele Specialiștilor: trasee GPX de 10 km, 5 km și 500 m copii, regulament și detalii de înscriere.",
+    image: "/images/evenimente/coffeerun6dec.webp",
+  },
+  "/coffeerun2": {
+    title: "Coffee Run 1 Iunie Mediaș | Alergare Comunitară pentru Educație",
+    description:
+      "Ediția de 1 Iunie a Mediaș Coffee Run: patru trasee în centrul orașului cu hărți GPX interactive, organizată pentru susținerea echipei de robotică The Resistance.",
+    image: "/images/evenimente/coffeerun.webp",
+  },
+  "/coffeerunandwine": {
+    title: "Coffee Run & Wine – Via Medwine Mediaș | Trasee GPX și Detalii",
+    description:
+      "Alergare printre viile Medwine din Mediaș: traseele Wine Run (5 km), Coffee Run (2,25 km) și Kids Run (650 m) cu hărți interactive și fișiere GPX.",
+    image: "/images/evenimente/coffeerunandwine2.webp",
+  },
+  "/summertrails": {
+    title: "Mediaș Summer Trails 2027 (MST) | Trail Running 24K, 12K, 6.5K",
+    description:
+      "Mediaș Summer Trails revine pe 19 iunie 2027 cu 4 probe de trail (24K, 12K, 6.5K, Family Run), hărți GPX interactive și 10% din taxe dedicate cauzelor locale.",
+    image: "/images/evenimente/summertrails1.webp",
+  },
+  "/mst": {
+    canonicalPath: "/summertrails",
+    title: "Mediaș Summer Trails 2027 (MST) | Trail Running 24K, 12K, 6.5K",
+    description:
+      "Mediaș Summer Trails revine pe 19 iunie 2027 cu 4 probe de trail (24K, 12K, 6.5K, Family Run), hărți GPX interactive și 10% din taxe dedicate cauzelor locale.",
+    image: "/images/evenimente/summertrails1.webp",
+  },
+  "/autism24h": {
+    title: "Autism 24h Mamaia – Echipele din Mediaș | Binderbubi Run & Hike",
+    description:
+      "24 de alergători din Mediaș, 24 de ore de alergare pe nisip la Autism 24h Mamaia pentru terapia copiilor cu autism. Vezi proiectele și echipele noastre.",
+    image: "/images/evenimente/autism24h.webp",
+  },
+  "/provocare": {
+    title: "Provocare: Aleargă pe Străzile Mediașului | Mediaș Summer Trails",
+    description:
+      "Desenează prin alergare cel mai lung traseu valid pe străzile din Mediaș și câștigă o înscriere gratuită la Mediaș Summer Trails. Vezi regulamentul complet.",
+    image: "/images/exemplu.webp",
+  },
+  "/faq": {
+    title: "Întrebări Frecvente (FAQ) | Alergări, GPX, Sponsorizări & IBAN",
+    description:
+      "Răspunsuri rapide despre alergările de grup din Mediaș, utilizarea fișierelor GPX și cum poți susține Asociația Binderbubi Run & Hike prin Formularul 230 sau donații.",
+    image: "/images/hero1.webp",
+  },
+  "/politica-confidentialitate": {
+    title: "Politică de Confidențialitate | Binderbubi Run & Hike (medias.run)",
+    description:
+      "Informații privind protecția datelor, politica fără cookie-uri de urmărire și contorizarea anonimă a vizitelor pe site-ul Asociației Binderbubi Run & Hike.",
+    image: "/images/hero1.webp",
+  },
 };
 
 async function fetchInitialData(pathname, env) {
@@ -103,19 +187,20 @@ async function fetchInitialData(pathname, env) {
 }
 
 export async function handleEdgeHtml(request, env, url) {
-  if (request.method !== "GET") return null;
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
 
   const accept = request.headers.get("Accept") || "";
-  if (!accept.includes("text/html") && accept !== "*/*") {
+  if (accept && !accept.includes("text/html") && !accept.includes("*/*")) {
     return null;
   }
 
-  const { pathname } = url;
-  const staticPreloads = STATIC_PRELOADS[pathname] || null;
+  const normalizedPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : "/";
+  const staticMeta = STATIC_META[normalizedPath] || null;
+  const staticPreloads = STATIC_PRELOADS[normalizedPath] || null;
   const isDynamic =
-    /^\/articole\/[^/]+$/.test(pathname) || /^\/concurs\/[^/]+$/.test(pathname);
+    /^\/articole\/[^/]+$/.test(normalizedPath) || /^\/concurs\/[^/]+$/.test(normalizedPath);
 
-  if (!staticPreloads && !isDynamic) {
+  if (!staticMeta && !staticPreloads && !isDynamic) {
     return null;
   }
 
@@ -126,7 +211,7 @@ export async function handleEdgeHtml(request, env, url) {
 
   const [assetRes, initial] = await Promise.all([
     env.ASSETS.fetch(assetReq),
-    isDynamic ? fetchInitialData(pathname, env) : Promise.resolve(null),
+    isDynamic ? fetchInitialData(normalizedPath, env) : Promise.resolve(null),
   ]);
 
   if (!assetRes.ok || !(assetRes.headers.get("content-type") || "").includes("text/html")) {
@@ -135,40 +220,63 @@ export async function handleEdgeHtml(request, env, url) {
 
   let html = await assetRes.text();
   const headInjections = [];
+  const canonicalOrigin =
+    url.hostname === "localhost" || url.hostname === "127.0.0.1"
+      ? url.origin
+      : CANONICAL_ORIGIN;
 
   if (staticPreloads) {
     headInjections.push(...staticPreloads);
   }
 
-  if (initial) {
-    const canonicalOrigin =
-      url.hostname === "localhost" || url.hostname === "127.0.0.1"
-        ? url.origin
-        : "https://medias.run";
-    const pageUrl = `${canonicalOrigin}${pathname}`;
+  const meta = initial
+    ? {
+        title: initial.title,
+        description: initial.description,
+        image: initial.coverUrl,
+        canonicalPath: normalizedPath,
+        ogType: initial.type === "article" ? "article" : "website",
+      }
+    : staticMeta
+      ? {
+          title: staticMeta.title,
+          description: staticMeta.description,
+          image: staticMeta.image,
+          canonicalPath: staticMeta.canonicalPath || normalizedPath,
+          ogType: "website",
+        }
+      : null;
+
+  if (meta) {
+    const canonicalUrl = `${canonicalOrigin}${meta.canonicalPath}`;
 
     html = html.replace(
       /<title>[^<]*<\/title>/i,
-      `<title>${escapeHtml(initial.title)}</title>`,
+      `<title>${escapeHtml(meta.title)}</title>`,
     );
-    if (initial.description) {
-      html = html.replace(
-        /<meta\s+name="description"[^>]*>/i,
-        `<meta name="description" content="${escapeAttr(initial.description)}" />`,
-      );
-    }
+    html = html.replace(
+      /<meta\s+name="description"[^>]*>/i,
+      `<meta name="description" content="${escapeAttr(meta.description)}" />`,
+    );
 
     headInjections.push(
-      `<meta property="og:type" content="${initial.type === "article" ? "article" : "website"}" />`,
-      `<meta property="og:title" content="${escapeAttr(initial.title)}" />`,
-      `<meta property="og:description" content="${escapeAttr(initial.description)}" />`,
-      `<meta property="og:url" content="${escapeAttr(pageUrl)}" />`,
+      `<link rel="canonical" href="${escapeAttr(canonicalUrl)}" />`,
+      `<meta property="og:type" content="${meta.ogType}" />`,
+      `<meta property="og:title" content="${escapeAttr(meta.title)}" />`,
+      `<meta property="og:description" content="${escapeAttr(meta.description)}" />`,
+      `<meta property="og:url" content="${escapeAttr(canonicalUrl)}" />`,
     );
 
-    if (initial.coverUrl) {
-      const absCover = toAbsoluteUrl(initial.coverUrl, canonicalOrigin);
+    if (meta.image) {
       headInjections.push(
-        `<meta property="og:image" content="${escapeAttr(absCover)}" />`,
+        `<meta property="og:image" content="${escapeAttr(toAbsoluteUrl(meta.image, canonicalOrigin))}" />`,
+      );
+    }
+  }
+
+  if (initial) {
+    if (initial.coverUrl) {
+      headInjections.push(
         `<link rel="preload" as="image" href="${escapeAttr(initial.coverUrl)}" fetchpriority="high" />`,
       );
     }
@@ -194,5 +302,5 @@ export async function handleEdgeHtml(request, env, url) {
   );
   headers.delete("content-length");
 
-  return new Response(html, { status: 200, headers });
+  return new Response(request.method === "HEAD" ? null : html, { status: 200, headers });
 }
