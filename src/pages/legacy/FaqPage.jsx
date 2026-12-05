@@ -1,4 +1,41 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { Check, Copy } from "lucide-react";
 import usePageMeta from "../../utils/usePageMeta.js";
+
+const IBAN = "RO41BACX0000004241256000";
+
+function IbanBox() {
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(IBAN);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  }
+
+  return (
+    <div className="mt-4 bg-paper/70 border border-ink/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="space-y-0.5 text-sm">
+        <p className="font-semibold text-ink">Asociația Binderbubi Run &amp; Hike</p>
+        <p className="text-ink/70">UniCredit Bank Mediaș</p>
+        <p className="font-mono text-xs sm:text-sm font-bold text-ink select-all">
+          IBAN: {IBAN}
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={handleCopy}
+        className="inline-flex items-center justify-center gap-1.5 self-start sm:self-center bg-ink text-paper px-3.5 py-2 text-xs font-display font-bold uppercase tracking-wide hover:bg-trail transition-colors shrink-0"
+      >
+        {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+        {copied ? "Copiat!" : "Copiază IBAN"}
+      </button>
+    </div>
+  );
+}
 
 const FAQS = [
   {
@@ -27,7 +64,28 @@ const FAQS = [
   },
   {
     q: "Cum pot susține Asociația Binderbubi Run & Hike?",
-    a: "Poți redirecționa gratuit 3,5% din impozitul pe venit prin Formularul 230 de pe pagina Asociației, poți participa la alergările caritabile sau te poți implica ca voluntar la evenimente.",
+    a: (
+      <div className="space-y-3">
+        <p>
+          Poți redirecționa gratuit 3,5% din impozitul pe venit prin Formularul 230 de pe{" "}
+          <Link to="/asociatie" className="text-trail font-semibold hover:underline">
+            pagina Asociației
+          </Link>
+          , poți participa la alergările caritabile sau te poți implica ca voluntar la evenimente.
+        </p>
+        <p>
+          <strong className="text-ink">Ești firmă?</strong> Ne poți solicita un{" "}
+          <a
+            href="mailto:medias.run@gmail.com?subject=Contract%20de%20sponsorizare%20Binderbubi%20Run%20%26%20Hike"
+            className="text-trail font-semibold hover:underline"
+          >
+            contract de sponsorizare la medias.run@gmail.com
+          </a>{" "}
+          și poți dona direct în contul asociației:
+        </p>
+        <IbanBox />
+      </div>
+    ),
   },
 ];
 
@@ -48,7 +106,7 @@ export default function FaqPage() {
         {FAQS.map((item) => (
           <div key={item.q} className="bg-white border border-ink/10 border-l-4 border-l-trail p-6 shadow-sm">
             <h2 className="font-display font-bold text-xl mb-2 text-ink">{item.q}</h2>
-            <p className="text-ink/75 leading-relaxed">{item.a}</p>
+            <div className="text-ink/75 leading-relaxed">{item.a}</div>
           </div>
         ))}
       </div>
