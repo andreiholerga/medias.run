@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Check, Copy } from "lucide-react";
 import usePageMeta from "../../utils/usePageMeta.js";
 
-const IBAN = "RO41BACX0000004241256000";
+const IBAN = "RO14BACX0000004241256001";
 
 function IbanBox() {
   const [copied, setCopied] = useState(false);
