@@ -1,4 +1,5 @@
-import { Download, MapPin } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, Camera, Download, MapPin } from "lucide-react";
 import CountdownTimer from "../../components/shared/CountdownTimer.jsx";
 import MiniRouteCard from "../../features/routes/MiniRouteCard.jsx";
 import PartnersSection from "../../components/shared/PartnersSection.jsx";
@@ -30,7 +31,18 @@ export default function CoffeeRunPage() {
         className="w-full h-auto aspect-[1600/737] object-cover bg-[#ededed]"
       />
 
-      <section className="max-w-2xl mx-auto px-6 py-10 text-center">
+      <section className="max-w-2xl mx-auto px-6 pt-8 pb-2 text-center">
+        <Link
+          to="/galerie/medias-coffee-run"
+          className="inline-flex items-center justify-center gap-2.5 bg-trail hover:bg-ink text-paper font-display font-bold uppercase tracking-wide text-base md:text-lg px-8 py-4 shadow-md transition-colors"
+        >
+          <Camera className="w-5 h-5" />
+          Vezi pozele de la eveniment
+          <ArrowRight className="w-5 h-5" />
+        </Link>
+      </section>
+
+      <section className="max-w-2xl mx-auto px-6 py-8 text-center">
         <p className="uppercase tracking-widest text-sm text-ink/50 mb-3">Au mai rămas</p>
         <CountdownTimer targetDate={EVENT_DATE} accent="text-[#AC0000]" />
       </section>
