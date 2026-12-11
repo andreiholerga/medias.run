@@ -9,7 +9,7 @@ export default function GalleryPage() {
   usePageMeta({
     title: "Galerie Foto Albume Alergare & Evenimente Mediaș | medias.run",
     description:
-      "Albume foto din alergările de grup, concursurile și evenimentele organizate de Asociația Binderbubi Run & Hike în Mediaș. Răsfoiește și descarcă pozele la calitate 4K.",
+      "Albume foto din alergările de grup, concursurile și evenimentele organizate de Asociația Binderbubi Run & Hike în Mediaș. Răsfoiește și descarcă pozele la calitate HD.",
   });
 
   const [albums, setAlbums] = useState([]);

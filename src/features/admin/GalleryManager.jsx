@@ -2,12 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   Check,
+  Copy,
   Edit3,
   ExternalLink,
+  Eye,
+  EyeOff,
   FolderPlus,
   Image as ImageIcon,
   Images,
   Loader2,
+  Lock,
   Save,
   Sparkles,
   Star,
@@ -36,6 +40,8 @@ const EMPTY_ALBUM = {
   watermark_scale: 0.09,
   watermark_opacity: 0.92,
   status: "draft",
+  is_private: false,
+  access_code: "",
 };
 
 function fmtSize(bytes) {
@@ -75,6 +81,22 @@ export default function GalleryManager() {
   // Multi-select delete in admin album grid
   const [selectedPhotoIds, setSelectedPhotoIds] = useState([]);
   const [deletingBulk, setDeletingBulk] = useState(false);
+  const [copiedSlug, setCopiedSlug] = useState("");
+  const [showCode, setShowCode] = useState(false);
+
+  async function copyAlbumLink(slug) {
+    if (!slug) return;
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/galerie/${slug}`);
+      setCopiedSlug(slug);
+      setTimeout(() => setCopiedSlug((cur) => (cur === slug ? "" : cur)), 2000);
+    } catch {}
+  }
+
+  function visibilityValue(alb) {
+    if (!alb || alb.status !== "published") return "draft";
+    return alb.is_private ? "private" : "public";
+  }
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -146,6 +168,8 @@ export default function GalleryManager() {
         watermark_scale: editing.watermark_scale,
         watermark_opacity: editing.watermark_opacity,
         status: editing.status,
+        is_private: Boolean(editing.is_private),
+        access_code: editing.is_private ? editing.access_code || "" : "",
       };
 
       const res = editing.id
@@ -348,6 +372,8 @@ export default function GalleryManager() {
         watermark_scale: next.watermark_scale,
         watermark_opacity: next.watermark_opacity,
         status: next.status,
+        is_private: Boolean(next.is_private),
+        access_code: next.is_private ? next.access_code || "" : "",
       });
       if (res?.item) {
         setEditing((prev) => ({ ...prev, ...res.item }));
@@ -457,13 +483,22 @@ export default function GalleryManager() {
                       </div>
                     )}
                     <span
-                      className={`absolute top-2.5 left-2.5 font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 ${
-                        album.status === "published"
-                          ? "bg-moss text-paper"
-                          : "bg-ink/80 text-paper/85"
+                      className={`absolute top-2.5 left-2.5 inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 ${
+                        album.status !== "published"
+                          ? "bg-ink/80 text-paper/85"
+                          : album.is_private
+                            ? "bg-gold text-ink"
+                            : "bg-moss text-paper"
                       }`}
                     >
-                      {album.status === "published" ? "Publicat" : "Draft"}
+                      {album.status === "published" && album.is_private && <Lock className="w-2.5 h-2.5" />}
+                      {album.status !== "published"
+                        ? "Draft"
+                        : album.is_private
+                          ? album.access_code
+                            ? "Privat · Parolă"
+                            : "Privat"
+                          : "Public"}
                     </span>
                     <span className="absolute bottom-2.5 right-2.5 bg-ink/80 text-paper font-mono text-[11px] px-2 py-0.5">
                       {album.photo_count || 0} poze
@@ -488,15 +523,31 @@ export default function GalleryManager() {
                         Poze &amp; Setări
                       </button>
                       {album.status === "published" && (
-                        <a
-                          href={`/galerie/${album.slug}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 border border-ink/15 px-3 py-2 text-xs text-ink/70 hover:text-trail"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          Vezi
-                        </a>
+                        <>
+                          <a
+                            href={`/galerie/${album.slug}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 border border-ink/15 px-3 py-2 text-xs text-ink/70 hover:text-trail"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            Vezi
+                          </a>
+                          {album.is_private && (
+                            <button
+                              type="button"
+                              onClick={() => copyAlbumLink(album.slug)}
+                              className="inline-flex items-center gap-1 border border-ink/15 px-2.5 py-2 text-xs font-mono text-ink/75 hover:border-trail hover:text-trail"
+                            >
+                              {copiedSlug === album.slug ? (
+                                <Check className="w-3.5 h-3.5 text-moss" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" />
+                              )}
+                              {copiedSlug === album.slug ? "Copiat" : "Link"}
+                            </button>
+                          )}
+                        </>
                       )}
                       <button
                         type="button"
@@ -616,18 +667,75 @@ export default function GalleryManager() {
 
               <div>
                 <label className="block font-mono text-[11px] uppercase tracking-wider text-ink/60 mb-1">
-                  Status vizibilitate
+                  Vizibilitate album
                 </label>
                 <select
-                  value={editing.status}
-                  onChange={(e) => setEditing((prev) => ({ ...prev, status: e.target.value }))}
+                  value={visibilityValue(editing)}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v === "public") {
+                      setEditing((prev) => ({ ...prev, status: "published", is_private: false }));
+                    } else if (v === "private") {
+                      setEditing((prev) => ({ ...prev, status: "published", is_private: true }));
+                    } else {
+                      setEditing((prev) => ({ ...prev, status: "draft", is_private: false }));
+                    }
+                  }}
                   className="w-full border border-ink/20 px-3.5 py-2.5 text-sm text-ink bg-white focus:border-trail outline-none"
                 >
-                  <option value="draft">Draft (ascuns publicului)</option>
-                  <option value="published">Publicat (vizibil pe /galerie)</option>
+                  <option value="public">Public (vizibil pe /galerie și în Google)</option>
+                  <option value="private">Privat (doar cu link direct, ascuns din /galerie)</option>
+                  <option value="draft">Draft (ascuns complet, doar în Admin)</option>
                 </select>
               </div>
             </div>
+
+            {visibilityValue(editing) === "private" && (
+              <div className="bg-gold/10 border border-gold/40 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="inline-flex items-center gap-1.5 font-display font-bold uppercase text-sm text-ink">
+                    <Lock className="w-4 h-4 text-trail" />
+                    Album privat (acces doar cu link)
+                  </p>
+                  {editing.slug && (
+                    <button
+                      type="button"
+                      onClick={() => copyAlbumLink(editing.slug)}
+                      className="inline-flex items-center gap-1.5 bg-ink hover:bg-trail text-paper font-mono text-xs px-3 py-1.5 transition-colors"
+                    >
+                      {copiedSlug === editing.slug ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      {copiedSlug === editing.slug ? "Link copiat!" : "Copiază link privat"}
+                    </button>
+                  )}
+                </div>
+                <p className="text-xs text-ink/70">
+                  Acest album nu apare pe <code>/galerie</code> și nu este indexat de Google. Oricine
+                  primește link-ul direct îl poate deschide.
+                </p>
+                <div className="max-w-sm">
+                  <label className="block font-mono text-[11px] uppercase tracking-wider text-ink/65 mb-1">
+                    Parolă album (opțional — lasă gol pentru acces doar cu link)
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showCode ? "text" : "password"}
+                      value={editing.access_code || ""}
+                      onChange={(e) => setEditing((prev) => ({ ...prev, access_code: e.target.value }))}
+                      placeholder="ex: binderbubi2026"
+                      className="w-full bg-white border border-ink/20 px-3.5 py-2 pr-10 text-sm font-mono text-ink focus:border-trail outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowCode((v) => !v)}
+                      aria-label={showCode ? "Ascunde parola" : "Arată parola"}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink/50 hover:text-ink"
+                    >
+                      {showCode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
 
             <div>
               <label className="block font-mono text-[11px] uppercase tracking-wider text-ink/60 mb-1">
@@ -703,7 +811,7 @@ export default function GalleryManager() {
                     Poze în album ({photos.length})
                   </h3>
                   <p className="text-xs text-ink/60 mt-0.5">
-                    Încarcă oricâte poze simultan — fiecare este optimizată automat la max 4K JPEG (92%)
+                    Încarcă oricâte poze simultan — fiecare este optimizată automat la max 2560px JPEG (88%)
                     cu siglele selectate + variantă WebP pentru afișare rapidă.
                   </p>
                 </div>

@@ -2,6 +2,18 @@ import { isAuthorized } from "../lib/auth.js";
 import { isSameOrigin, json, readJsonBody, sanitizeUrl, slugify } from "../lib/response.js";
 import { deleteMediaKeys, saveGalleryImage } from "../lib/storage.js";
 
+const enc = new TextEncoder();
+
+async function verifyAccessCode(given, expected) {
+  if (!expected) return true;
+  if (!given) return false;
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(String(given))),
+    crypto.subtle.digest("SHA-256", enc.encode(String(expected))),
+  ]);
+  return crypto.subtle.timingSafeEqual(a, b);
+}
+
 const ALLOWED_POSITIONS = new Set([
   "top-left",
   "top-center",
@@ -37,12 +49,16 @@ function hydrateAlbum(row) {
   if (!row) return null;
   return {
     ...row,
+    is_private: Boolean(row.is_private),
+    access_code: row.access_code || "",
     watermark_logo_ids: parseLogoIds(row.watermark_logo_ids),
   };
 }
 
 function normalizeAlbumInput(body) {
   const status = body?.status === "published" ? "published" : "draft";
+  const is_private = body?.is_private ? 1 : 0;
+  const access_code = is_private ? String(body?.access_code || "").trim().slice(0, 80) : "";
   const title = String(body?.title || "").trim();
   if (!title) {
     throw Object.assign(new Error("Titlul albumului este obligatoriu."), { status: 400 });
@@ -83,6 +99,8 @@ function normalizeAlbumInput(body) {
     watermark_scale,
     watermark_opacity,
     status,
+    is_private,
+    access_code,
   };
 }
 
@@ -106,7 +124,7 @@ export async function handleGallery(request, env, url) {
         `SELECT a.id, a.slug, a.title, a.description, a.event_date, a.cover_url, a.created_at, a.updated_at,
                 (SELECT COUNT(*) FROM gallery_photos p WHERE p.album_id = a.id) AS photo_count
          FROM gallery_albums a
-         WHERE a.status = 'published'
+         WHERE a.status = 'published' AND COALESCE(a.is_private, 0) = 0
          ORDER BY CASE WHEN a.event_date != '' THEN a.event_date ELSE substr(a.created_at, 1, 10) END DESC, a.id DESC
          LIMIT 100`,
       ).all();
@@ -119,12 +137,57 @@ export async function handleGallery(request, env, url) {
     }
   }
 
+  const unlockMatch = pathname.match(/^\/api\/gallery\/albums\/([^/]+)\/unlock$/);
+  if (unlockMatch && request.method === "POST") {
+    if (!isSameOrigin(request, url, { requireOrigin: true })) {
+      return json({ error: "forbidden" }, { status: 403, headers: { "cache-control": "no-store" } });
+    }
+    const slug = decodeURIComponent(unlockMatch[1]).toLowerCase();
+    const body = await readJsonBody(request, 2048);
+    const album = await env.DB.prepare(
+      `SELECT id, slug, title, description, event_date, cover_url, is_private, access_code, created_at, updated_at
+       FROM gallery_albums
+       WHERE slug = ?1 AND status = 'published'`,
+    )
+      .bind(slug)
+      .first();
+    if (!album) {
+      return json({ error: "Albumul nu a fost găsit." }, { status: 404, headers: { "cache-control": "no-store" } });
+    }
+    const expected = album.is_private ? album.access_code || "" : "";
+    const ok = await verifyAccessCode(body?.code, expected);
+    if (!ok) {
+      return json({ error: "Parolă incorectă." }, { status: 401, headers: { "cache-control": "no-store" } });
+    }
+    const { results: photos } = await env.DB.prepare(
+      `SELECT id, filename, webp_url, original_url, width, height, original_size, sort_order
+       FROM gallery_photos
+       WHERE album_id = ?1
+       ORDER BY sort_order ASC, id ASC`,
+    )
+      .bind(album.id)
+      .all();
+    const { access_code: _hidden, ...publicAlbum } = album;
+    return json(
+      {
+        locked: false,
+        item: {
+          ...publicAlbum,
+          is_private: Boolean(album.is_private),
+          photo_count: (photos || []).length,
+          photos: photos || [],
+        },
+      },
+      { headers: { "cache-control": "private, no-store" } },
+    );
+  }
+
   const publicAlbumMatch = pathname.match(/^\/api\/gallery\/albums\/([^/]+)$/);
   if (publicAlbumMatch && request.method === "GET") {
     const slug = decodeURIComponent(publicAlbumMatch[1]).toLowerCase();
     try {
       const album = await env.DB.prepare(
-        `SELECT id, slug, title, description, event_date, cover_url, created_at, updated_at
+        `SELECT id, slug, title, description, event_date, cover_url, is_private, access_code, created_at, updated_at
          FROM gallery_albums
          WHERE slug = ?1 AND status = 'published'`,
       )
@@ -133,6 +196,30 @@ export async function handleGallery(request, env, url) {
       if (!album) {
         return json({ error: "Albumul nu a fost găsit." }, { status: 404 });
       }
+      const isPrivate = Boolean(album.is_private);
+      const expectedCode = isPrivate ? album.access_code || "" : "";
+      const { access_code: _hidden, ...safeAlbum } = album;
+
+      if (expectedCode) {
+        const countRow = await env.DB.prepare(
+          "SELECT COUNT(*) AS c FROM gallery_photos WHERE album_id = ?1",
+        )
+          .bind(album.id)
+          .first();
+        return json(
+          {
+            locked: true,
+            item: {
+              ...safeAlbum,
+              is_private: true,
+              photo_count: Number(countRow?.c || 0),
+              photos: [],
+            },
+          },
+          { headers: { "cache-control": "private, no-store" } },
+        );
+      }
+
       const { results: photos } = await env.DB.prepare(
         `SELECT id, filename, webp_url, original_url, width, height, original_size, sort_order
          FROM gallery_photos
@@ -142,8 +229,16 @@ export async function handleGallery(request, env, url) {
         .bind(album.id)
         .all();
       return json(
-        { item: { ...album, photo_count: (photos || []).length, photos: photos || [] } },
-        { headers: { "cache-control": "public, max-age=60" } },
+        {
+          locked: false,
+          item: {
+            ...safeAlbum,
+            is_private: isPrivate,
+            photo_count: (photos || []).length,
+            photos: photos || [],
+          },
+        },
+        { headers: { "cache-control": isPrivate ? "private, no-store" : "public, max-age=60" } },
       );
     } catch (err) {
       if (String(err?.message || "").includes("no such table")) {
@@ -240,8 +335,9 @@ export async function handleGallery(request, env, url) {
         const created = await env.DB.prepare(
           `INSERT INTO gallery_albums (
              slug, title, description, event_date, cover_url, cover_r2_key,
-             watermark_position, watermark_logo_ids, watermark_scale, watermark_opacity, status
-           ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
+             watermark_position, watermark_logo_ids, watermark_scale, watermark_opacity,
+             status, is_private, access_code
+           ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
            RETURNING *`,
         )
           .bind(
@@ -256,6 +352,8 @@ export async function handleGallery(request, env, url) {
             data.watermark_scale,
             data.watermark_opacity,
             data.status,
+            data.is_private,
+            data.access_code,
           )
           .first();
         return json(
@@ -299,8 +397,8 @@ export async function handleGallery(request, env, url) {
                  cover_url = ?5, cover_r2_key = ?6,
                  watermark_position = ?7, watermark_logo_ids = ?8,
                  watermark_scale = ?9, watermark_opacity = ?10,
-                 status = ?11, updated_at = datetime('now')
-             WHERE id = ?12
+                 status = ?11, is_private = ?12, access_code = ?13, updated_at = datetime('now')
+             WHERE id = ?14
              RETURNING *`,
           )
             .bind(
@@ -315,6 +413,8 @@ export async function handleGallery(request, env, url) {
               data.watermark_scale,
               data.watermark_opacity,
               data.status,
+              data.is_private,
+              data.access_code,
               id,
             )
             .first();

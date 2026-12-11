@@ -7,8 +7,8 @@ export const WATERMARK_POSITIONS = [
   { id: "bottom-right", label: "Dreapta jos" },
 ];
 
-export const MAX_ORIGINAL_SIDE = 3840; // 4K max dimension
-export const ORIGINAL_JPEG_QUALITY = 0.92;
+export const MAX_ORIGINAL_SIDE = 2560; // 2.5K QHD max dimension
+export const ORIGINAL_JPEG_QUALITY = 0.88;
 export const MAX_DISPLAY_SIDE = 1000; // WebP grid preview
 export const DISPLAY_WEBP_QUALITY = 0.8;
 

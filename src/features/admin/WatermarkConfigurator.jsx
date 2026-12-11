@@ -257,7 +257,7 @@ export default function WatermarkConfigurator({
             <canvas ref={canvasRef} className="w-full h-auto block" />
           </div>
           <p className="text-[11px] text-ink/55 mt-1.5">
-            Pozele noi încărcate primesc automat siglele selectate, la max 4K (JPEG 92%) + WebP.
+            Pozele noi încărcate primesc automat siglele selectate, la max 2560px (JPEG 88%) + WebP.
           </p>
         </div>
       </div>

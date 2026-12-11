@@ -108,7 +108,7 @@ export async function handleSeo(request, env, url) {
         const albumsRes = await env.DB.prepare(
           `SELECT slug, event_date, updated_at
            FROM gallery_albums
-           WHERE status = 'published'
+           WHERE status = 'published' AND COALESCE(is_private, 0) = 0
            ORDER BY event_date DESC, id DESC`,
         ).all();
         albumRows = albumsRes?.results || [];

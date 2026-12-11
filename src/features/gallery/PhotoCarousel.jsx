@@ -119,7 +119,7 @@ export default function PhotoCarousel({
           <p className="font-mono text-xs sm:text-sm font-bold text-paper">
             {index + 1} <span className="text-paper/45">/ {photos.length}</span>
             {!isHdReady && (
-              <span className="ml-2 text-[10px] font-normal text-paper/45">Se încarcă 4K…</span>
+              <span className="ml-2 text-[10px] font-normal text-paper/45">Se încarcă HD…</span>
             )}
           </p>
           <p className="font-mono text-[11px] text-paper/50 truncate">

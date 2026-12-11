@@ -197,7 +197,7 @@ const STATIC_META = {
     crumb: "Galerie Foto",
     title: "Galerie Foto Albume Alergare & Evenimente Mediaș | medias.run",
     description:
-      "Albume foto din alergările de grup, concursurile și evenimentele organizate de Asociația Binderbubi Run & Hike în Mediaș. Răsfoiește și descarcă pozele la calitate 4K.",
+      "Albume foto din alergările de grup, concursurile și evenimentele organizate de Asociația Binderbubi Run & Hike în Mediaș. Răsfoiește și descarcă pozele la calitate HD.",
     image: "/images/hero1.webp",
   },
   "/coffeerun": {
@@ -350,27 +350,50 @@ async function fetchInitialData(pathname, env) {
     const slug = decodeURIComponent(galleryMatch[1]).toLowerCase();
     try {
       const album = await env.DB.prepare(
-        `SELECT id, slug, title, description, event_date, cover_url, created_at, updated_at
+        `SELECT id, slug, title, description, event_date, cover_url, is_private, access_code, created_at, updated_at
          FROM gallery_albums WHERE slug = ?1 AND status = 'published'`,
       )
         .bind(slug)
         .first();
       if (!album) return null;
-      const { results: photos } = await env.DB.prepare(
-        `SELECT id, filename, webp_url, original_url, width, height, original_size, sort_order
-         FROM gallery_photos WHERE album_id = ?1 ORDER BY sort_order ASC, id ASC`,
-      )
-        .bind(album.id)
-        .all();
-      const item = { ...album, photo_count: (photos || []).length, photos: photos || [] };
+      const isPrivate = Boolean(album.is_private);
+      const isLocked = isPrivate && Boolean(album.access_code);
+      const { access_code: _hidden, ...safeAlbum } = album;
+
+      let photos = [];
+      let photoCount = 0;
+      if (isLocked) {
+        const c = await env.DB.prepare("SELECT COUNT(*) AS c FROM gallery_photos WHERE album_id = ?1")
+          .bind(album.id)
+          .first();
+        photoCount = Number(c?.c || 0);
+      } else {
+        const res = await env.DB.prepare(
+          `SELECT id, filename, webp_url, original_url, width, height, original_size, sort_order
+           FROM gallery_photos WHERE album_id = ?1 ORDER BY sort_order ASC, id ASC`,
+        )
+          .bind(album.id)
+          .all();
+        photos = res?.results || [];
+        photoCount = photos.length;
+      }
+
+      const item = {
+        ...safeAlbum,
+        is_private: isPrivate,
+        locked: isLocked,
+        photo_count: photoCount,
+        photos,
+      };
       return {
         type: "album",
         slug,
         item,
+        noindex: isPrivate,
         title: `${album.title} — Galerie Foto | Binderbubi Run & Hike`,
         description:
           album.description ||
-          `Album foto ${album.title} (${item.photo_count} fotografii) — Asociația Binderbubi Run & Hike Mediaș.`,
+          `Album foto ${album.title} (${photoCount} fotografii) — Asociația Binderbubi Run & Hike Mediaș.`,
         coverUrl: album.cover_url || photos?.[0]?.webp_url || "",
       };
     } catch {
@@ -593,6 +616,9 @@ export async function handleEdgeHtml(request, env, url) {
   }
 
   if (initial) {
+    if (initial.noindex) {
+      headInjections.push('<meta name="robots" content="noindex, nofollow" />');
+    }
     if (initial.coverUrl) {
       headInjections.push(
         `<link rel="preload" as="image" href="${escapeAttr(initial.coverUrl)}" fetchpriority="high" />`,

@@ -6,8 +6,11 @@ import {
   Check,
   CheckSquare,
   Download,
+  Eye,
+  EyeOff,
   Images,
   Loader2,
+  Lock,
   Package,
   X,
 } from "lucide-react";
@@ -45,8 +48,14 @@ export default function AlbumDetailPage() {
   const { slug } = useParams();
   const initial = readBootstrappedAlbum(slug);
   const [album, setAlbum] = useState(initial);
+  const [locked, setLocked] = useState(Boolean(initial?.locked));
   const [loading, setLoading] = useState(!initial);
   const [notFound, setNotFound] = useState(false);
+
+  const [codeInput, setCodeInput] = useState("");
+  const [showCode, setShowCode] = useState(false);
+  const [unlocking, setUnlocking] = useState(false);
+  const [unlockError, setUnlockError] = useState("");
 
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [carouselIdx, setCarouselIdx] = useState(null);
@@ -59,23 +68,57 @@ export default function AlbumDetailPage() {
   usePageMeta({
     title: album ? `${album.title} — Galerie Foto | Binderbubi Run & Hike` : "Album Foto | Binderbubi Run & Hike",
     description: album?.description || undefined,
+    noindex: Boolean(album?.is_private),
   });
+
+  async function tryUnlock(code, silent = false) {
+    if (!code) return false;
+    setUnlocking(true);
+    if (!silent) setUnlockError("");
+    try {
+      const res = await api.post(`/api/gallery/albums/${encodeURIComponent(slug)}/unlock`, { code });
+      if (res?.item) {
+        setAlbum(res.item);
+        setLocked(false);
+        setCodeInput("");
+        try {
+          sessionStorage.setItem(`brh_album_code:${slug}`, code);
+        } catch {}
+        return true;
+      }
+      return false;
+    } catch (err) {
+      if (!silent) setUnlockError(err?.message || "Parolă incorectă.");
+      return false;
+    } finally {
+      setUnlocking(false);
+    }
+  }
 
   useEffect(() => {
     const boot = readBootstrappedAlbum(slug);
     if (boot) {
       setAlbum(boot);
+      setLocked(Boolean(boot.locked));
       setLoading(false);
       setNotFound(false);
       try {
         delete window.__INITIAL_DATA__;
       } catch {}
+      if (boot.locked) {
+        try {
+          const saved = sessionStorage.getItem(`brh_album_code:${slug}`);
+          if (saved) tryUnlock(saved, true);
+        } catch {}
+      }
       return;
     }
 
     let cancelled = false;
     setLoading(true);
     setNotFound(false);
+    setLocked(false);
+    setUnlockError("");
     setSelectedIds([]);
     setSelectMode(false);
     setVisibleCount(PAGE_SIZE);
@@ -83,7 +126,16 @@ export default function AlbumDetailPage() {
     api
       .get(`/api/gallery/albums/${encodeURIComponent(slug)}`)
       .then((res) => {
-        if (!cancelled) setAlbum(res?.item || null);
+        if (cancelled) return;
+        setAlbum(res?.item || null);
+        const isLocked = Boolean(res?.locked);
+        setLocked(isLocked);
+        if (isLocked) {
+          try {
+            const saved = sessionStorage.getItem(`brh_album_code:${slug}`);
+            if (saved) tryUnlock(saved, true);
+          } catch {}
+        }
       })
       .catch(() => {
         if (!cancelled) setNotFound(true);
@@ -222,6 +274,72 @@ export default function AlbumDetailPage() {
     );
   }
 
+  if (locked) {
+    return (
+      <div className="max-w-md mx-auto px-6 py-20 min-h-[75vh] flex flex-col justify-center">
+        <div className="bg-white border border-ink/15 overflow-hidden shadow-lg">
+          {album.cover_url && (
+            <div className="aspect-[16/9] bg-ink/10 overflow-hidden">
+              <img src={album.cover_url} alt={album.title} className="w-full h-full object-cover" />
+            </div>
+          )}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              tryUnlock(codeInput.trim(), false);
+            }}
+            className="p-6 sm:p-7 space-y-4"
+          >
+            <div className="inline-flex items-center gap-1.5 bg-gold/20 text-ink font-mono text-[11px] font-bold uppercase tracking-wider px-2.5 py-1">
+              <Lock className="w-3.5 h-3.5 text-trail" />
+              Album privat
+            </div>
+            <h1 className="font-display text-3xl font-black uppercase leading-tight text-ink">
+              {album.title}
+            </h1>
+            <p className="text-sm text-ink/70">
+              Acest album ({album.photo_count || 0} fotografii) este protejat cu parolă. Introdu
+              parola primită pentru a vedea și descărca pozele.
+            </p>
+            <div>
+              <label htmlFor="album-code" className="block font-mono text-[11px] uppercase tracking-wider text-ink/60 mb-1">
+                Parolă album
+              </label>
+              <div className="relative">
+                <input
+                  id="album-code"
+                  type={showCode ? "text" : "password"}
+                  autoFocus
+                  required
+                  value={codeInput}
+                  onChange={(e) => setCodeInput(e.target.value)}
+                  className="w-full border border-ink/20 px-3.5 py-2.5 pr-10 text-sm text-ink focus:border-trail outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowCode((v) => !v)}
+                  aria-label={showCode ? "Ascunde parola" : "Arată parola"}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink/45 hover:text-ink"
+                >
+                  {showCode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+            {unlockError && <p className="text-xs text-trail font-semibold">{unlockError}</p>}
+            <button
+              type="submit"
+              disabled={unlocking}
+              className="w-full inline-flex items-center justify-center gap-2 bg-trail hover:bg-ink disabled:opacity-60 text-paper font-display font-bold uppercase tracking-wide text-sm py-3 transition-colors"
+            >
+              {unlocking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
+              {unlocking ? "Se verifică…" : "Deschide albumul"}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-8 py-10 md:py-16 pb-28">
       <Link
@@ -236,6 +354,12 @@ export default function AlbumDetailPage() {
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-8 mb-8 border-b border-ink/10">
         <div>
           <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-mist mb-3">
+            {album.is_private && (
+              <span className="inline-flex items-center gap-1 bg-gold/25 text-ink font-bold uppercase tracking-wider px-2 py-0.5 text-[10px]">
+                <Lock className="w-3 h-3 text-trail" />
+                Album privat
+              </span>
+            )}
             {album.event_date && (
               <span className="inline-flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5 text-trail" />
