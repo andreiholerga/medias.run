@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import { routes } from "../features/routes/data/routes.js";
 import RouteCard from "../features/routes/RouteCard.jsx";
 import usePageMeta from "../utils/usePageMeta.js";
@@ -14,9 +16,9 @@ export default function TraseePage() {
   const [surface, setSurface] = useState("all");
 
   usePageMeta({
-    title: "Trasee de alergare Mediaș | Binderbubi Run & Hike",
+    title: "Trasee de Alergare Mediaș cu Hărți GPX Interactive | medias.run",
     description:
-      "Șapte trasee de alergare testate în jurul Mediașului, cu hărți interactive, profil de elevație și fișiere GPX pentru ceas sau telefon.",
+      "Șapte trasee de alergare trail și șosea testate în jurul Mediașului, de la 4 km la 21 km pe Via Transilvanica, cu hărți interactive, profil de elevație și descărcare GPX.",
   });
 
   const filtered = surface === "all" ? routes : routes.filter((r) => r.surface === surface);
@@ -60,6 +62,28 @@ export default function TraseePage() {
           <RouteCard key={route.id} route={route} />
         ))}
       </div>
+
+      <section className="mt-14 bg-ink text-paper p-7 md:p-9 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+          <span className="inline-block font-mono text-xs uppercase tracking-[0.2em] text-[#ff751f] mb-1.5">
+            Concurs alergare trail 2027
+          </span>
+          <h2 className="font-display text-2xl md:text-3xl font-black uppercase">
+            Vrei să alergi pe potecile din Mediaș la un concurs?
+          </h2>
+          <p className="text-paper/75 text-sm md:text-base mt-1 max-w-2xl">
+            Descoperă probele de 24K, 12K, 6.5K și Family Run de la Mediaș Summer Trails 2027 (MST),
+            pe 19 iunie 2027.
+          </p>
+        </div>
+        <Link
+          to="/summertrails"
+          className="inline-flex items-center gap-2 shrink-0 bg-[#ff751f] text-ink font-display font-bold uppercase tracking-wide text-sm px-6 py-3.5 hover:bg-paper transition-colors"
+        >
+          Vezi Mediaș Summer Trails 2027
+          <ArrowRight className="w-4 h-4" />
+        </Link>
+      </section>
     </div>
   );
 }

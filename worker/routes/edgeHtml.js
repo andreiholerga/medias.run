@@ -1,4 +1,5 @@
 const CANONICAL_ORIGIN = "https://medias.run";
+const ORG_NAME = "Asociația Binderbubi Run & Hike";
 
 function escapeAttr(str = "") {
   return String(str)
@@ -45,30 +46,147 @@ const STATIC_PRELOADS = {
   ],
 };
 
+const MST_FAQ_SCHEMA = [
+  {
+    q: "Când și unde are loc Mediaș Summer Trails 2027 (MST)?",
+    a: "Mediaș Summer Trails 2027 (MST 2027) are loc sâmbătă, 19 iunie 2027, în Mediaș, județul Sibiu, pe dealurile și potecile din jurul orașului.",
+  },
+  {
+    q: "Ce probe include concursul de alergare trail MST 2027?",
+    a: "Concursul include patru probe pentru toate nivelurile: Cursa Regină (24 km, +684 m D+), Cursa Celor Ambițioși (12 km, +348 m D+), Cursa Scurtă (6,5 km, +155 m D+) și Family Run (1,4 km).",
+  },
+  {
+    q: "Cum mă înscriu la Mediaș Summer Trails 2027?",
+    a: "Înscrierile online pentru MST 2027 se fac prin platforma CronoHub, accesând butonul «Înscrie-te acum» de pe pagina oficială medias.run/summertrails.",
+  },
+  {
+    q: "Pot descărca traseele GPX înainte de cursă?",
+    a: "Da! Pe pagina oficială găsești hărțile interactive cu profil de elevație și buton de descărcare .gpx pentru toate cele 4 probe, compatibile cu Garmin, Strava, Coros, Suunto și telefon.",
+  },
+  {
+    q: "Ce cauză caritabilă susține Mediaș Summer Trails?",
+    a: "10% din fiecare taxă de înscriere la MST 2027 merge către proiectul «Bursele Specialiștilor», sprijinind terapeuții de la Centrul Terapeutic Pruncul Isus Mediaș și Asociația Sfântul Casian.",
+  },
+];
+
+const GENERAL_FAQ_SCHEMA = [
+  {
+    q: "Pot să vin dacă nu am experiență?",
+    a: "Da! Grupul nostru este deschis oricui. Alergăm în ritm confortabil și nimeni nu rămâne singur pe traseu.",
+  },
+  {
+    q: "Când au loc alergările?",
+    a: "De obicei ne întâlnim marți și joi. Ora și ziua exactă sunt anunțate pe pagina noastră de Facebook Binderbubi Backyard Running.",
+  },
+  {
+    q: "Cum pot descărca și folosi un fișier GPX?",
+    a: "Pe pagina Trasee sau în paginile concursurilor poți explora traseul direct pe harta interactivă și poți apăsa «Descarcă GPX» pentru a-l încărca în Garmin Connect, Strava, Coros, Suunto sau aplicații de navigație.",
+  },
+  {
+    q: "Cum pot susține Asociația Binderbubi Run & Hike?",
+    a: "Poți redirecționa gratuit 3,5% din impozitul pe venit prin Formularul 230 de pe pagina Asociației, poți solicita un contract de sponsorizare pentru firme la medias.run@gmail.com sau poți dona în contul UniCredit Bank Mediaș RO41BACX0000004241256000.",
+  },
+];
+
+function buildFaqJsonLd(items) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.a,
+      },
+    })),
+  };
+}
+
+function buildBreadcrumbJsonLd(origin, trail) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: trail.map((crumb, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: crumb.name,
+      item: `${origin}${crumb.path}`,
+    })),
+  };
+}
+
+function buildMstEventJsonLd(origin) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SportsEvent",
+    name: "Mediaș Summer Trails 2027 (MST)",
+    alternateName: ["MST 2027", "MST", "Summer Trails", "Summer Trails Mediaș"],
+    description:
+      "Concurs de alergare trail în Mediaș, județul Sibiu, pe 19 iunie 2027, cu 4 probe: 24K (+684 m), 12K (+348 m), 6.5K (+155 m) și Family Run (1.4K). 10% din taxe susțin Bursele Specialiștilor.",
+    url: `${origin}/summertrails`,
+    image: [`${origin}/images/evenimente/summertrails1.webp`],
+    startDate: "2027-06-19T09:30:00+03:00",
+    endDate: "2027-06-19T17:00:00+03:00",
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    sport: "Trail running",
+    location: {
+      "@type": "Place",
+      name: "Mediaș",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Mediaș",
+        addressRegion: "Sibiu",
+        addressCountry: "RO",
+      },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: 46.1667,
+        longitude: 24.35,
+      },
+    },
+    organizer: {
+      "@type": "Organization",
+      name: ORG_NAME,
+      url: origin,
+    },
+    offers: {
+      "@type": "Offer",
+      url: "https://cronohub.ro/events/medias-summer-trails-2027/registration",
+      availability: "https://schema.org/InStock",
+      priceCurrency: "RON",
+    },
+  };
+}
+
 const STATIC_META = {
   "/": {
-    h1: "Binderbubi Run & Hike",
-    title: "Binderbubi Run & Hike | Alergare și Comunitate în Mediaș",
+    h1: "Binderbubi Backyard Running",
+    title: "Binderbubi Backyard Running | Alergare Mediaș, Trasee GPX & Concursuri Trail 2027",
     description:
-      "Comunitatea de alergare și drumeție Binderbubi Run & Hike din Mediaș: alergări săptămânale în grup, trasee GPX interactive și evenimente caritabile.",
+      "Trupa de alergare Binderbubi Backyard Running și Asociația Binderbubi Run & Hike din Mediaș: alergări săptămânale, trasee GPX interactive și competiții de alergare 2027 precum Mediaș Summer Trails (MST).",
     image: "/images/hero1.webp",
   },
   "/asociatie": {
     h1: "Asociația Binderbubi Run & Hike",
+    crumb: "Asociație",
     title: "Asociația Binderbubi Run & Hike | Misiune și Formular 230",
     description:
       "Descoperă povestea și direcțiile Asociației Binderbubi Run & Hike din Mediaș. Susține proiectele sportive și caritabile prin Formularul 230 sau sponsorizări.",
     image: "/images/hero1.webp",
   },
   "/trasee": {
-    h1: "Trasee Recomandate în Mediaș",
+    h1: "Trasee de Alergare Recomandate în Mediaș",
+    crumb: "Trasee GPX",
     title: "Trasee de Alergare Mediaș cu Hărți GPX Interactive | medias.run",
     description:
-      "Șapte trasee de alergare testate în jurul Mediașului, de la șosea la 21 km pe Via Transilvanica, cu hărți interactive, profil de elevație și descărcare GPX.",
+      "Șapte trasee de alergare trail și șosea testate în jurul Mediașului, de la 4 km la 21 km pe Via Transilvanica, cu hărți interactive, profil de elevație și descărcare GPX.",
     image: "/images/hero1.webp",
   },
   "/articole": {
     h1: "Articole Comunitate",
+    crumb: "Articole",
     title: "Articole & Noutăți Comunitate | Binderbubi Run & Hike Mediaș",
     description:
       "Citește povești de pe poteci, rapoarte de la competiții, anunțuri oficiale și vești despre acțiunile caritabile ale Asociației Binderbubi Run & Hike.",
@@ -76,6 +194,7 @@ const STATIC_META = {
   },
   "/coffeerun": {
     h1: "Mediaș Coffee Run – 6 Decembrie 2026",
+    crumb: "Mediaș Coffee Run",
     title: "Mediaș Coffee Run – 6 Decembrie 2026 | Alergare Caritabilă Aterm",
     description:
       "Pe 6 decembrie 2026 la Aterm Mediaș alergăm pentru Bursele Specialiștilor: trasee GPX de 10 km, 5 km și 500 m copii, regulament și detalii de înscriere.",
@@ -83,6 +202,7 @@ const STATIC_META = {
   },
   "/coffeerun2": {
     h1: "Mediaș Coffee Run – 1 Iunie",
+    crumb: "Coffee Run 1 Iunie",
     title: "Coffee Run 1 Iunie Mediaș | Alergare Comunitară pentru Educație",
     description:
       "Ediția de 1 Iunie a Mediaș Coffee Run: patru trasee în centrul orașului cu hărți GPX interactive, organizată pentru susținerea echipei de robotică The Resistance.",
@@ -90,28 +210,32 @@ const STATIC_META = {
   },
   "/coffeerunandwine": {
     h1: "Coffee Run & Wine – Via Medwine",
+    crumb: "Coffee Run & Wine",
     title: "Coffee Run & Wine – Via Medwine Mediaș | Trasee GPX și Detalii",
     description:
       "Alergare printre viile Medwine din Mediaș: traseele Wine Run (5 km), Coffee Run (2,25 km) și Kids Run (650 m) cu hărți interactive și fișiere GPX.",
     image: "/images/evenimente/coffeerunandwine2.webp",
   },
   "/summertrails": {
-    h1: "Mediaș Summer Trails 2027",
-    title: "Mediaș Summer Trails 2027 (MST) | Trail Running 24K, 12K, 6.5K",
+    h1: "Mediaș Summer Trails 2027 (MST)",
+    crumb: "Mediaș Summer Trails 2027",
+    title: "Mediaș Summer Trails 2027 (MST) — Concurs de Alergare Trail în Mediaș, Sibiu",
     description:
-      "Mediaș Summer Trails revine pe 19 iunie 2027 cu 4 probe de trail (24K, 12K, 6.5K, Family Run), hărți GPX interactive și 10% din taxe dedicate cauzelor locale.",
+      "Înscrie-te la Mediaș Summer Trails (MST 2027), concurs de alergare trail pe 19 iunie 2027 în Mediaș, jud. Sibiu: probe 24K, 12K, 6.5K și Family Run cu trasee GPX.",
     image: "/images/evenimente/summertrails1.webp",
   },
   "/mst": {
     canonicalPath: "/summertrails",
-    h1: "Mediaș Summer Trails 2027",
-    title: "Mediaș Summer Trails 2027 (MST) | Trail Running 24K, 12K, 6.5K",
+    h1: "Mediaș Summer Trails 2027 (MST)",
+    crumb: "Mediaș Summer Trails 2027",
+    title: "Mediaș Summer Trails 2027 (MST) — Concurs de Alergare Trail în Mediaș, Sibiu",
     description:
-      "Mediaș Summer Trails revine pe 19 iunie 2027 cu 4 probe de trail (24K, 12K, 6.5K, Family Run), hărți GPX interactive și 10% din taxe dedicate cauzelor locale.",
+      "Înscrie-te la Mediaș Summer Trails (MST 2027), concurs de alergare trail pe 19 iunie 2027 în Mediaș, jud. Sibiu: probe 24K, 12K, 6.5K și Family Run cu trasee GPX.",
     image: "/images/evenimente/summertrails1.webp",
   },
   "/autism24h": {
     h1: "Autism 24h Mamaia",
+    crumb: "Autism 24h",
     title: "Autism 24h Mamaia – Echipele din Mediaș | Binderbubi Run & Hike",
     description:
       "24 de alergători din Mediaș, 24 de ore de alergare pe nisip la Autism 24h Mamaia pentru terapia copiilor cu autism. Vezi proiectele și echipele noastre.",
@@ -119,6 +243,7 @@ const STATIC_META = {
   },
   "/provocare": {
     h1: "Aleargă pe Străzile Mediașului",
+    crumb: "Provocare MST",
     title: "Provocare: Aleargă pe Străzile Mediașului | Mediaș Summer Trails",
     description:
       "Desenează prin alergare cel mai lung traseu valid pe străzile din Mediaș și câștigă o înscriere gratuită la Mediaș Summer Trails. Vezi regulamentul complet.",
@@ -126,6 +251,7 @@ const STATIC_META = {
   },
   "/faq": {
     h1: "Întrebări Frecvente",
+    crumb: "FAQ",
     title: "Întrebări Frecvente (FAQ) | Alergări, GPX, Sponsorizări & IBAN",
     description:
       "Răspunsuri rapide despre alergările de grup din Mediaș, utilizarea fișierelor GPX și cum poți susține Asociația Binderbubi Run & Hike prin Formularul 230 sau donații.",
@@ -133,6 +259,7 @@ const STATIC_META = {
   },
   "/politica-confidentialitate": {
     h1: "Politică de Confidențialitate",
+    crumb: "Politică de Confidențialitate",
     title: "Politică de Confidențialitate | Binderbubi Run & Hike (medias.run)",
     description:
       "Informații privind protecția datelor, politica fără cookie-uri de urmărire și contorizarea anonimă a vizitelor pe site-ul Asociației Binderbubi Run & Hike.",
@@ -233,6 +360,7 @@ export async function handleEdgeHtml(request, env, url) {
 
   let html = await assetRes.text();
   const headInjections = [];
+  const jsonLdBlocks = [];
   const canonicalOrigin =
     url.hostname === "localhost" || url.hostname === "127.0.0.1"
       ? url.origin
@@ -274,9 +402,10 @@ export async function handleEdgeHtml(request, env, url) {
       `<meta name="description" content="${escapeAttr(meta.description)}" />`,
     );
 
-    // Server-rendered semantic fallback inside #root so non-JS SEO crawlers (Bing/AI) see a real <h1> & summary immediately; React replaces #root cleanly on mount.
+    // Semantic SSR fallback inside #root (including crawlable internal links) so non-JS crawlers see H1, summary, and site navigation immediately.
     if (meta.h1) {
-      const ssrShell = `<div id="root"><main class="min-h-screen bg-paper text-ink max-w-4xl mx-auto px-6 py-16"><h1 class="font-display text-4xl md:text-6xl font-black uppercase mb-4">${escapeHtml(meta.h1)}</h1><p class="text-ink/75 text-base md:text-lg leading-relaxed">${escapeHtml(meta.description)}</p></main></div>`;
+      const navHtml = `<nav aria-label="Navigație" class="flex flex-wrap gap-4 text-xs font-mono uppercase mb-8 text-ink/70"><a href="/">Acasă</a><a href="/summertrails">Mediaș Summer Trails 2027 (MST)</a><a href="/trasee">Trasee GPX Mediaș</a><a href="/articole">Articole</a><a href="/asociatie">Asociație</a><a href="/faq">FAQ</a></nav>`;
+      const ssrShell = `<div id="root"><main class="min-h-screen bg-paper text-ink max-w-4xl mx-auto px-6 py-16">${navHtml}<h1 class="font-display text-4xl md:text-6xl font-black uppercase mb-4">${escapeHtml(meta.h1)}</h1><p class="text-ink/75 text-base md:text-lg leading-relaxed">${escapeHtml(meta.description)}</p></main></div>`;
       html = html.replace('<div id="root"></div>', ssrShell);
     }
 
@@ -293,6 +422,98 @@ export async function handleEdgeHtml(request, env, url) {
         `<meta property="og:image" content="${escapeAttr(toAbsoluteUrl(meta.image, canonicalOrigin))}" />`,
       );
     }
+
+    // Route-specific Structured Data (JSON-LD)
+    if (normalizedPath === "/summertrails" || normalizedPath === "/mst") {
+      jsonLdBlocks.push(buildMstEventJsonLd(canonicalOrigin));
+      jsonLdBlocks.push(buildFaqJsonLd(MST_FAQ_SCHEMA));
+    } else if (normalizedPath === "/faq") {
+      jsonLdBlocks.push(buildFaqJsonLd(GENERAL_FAQ_SCHEMA));
+    }
+
+    if (initial?.type === "article" && initial.item) {
+      jsonLdBlocks.push({
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        headline: initial.item.title,
+        description: initial.description,
+        url: canonicalUrl,
+        datePublished: initial.item.published_at,
+        dateModified: initial.item.updated_at || initial.item.published_at,
+        ...(initial.coverUrl
+          ? { image: [toAbsoluteUrl(initial.coverUrl, canonicalOrigin)] }
+          : {}),
+        author: { "@type": "Organization", name: ORG_NAME, url: canonicalOrigin },
+        publisher: {
+          "@type": "Organization",
+          name: ORG_NAME,
+          url: canonicalOrigin,
+          logo: { "@type": "ImageObject", url: `${canonicalOrigin}/logo/logo.png` },
+        },
+        mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
+      });
+      jsonLdBlocks.push(
+        buildBreadcrumbJsonLd(canonicalOrigin, [
+          { name: "Acasă", path: "/" },
+          { name: "Articole", path: "/articole" },
+          { name: initial.item.title, path: normalizedPath },
+        ]),
+      );
+    } else if (initial?.type === "race" && initial.item) {
+      jsonLdBlocks.push({
+        "@context": "https://schema.org",
+        "@type": "SportsEvent",
+        name: initial.item.title,
+        description: initial.description,
+        url: canonicalUrl,
+        ...(initial.item.event_date ? { startDate: initial.item.event_date } : {}),
+        ...(initial.coverUrl
+          ? { image: [toAbsoluteUrl(initial.coverUrl, canonicalOrigin)] }
+          : {}),
+        eventStatus: "https://schema.org/EventScheduled",
+        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+        sport: "Running",
+        location: {
+          "@type": "Place",
+          name: initial.item.location || initial.item.eyebrow || "Mediaș",
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: initial.item.eyebrow || "Mediaș",
+            addressCountry: "RO",
+          },
+        },
+        organizer: { "@type": "Organization", name: ORG_NAME, url: canonicalOrigin },
+        ...(initial.item.register_url
+          ? {
+              offers: {
+                "@type": "Offer",
+                url: initial.item.register_url,
+                availability: "https://schema.org/InStock",
+                priceCurrency: "RON",
+              },
+            }
+          : {}),
+      });
+      jsonLdBlocks.push(
+        buildBreadcrumbJsonLd(canonicalOrigin, [
+          { name: "Acasă", path: "/" },
+          { name: initial.item.title, path: normalizedPath },
+        ]),
+      );
+    } else if (staticMeta?.crumb) {
+      jsonLdBlocks.push(
+        buildBreadcrumbJsonLd(canonicalOrigin, [
+          { name: "Acasă", path: "/" },
+          { name: staticMeta.crumb, path: meta.canonicalPath },
+        ]),
+      );
+    }
+  }
+
+  for (const block of jsonLdBlocks) {
+    headInjections.push(
+      `<script type="application/ld+json">${safeInlineJson(block)}</script>`,
+    );
   }
 
   if (initial) {

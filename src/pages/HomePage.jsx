@@ -41,7 +41,9 @@ const HIGHLIGHTS = [
 
 export default function HomePage() {
   usePageMeta({
-    title: "Binderbubi Backyard Running | Alergare și Comunitate în Mediaș",
+    title: "Binderbubi Backyard Running | Alergare Mediaș, Trasee GPX & Concursuri Trail 2027",
+    description:
+      "Trupa de alergare Binderbubi Backyard Running și Asociația Binderbubi Run & Hike din Mediaș: alergări săptămânale, trasee GPX interactive și competiții de alergare 2027 precum Mediaș Summer Trails (MST).",
   });
 
   const dynamicRaces = useDynamicRaces();
@@ -157,7 +159,9 @@ export default function HomePage() {
         <SectionHeader
           eyebrow="Calendar & Competiții"
           title="Evenimente Binderbubi Run & Hike"
-          subtitle="Competiții de trail, alergări caritabile și evenimente organizate alături de partenerii locali."
+          subtitle="Competiții de alergare trail, curse caritabile și evenimente sportive în Mediaș - inclusiv Mediaș Summer Trails 2027 (MST)."
+          actionTo="/summertrails"
+          actionLabel="Mediaș Summer Trails 2027 (MST)"
         />
         <EventsGrid events={allBrhEvents} />
       </section>

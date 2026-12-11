@@ -27,6 +27,11 @@ export default function Footer() {
           </h3>
           <ul className="space-y-2.5">
             <li>
+              <Link to="/summertrails" className="hover:text-trail-light transition-colors">
+                Mediaș Summer Trails 2027 (MST)
+              </Link>
+            </li>
+            <li>
               <Link to="/asociatie" className="hover:text-trail-light transition-colors">
                 Asociația Run &amp; Hike
               </Link>

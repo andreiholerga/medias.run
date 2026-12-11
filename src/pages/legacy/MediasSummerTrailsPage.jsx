@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Calendar, Car, MapPin } from "lucide-react";
 import CountdownTimer from "../../components/shared/CountdownTimer.jsx";
 import PartnersSection from "../../components/shared/PartnersSection.jsx";
 import TopoDivider from "../../components/ui/TopoDivider.jsx";
@@ -15,13 +15,38 @@ import usePageMeta from "../../utils/usePageMeta.js";
 const REGISTER_URL = "https://cronohub.ro/events/medias-summer-trails-2027/registration";
 const EVENT_DATE = new Date("June 19, 2027 09:30:00");
 
+
+
+const MST_FAQS = [
+  {
+    q: "Când și unde are loc Mediaș Summer Trails 2027 (MST)?",
+    a: "Mediaș Summer Trails 2027 (MST 2027) are loc sâmbătă, 19 iunie 2027, în Mediaș, județul Sibiu, pe dealurile și potecile din jurul orașului.",
+  },
+  {
+    q: "Ce probe include concursul de alergare trail MST 2027?",
+    a: "Concursul include patru probe pentru toate nivelurile: Cursa Regină (24 km, +684 m D+), Cursa Celor Ambițioși (12 km, +348 m D+), Cursa Scurtă (6,5 km, +155 m D+) și Family Run (1,4 km).",
+  },
+  {
+    q: "Cum mă înscriu la Mediaș Summer Trails 2027?",
+    a: "Înscrierile online pentru MST 2027 se fac prin platforma CronoHub, accesând butonul «Înscrie-te acum» de pe această pagină.",
+  },
+  {
+    q: "Pot descărca traseele GPX înainte de cursă?",
+    a: "Da! Mai sus pe pagină găsești hărțile interactive cu profil de elevație și buton de descărcare .gpx pentru toate cele 4 probe, compatibile cu Garmin, Strava, Coros, Suunto și telefon.",
+  },
+  {
+    q: "Ce cauză caritabilă susține Mediaș Summer Trails?",
+    a: "10% din fiecare taxă de înscriere la MST 2027 merge către proiectul «Bursele Specialiștilor», sprijinind terapeuții de la Centrul Terapeutic Pruncul Isus Mediaș și Asociația Sfântul Casian.",
+  },
+];
+
 export default function MediasSummerTrailsPage() {
   const isMobile = useMediaQuery("(max-width: 767px)");
 
   usePageMeta({
-    title: "Mediaș Summer Trails | MST 2027",
+    title: "Mediaș Summer Trails 2027 (MST) - Concurs de Alergare Trail în Mediaș, Sibiu",
     description:
-      "MST 2027 - Mediaș - 19 iunie 2027 - 24k - 12k - 6.5k - Family run - Trasee, Natură, Provocare, Comunitate.",
+      "Înscrie-te la Mediaș Summer Trails (MST 2027), concurs de alergare trail pe 19 iunie 2027 în Mediaș, jud. Sibiu: probe 24K, 12K, 6.5K și Family Run cu trasee GPX.",
   });
 
   return (
@@ -33,29 +58,43 @@ export default function MediasSummerTrailsPage() {
           sizes="(max-width: 768px) 100vw, 66vw"
           width={1600}
           height={808}
-          alt="Mediaș Summer Trails MST 2027. 19 Iunie 2027. Curse: 24k, 12k, 6.5k, Family run"
+          alt="Mediaș Summer Trails MST 2027 — Concurs alergare trail 19 Iunie 2027: 24K, 12K, 6.5K, Family Run"
           fetchPriority="high"
           decoding="sync"
           className="w-full md:max-w-[66%] h-auto aspect-[1600/808] mx-auto"
         />
       </section>
 
-      <section className="max-w-2xl mx-auto px-6 py-10 text-center">
-        <p className="uppercase tracking-widest text-sm text-ink/50 mb-3">Au mai rămas</p>
-        <CountdownTimer targetDate={EVENT_DATE} accent="text-[#ff751f]" />
-      </section>
-
-      <section className="max-w-2xl mx-auto px-6 pb-10 text-center">
-        <h1 className="font-display text-3xl md:text-5xl font-black uppercase mb-6">
-          19 Iunie 2027
+      <section className="max-w-3xl mx-auto px-6 pt-10 pb-6 text-center">
+        <span className="inline-block bg-ink text-[#ff751f] font-mono text-xs font-bold tracking-[0.22em] uppercase px-3 py-1 mb-4">
+          MST 2027 · Concurs Alergare Trail
+        </span>
+        <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-black uppercase leading-[0.95] text-ink mb-4">
+          Mediaș Summer Trails <span className="text-[#c94e00]">2027</span>
         </h1>
+        <p className="inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-mono text-xs sm:text-sm text-ink/75 mb-8">
+          <span className="inline-flex items-center gap-1.5">
+            <Calendar className="w-4 h-4 text-[#c94e00]" />
+            19 Iunie 2027 · Ora 09:30
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <MapPin className="w-4 h-4 text-[#c94e00]" />
+            Mediaș, jud. Sibiu · 24K · 12K · 6.5K · Family Run
+          </span>
+        </p>
+
+        <div className="mb-8">
+          <p className="uppercase tracking-widest text-xs font-mono text-ink/60 mb-3">Au mai rămas</p>
+          <CountdownTimer targetDate={EVENT_DATE} accent="text-[#c94e00]" />
+        </div>
+
         <a
           href={REGISTER_URL}
-          target={REGISTER_URL !== "#" ? "_blank" : undefined}
-          rel={REGISTER_URL !== "#" ? "noreferrer" : undefined}
+          target="_blank"
+          rel="noreferrer"
           className="inline-flex items-center gap-2 bg-[#ff751f] text-ink font-display font-bold uppercase tracking-wide text-lg md:text-xl px-10 py-4 hover:bg-ink hover:text-paper transition-colors"
         >
-          Înscrie-te acum
+          Înscrie-te acum la MST 2027
           <ArrowRight className="w-5 h-5" />
         </a>
       </section>
@@ -64,17 +103,21 @@ export default function MediasSummerTrailsPage() {
 
       <section className="max-w-3xl mx-auto px-6 py-10">
         <h2 className="font-display text-2xl md:text-3xl font-black uppercase mb-4">
-          Despre<span className="text-trail">.</span>
+          Despre concursul de trail Mediaș Summer Trails 2027<span className="text-trail">.</span>
         </h2>
-        <ExpandableText collapsedHeight={260}>
+        <ExpandableText collapsedHeight={340}>
           <MstDescription />
         </ExpandableText>
       </section>
 
       <section className="max-w-5xl mx-auto px-6 pb-16">
-        <h2 className="font-display text-2xl md:text-3xl font-black uppercase mb-6">
-          Trasee<span className="text-trail">.</span>
+        <h2 className="font-display text-2xl md:text-3xl font-black uppercase mb-2">
+          Trasee GPX - MST 2027<span className="text-trail">.</span>
         </h2>
+        <p className="text-sm text-ink/70 mb-6 max-w-2xl">
+          Explorează hărțile interactive și profilurile de elevație pentru cele patru probe ale
+          concursului de alergare trail 2027 din Mediaș și descarcă fișierele GPX.
+        </p>
         {isMobile ? (
           <RouteAccordionList routes={summerTrailsRoutes} />
         ) : (
@@ -84,6 +127,30 @@ export default function MediasSummerTrailsPage() {
             ))}
           </div>
         )}
+      </section>
+
+      {/* FAQ MST 2027 */}
+      <section className="max-w-3xl mx-auto px-6 pb-16 [content-visibility:auto] [contain-intrinsic-size:auto_420px]">
+        <h2 className="font-display text-2xl md:text-3xl font-black uppercase mb-6">
+          Întrebări frecvente MST 2027<span className="text-trail">.</span>
+        </h2>
+        <div className="space-y-3">
+          {MST_FAQS.map((item, idx) => (
+            <details
+              key={item.q}
+              open={idx === 0}
+              className="group bg-white border border-ink/10 border-l-4 border-l-[#ff751f]"
+            >
+              <summary className="flex items-center justify-between gap-4 cursor-pointer list-none px-5 py-4 font-display font-bold text-lg uppercase text-ink [&::-webkit-details-marker]:hidden">
+                <span>{item.q}</span>
+                <span className="text-[#c94e00] text-2xl leading-none transition-transform group-open:rotate-45">
+                  +
+                </span>
+              </summary>
+              <p className="px-5 pb-5 text-sm md:text-base text-ink/75 leading-relaxed">{item.a}</p>
+            </details>
+          ))}
+        </div>
       </section>
 
       <TopoDivider />
