@@ -175,6 +175,7 @@ CREATE TABLE IF NOT EXISTS gallery_albums (
   watermark_scale    REAL NOT NULL DEFAULT 0.09,
   watermark_opacity  REAL NOT NULL DEFAULT 0.92,
   status             TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published')),
+  category           TEXT NOT NULL DEFAULT 'events' CHECK (category IN ('events', 'weekly')),
   is_private         INTEGER NOT NULL DEFAULT 0,
   access_code        TEXT NOT NULL DEFAULT '',
   sort_order         INTEGER NOT NULL DEFAULT 0,

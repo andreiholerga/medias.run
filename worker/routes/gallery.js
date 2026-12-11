@@ -49,6 +49,7 @@ function hydrateAlbum(row) {
   if (!row) return null;
   return {
     ...row,
+    category: row.category === "weekly" ? "weekly" : "events",
     is_private: Boolean(row.is_private),
     access_code: row.access_code || "",
     watermark_logo_ids: parseLogoIds(row.watermark_logo_ids),
@@ -57,6 +58,7 @@ function hydrateAlbum(row) {
 
 function normalizeAlbumInput(body) {
   const status = body?.status === "published" ? "published" : "draft";
+  const category = body?.category === "weekly" ? "weekly" : "events";
   const is_private = body?.is_private ? 1 : 0;
   const access_code = is_private ? String(body?.access_code || "").trim().slice(0, 80) : "";
   const title = String(body?.title || "").trim();
@@ -99,6 +101,7 @@ function normalizeAlbumInput(body) {
     watermark_scale,
     watermark_opacity,
     status,
+    category,
     is_private,
     access_code,
   };
@@ -121,7 +124,8 @@ export async function handleGallery(request, env, url) {
   if (pathname === "/api/gallery/albums" && request.method === "GET") {
     try {
       const { results } = await env.DB.prepare(
-        `SELECT a.id, a.slug, a.title, a.description, a.event_date, a.cover_url, a.created_at, a.updated_at,
+        `SELECT a.id, a.slug, a.title, a.description, a.event_date, a.cover_url,
+                COALESCE(a.category, 'events') AS category, a.created_at, a.updated_at,
                 (SELECT COUNT(*) FROM gallery_photos p WHERE p.album_id = a.id) AS photo_count
          FROM gallery_albums a
          WHERE a.status = 'published' AND COALESCE(a.is_private, 0) = 0
@@ -145,7 +149,8 @@ export async function handleGallery(request, env, url) {
     const slug = decodeURIComponent(unlockMatch[1]).toLowerCase();
     const body = await readJsonBody(request, 2048);
     const album = await env.DB.prepare(
-      `SELECT id, slug, title, description, event_date, cover_url, is_private, access_code, created_at, updated_at
+      `SELECT id, slug, title, description, event_date, cover_url, COALESCE(category, 'events') AS category,
+              is_private, access_code, created_at, updated_at
        FROM gallery_albums
        WHERE slug = ?1 AND status = 'published'`,
     )
@@ -187,7 +192,8 @@ export async function handleGallery(request, env, url) {
     const slug = decodeURIComponent(publicAlbumMatch[1]).toLowerCase();
     try {
       const album = await env.DB.prepare(
-        `SELECT id, slug, title, description, event_date, cover_url, is_private, access_code, created_at, updated_at
+        `SELECT id, slug, title, description, event_date, cover_url, COALESCE(category, 'events') AS category,
+                is_private, access_code, created_at, updated_at
          FROM gallery_albums
          WHERE slug = ?1 AND status = 'published'`,
       )
@@ -336,8 +342,8 @@ export async function handleGallery(request, env, url) {
           `INSERT INTO gallery_albums (
              slug, title, description, event_date, cover_url, cover_r2_key,
              watermark_position, watermark_logo_ids, watermark_scale, watermark_opacity,
-             status, is_private, access_code
-           ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
+             status, category, is_private, access_code
+           ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
            RETURNING *`,
         )
           .bind(
@@ -352,6 +358,7 @@ export async function handleGallery(request, env, url) {
             data.watermark_scale,
             data.watermark_opacity,
             data.status,
+            data.category,
             data.is_private,
             data.access_code,
           )
@@ -397,8 +404,8 @@ export async function handleGallery(request, env, url) {
                  cover_url = ?5, cover_r2_key = ?6,
                  watermark_position = ?7, watermark_logo_ids = ?8,
                  watermark_scale = ?9, watermark_opacity = ?10,
-                 status = ?11, is_private = ?12, access_code = ?13, updated_at = datetime('now')
-             WHERE id = ?14
+                 status = ?11, category = ?12, is_private = ?13, access_code = ?14, updated_at = datetime('now')
+             WHERE id = ?15
              RETURNING *`,
           )
             .bind(
@@ -413,6 +420,7 @@ export async function handleGallery(request, env, url) {
               data.watermark_scale,
               data.watermark_opacity,
               data.status,
+              data.category,
               data.is_private,
               data.access_code,
               id,

@@ -354,6 +354,9 @@ export default function AlbumDetailPage() {
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-8 mb-8 border-b border-ink/10">
         <div>
           <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-mist mb-3">
+            <span className="bg-trail text-paper font-bold uppercase tracking-widest px-2.5 py-0.5 text-[10px]">
+              {album.category === "weekly" ? "Alergări săptămânale" : "Evenimente"}
+            </span>
             {album.is_private && (
               <span className="inline-flex items-center gap-1 bg-gold/25 text-ink font-bold uppercase tracking-wider px-2 py-0.5 text-[10px]">
                 <Lock className="w-3 h-3 text-trail" />

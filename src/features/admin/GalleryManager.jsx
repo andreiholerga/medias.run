@@ -40,6 +40,7 @@ const EMPTY_ALBUM = {
   watermark_scale: 0.09,
   watermark_opacity: 0.92,
   status: "draft",
+  category: "events",
   is_private: false,
   access_code: "",
 };
@@ -83,6 +84,7 @@ export default function GalleryManager() {
   const [deletingBulk, setDeletingBulk] = useState(false);
   const [copiedSlug, setCopiedSlug] = useState("");
   const [showCode, setShowCode] = useState(false);
+  const [listCat, setListCat] = useState("all");
 
   async function copyAlbumLink(slug) {
     if (!slug) return;
@@ -168,6 +170,7 @@ export default function GalleryManager() {
         watermark_scale: editing.watermark_scale,
         watermark_opacity: editing.watermark_opacity,
         status: editing.status,
+        category: editing.category === "weekly" ? "weekly" : "events",
         is_private: Boolean(editing.is_private),
         access_code: editing.is_private ? editing.access_code || "" : "",
       };
@@ -372,6 +375,7 @@ export default function GalleryManager() {
         watermark_scale: next.watermark_scale,
         watermark_opacity: next.watermark_opacity,
         status: next.status,
+        category: next.category === "weekly" ? "weekly" : "events",
         is_private: Boolean(next.is_private),
         access_code: next.is_private ? next.access_code || "" : "",
       });
@@ -466,8 +470,44 @@ export default function GalleryManager() {
               </button>
             </div>
           ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {albums.map((album) => (
+            <div className="space-y-4">
+              <div className="flex flex-wrap gap-1.5 text-xs font-mono">
+                {[
+                  { id: "all", label: `Toate (${albums.length})` },
+                  {
+                    id: "events",
+                    label: `Evenimente (${albums.filter((a) => a.category !== "weekly").length})`,
+                  },
+                  {
+                    id: "weekly",
+                    label: `Alergări săptămânale (${albums.filter((a) => a.category === "weekly").length})`,
+                  },
+                ].map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => setListCat(c.id)}
+                    className={`px-3 py-1.5 uppercase transition-colors border ${
+                      listCat === c.id
+                        ? "bg-trail text-paper border-trail font-bold"
+                        : "bg-white text-ink/70 border-ink/15 hover:border-trail"
+                    }`}
+                  >
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {albums
+                  .filter((a) =>
+                    listCat === "all"
+                      ? true
+                      : listCat === "weekly"
+                        ? a.category === "weekly"
+                        : a.category !== "weekly",
+                  )
+                  .map((album) => (
                 <div key={album.id} className="bg-white border border-ink/10 flex flex-col overflow-hidden">
                   <div className="relative aspect-[16/10] bg-ink/10 overflow-hidden">
                     {album.cover_url ? (
@@ -499,6 +539,9 @@ export default function GalleryManager() {
                             ? "Privat · Parolă"
                             : "Privat"
                           : "Public"}
+                    </span>
+                    <span className="absolute top-2.5 right-2.5 bg-paper/90 text-ink font-mono text-[10px] font-bold uppercase px-2 py-0.5">
+                      {album.category === "weekly" ? "Alergări săpt." : "Evenimente"}
                     </span>
                     <span className="absolute bottom-2.5 right-2.5 bg-ink/80 text-paper font-mono text-[11px] px-2 py-0.5">
                       {album.photo_count || 0} poze
@@ -561,6 +604,7 @@ export default function GalleryManager() {
                   </div>
                 </div>
               ))}
+              </div>
             </div>
           )}
         </>
@@ -663,6 +707,20 @@ export default function GalleryManager() {
                   onChange={(e) => setEditing((prev) => ({ ...prev, event_date: e.target.value }))}
                   className="w-full border border-ink/20 px-3.5 py-2.5 text-sm font-mono text-ink focus:border-trail outline-none"
                 />
+              </div>
+
+              <div>
+                <label className="block font-mono text-[11px] uppercase tracking-wider text-ink/60 mb-1">
+                  Secțiune galerie
+                </label>
+                <select
+                  value={editing.category === "weekly" ? "weekly" : "events"}
+                  onChange={(e) => setEditing((prev) => ({ ...prev, category: e.target.value }))}
+                  className="w-full border border-ink/20 px-3.5 py-2.5 text-sm text-ink bg-white focus:border-trail outline-none"
+                >
+                  <option value="events">Albume de evenimente</option>
+                  <option value="weekly">Albume de alergări săptămânale</option>
+                </select>
               </div>
 
               <div>

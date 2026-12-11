@@ -350,7 +350,8 @@ async function fetchInitialData(pathname, env) {
     const slug = decodeURIComponent(galleryMatch[1]).toLowerCase();
     try {
       const album = await env.DB.prepare(
-        `SELECT id, slug, title, description, event_date, cover_url, is_private, access_code, created_at, updated_at
+        `SELECT id, slug, title, description, event_date, cover_url, COALESCE(category, 'events') AS category,
+                is_private, access_code, created_at, updated_at
          FROM gallery_albums WHERE slug = ?1 AND status = 'published'`,
       )
         .bind(slug)
