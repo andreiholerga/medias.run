@@ -1025,12 +1025,13 @@ export default function AnalyticsDashboard({
         />
 
         <KpiCard
-          label="Puls live (recent)"
-          value={nf(pulse.last24hViews, 0)}
-          sub={`Ultimele 24h · Ora curentă: ${nf(pulse.curHourViews, 0)}`}
+          label="Puls live (azi)"
+          value={nf(pulse.todayVisits, 0)}
+          sub="vizite azi pe site"
           delta={
             <p className="text-xs font-mono text-paper/50 mt-1.5">
-              Azi (vizite site): <span className="text-paper font-bold">{nf(pulse.todayVisits, 0)}</span>
+              24h: <span className="text-paper font-bold">{nf(pulse.last24hViews, 0)}</span> · Ora curentă:{" "}
+              <span className="text-paper font-bold">{nf(pulse.curHourViews, 0)}</span>
             </p>
           }
         />
