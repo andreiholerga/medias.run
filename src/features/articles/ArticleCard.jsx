@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Calendar } from "lucide-react";
+import { ArrowRight, Calendar, Eye } from "lucide-react";
 import { formatShortDateRo } from "../../utils/formatDate.js";
 
 export default function ArticleCard({ article }) {
@@ -32,10 +32,18 @@ export default function ArticleCard({ article }) {
       </div>
 
       <div className="p-5 flex flex-col flex-1">
-        <p className="inline-flex items-center gap-1.5 font-mono text-xs text-mist mb-2">
-          <Calendar className="w-3.5 h-3.5 text-trail/80" />
-          {formatShortDateRo(article.published_at)}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-mist mb-2">
+          <span className="inline-flex items-center gap-1.5">
+            <Calendar className="w-3.5 h-3.5 text-trail/80" />
+            {formatShortDateRo(article.published_at)}
+          </span>
+          {Number(article.views) >= 10 && (
+            <span className="inline-flex items-center gap-1">
+              <Eye className="w-3.5 h-3.5 text-trail/80" />
+              {Number(article.views).toLocaleString("ro-RO")}
+            </span>
+          )}
+        </div>
         <h2 className="font-display font-bold text-2xl leading-tight text-ink group-hover:text-trail transition-colors mb-2 break-words [overflow-wrap:anywhere]">
           {article.title}
         </h2>

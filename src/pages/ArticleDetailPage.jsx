@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Calendar, Check, Clock, Share2 } from "lucide-react";
+import { ArrowLeft, Calendar, Check, Clock, Eye, Share2 } from "lucide-react";
 import api from "../services/api.js";
 import MarkdownContent from "../components/shared/MarkdownContent.jsx";
 import { estimateReadingMinutes, formatDateRo } from "../utils/formatDate.js";
@@ -124,6 +124,12 @@ export default function ArticleDetailPage() {
             <Clock className="w-3.5 h-3.5 text-trail" />
             {readMins} min lectură
           </span>
+          {Number(article.views) >= 10 && (
+            <span className="inline-flex items-center gap-1">
+              <Eye className="w-3.5 h-3.5 text-trail" />
+              {Number(article.views).toLocaleString("ro-RO")} vizualizări
+            </span>
+          )}
         </div>
 
         <h1 className="font-display text-4xl md:text-6xl font-black uppercase leading-[0.98] text-ink mb-4 break-words [overflow-wrap:anywhere]">

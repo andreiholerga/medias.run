@@ -1,23 +1,22 @@
 import { useEffect, useState } from "react";
-
-const HIT_URL = "https://api.counterapi.dev/v2/andrei-holergas-team-3535/batepalma/up";
+import { trackAction } from "../../utils/trackEvent.js";
 
 export default function HighFiveButton() {
   const [clicked, setClicked] = useState(false);
 
   useEffect(() => {
-    if (localStorage.getItem("hasHighFived") === "true") setClicked(true);
+    try {
+      if (localStorage.getItem("hasHighFived") === "true") setClicked(true);
+    } catch {}
   }, []);
 
-  async function handleClick() {
+  function handleClick() {
     if (clicked) return;
     setClicked(true);
+    trackAction("high_five", "/");
     try {
-      await fetch(HIT_URL);
       localStorage.setItem("hasHighFived", "true");
-    } catch {
-      // Ignore counter API network failures gracefully
-    }
+    } catch {}
   }
 
   return (

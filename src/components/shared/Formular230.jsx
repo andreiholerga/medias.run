@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { trackAction } from "../../utils/trackEvent.js";
 
 const SCRIPT_SRC = "https://formular230.ro/share/aa0c73e42b3";
 
@@ -44,6 +45,7 @@ export function Formular230({
     <button
       ref={btnRef}
       type="button"
+      onClick={() => trackAction("formular_230")}
       onPointerEnter={ensureFormularScript}
       onFocus={ensureFormularScript}
       className={`f230ro-lansare ${className}`}

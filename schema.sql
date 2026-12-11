@@ -7,6 +7,61 @@ CREATE TABLE IF NOT EXISTS daily_views (
   views INTEGER NOT NULL DEFAULT 0
 );
 
+-- Vizualizări pe oră și pagină (păstrate 30 de zile, curățate automat)
+CREATE TABLE IF NOT EXISTS hourly_page_views (
+  hour  TEXT NOT NULL,              -- YYYY-MM-DDTHH (UTC)
+  path  TEXT NOT NULL,              -- rută normalizată, ex: /summertrails
+  views INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (hour, path)
+);
+
+CREATE INDEX IF NOT EXISTS idx_hpv_path_hour
+  ON hourly_page_views(path, hour);
+
+-- Vizualizări zilnice pe pagină (păstrate permanent)
+CREATE TABLE IF NOT EXISTS daily_page_views (
+  day   TEXT NOT NULL,              -- YYYY-MM-DD (Europe/Bucharest)
+  path  TEXT NOT NULL,
+  views INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, path)
+);
+
+CREATE INDEX IF NOT EXISTS idx_dpv_path_day
+  ON daily_page_views(path, day);
+
+-- Total vizualizări per pagină pentru citiri O(1) pe articole și în admin
+CREATE TABLE IF NOT EXISTS page_totals (
+  path       TEXT PRIMARY KEY,
+  views      INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Click-uri pe butoane pe oră (păstrate 30 de zile, curățate automat)
+CREATE TABLE IF NOT EXISTS hourly_events (
+  hour   TEXT NOT NULL,             -- YYYY-MM-DDTHH (UTC)
+  event  TEXT NOT NULL,             -- mst_register | high_five | formular_230
+  path   TEXT NOT NULL,
+  clicks INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (hour, event, path)
+);
+
+-- Click-uri zilnice pe butoane (păstrate permanent)
+CREATE TABLE IF NOT EXISTS daily_events (
+  day    TEXT NOT NULL,             -- YYYY-MM-DD (Europe/Bucharest)
+  event  TEXT NOT NULL,
+  path   TEXT NOT NULL,
+  clicks INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, event, path)
+);
+
+-- Surse de trafic fără cookie-uri (doar hostname-ul referrer-ului extern sau 'direct')
+CREATE TABLE IF NOT EXISTS daily_referrers (
+  day    TEXT NOT NULL,             -- YYYY-MM-DD (Europe/Bucharest)
+  host   TEXT NOT NULL,
+  visits INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, host)
+);
+
 CREATE TABLE IF NOT EXISTS articles (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   slug         TEXT NOT NULL UNIQUE,

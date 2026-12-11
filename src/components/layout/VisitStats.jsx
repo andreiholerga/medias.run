@@ -3,7 +3,58 @@ import { useLocation } from "react-router-dom";
 
 const fmt = (n) => Number(n).toLocaleString("ro-RO");
 const isHiddenPath = (p) => p.startsWith("/statistici") || p.startsWith("/admin");
-let hitSent = typeof window !== "undefined" && isHiddenPath(window.location.pathname);
+
+const VISIT_KEY = "brh_visit_sent_v2";
+const SEEN_KEY = "brh_seen_paths_v2";
+const PATH_COOLDOWN_MS = 5 * 60 * 1000;
+
+// Module-level guard prevents React StrictMode double-effect in dev
+const recentInMemory = new Map();
+
+function normalizePath(raw) {
+  let p = String(raw || "/").split("?")[0].split("#")[0].trim();
+  if (!p.startsWith("/")) p = "/" + p;
+  if (p.length > 1) p = p.replace(/\/+$/, "");
+  p = p.toLowerCase();
+  if (p === "/mst") return "/summertrails";
+  return p;
+}
+
+function wasRecentlyTracked(path) {
+  const now = Date.now();
+  const memTs = recentInMemory.get(path) || 0;
+  if (now - memTs < PATH_COOLDOWN_MS) return true;
+
+  try {
+    const raw = sessionStorage.getItem(SEEN_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    if (map[path] && now - map[path] < PATH_COOLDOWN_MS) {
+      recentInMemory.set(path, map[path]);
+      return true;
+    }
+  } catch {}
+  return false;
+}
+
+function markTracked(path, isVisit) {
+  const now = Date.now();
+  recentInMemory.set(path, now);
+  try {
+    if (isVisit) sessionStorage.setItem(VISIT_KEY, "1");
+    const raw = sessionStorage.getItem(SEEN_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    map[path] = now;
+    sessionStorage.setItem(SEEN_KEY, JSON.stringify(map));
+  } catch {}
+}
+
+function shouldCountVisit() {
+  try {
+    return !sessionStorage.getItem(VISIT_KEY);
+  } catch {
+    return true;
+  }
+}
 
 export default function VisitStats() {
   const { pathname } = useLocation();
@@ -12,15 +63,32 @@ export default function VisitStats() {
 
   useEffect(() => {
     if (hidden) return;
-    const url = hitSent ? "/api/stats" : "/api/hit";
-    const method = hitSent ? "GET" : "POST";
-    hitSent = true;
+    const normPath = normalizePath(pathname);
+    const alreadyTracked = wasRecentlyTracked(normPath);
 
-    fetch(url, { method })
+    if (alreadyTracked) {
+      if (!stats) {
+        fetch("/api/stats")
+          .then((r) => (r.ok ? r.json() : Promise.reject()))
+          .then(setStats)
+          .catch(() => {});
+      }
+      return;
+    }
+
+    const isVisit = shouldCountVisit();
+    const referrer = isVisit ? document.referrer || "" : "";
+    markTracked(normPath, isVisit);
+
+    fetch("/api/hit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ path: normPath, isVisit, referrer }),
+    })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then(setStats)
       .catch(() => {});
-  }, [hidden]);
+  }, [hidden, pathname]);
 
   if (hidden) return null;
 

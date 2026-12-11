@@ -2,6 +2,7 @@ import { Suspense, lazy, startTransition, useEffect, useState } from "react";
 import { BarChart3, Database, FileText, Flag, LogOut } from "lucide-react";
 import api from "../services/api.js";
 import AdminLogin from "../features/admin/AdminLogin.jsx";
+import useAnalyticsCache from "../features/analytics/useAnalyticsCache.js";
 import usePageMeta from "../utils/usePageMeta.js";
 
 const ArticlesManager = lazy(() => import("../features/admin/ArticlesManager.jsx"));
@@ -9,31 +10,37 @@ const RacesManager = lazy(() => import("../features/admin/RacesManager.jsx"));
 const AnalyticsDashboard = lazy(() => import("../features/analytics/AnalyticsDashboard.jsx"));
 
 function AdminStatsPanel() {
-  const [data, setData] = useState(null);
-  const [error, setError] = useState("");
+  const { data, loading, refreshing, error, meta, refresh, fullRefresh } = useAnalyticsCache();
 
-  useEffect(() => {
-    let cancelled = false;
-    api
-      .get("/api/history")
-      .then((res) => {
-        if (!cancelled) setData(res);
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err?.message || "Nu am putut încărca statisticile.");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  if (error) {
-    return <p className="bg-trail/15 border border-trail p-4 text-sm text-paper">{error}</p>;
+  if (error && !data) {
+    return (
+      <div className="space-y-4">
+        <p className="bg-trail/15 border border-trail p-4 text-sm text-paper">{error}</p>
+        <button
+          type="button"
+          onClick={fullRefresh}
+          className="px-4 py-2 bg-trail text-paper font-display font-bold uppercase text-xs"
+        >
+          Încearcă din nou
+        </button>
+      </div>
+    );
   }
-  if (!data) {
+  if (loading || !data) {
     return <p className="text-sm font-mono text-paper/60">Se încarcă statisticile…</p>;
   }
-  return <AnalyticsDashboard data={data} />;
+  return (
+    <>
+      {error && <p className="bg-trail/15 border border-trail p-3 text-xs text-paper mb-4">{error}</p>}
+      <AnalyticsDashboard
+        data={data}
+        meta={meta}
+        refreshing={refreshing}
+        onRefresh={refresh}
+        onFullRefresh={fullRefresh}
+      />
+    </>
+  );
 }
 
 const TABS = [
@@ -46,7 +53,11 @@ export default function AdminPage() {
   usePageMeta({ title: "Admin | Binderbubi Run & Hike", noindex: true });
 
   const [auth, setAuth] = useState({ loading: true, authenticated: false, configured: true, storage: "d1" });
-  const [tab, setTab] = useState("articles");
+  const initialTab =
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tab") === "stats"
+      ? "stats"
+      : "articles";
+  const [tab, setTab] = useState(initialTab);
   const [offline, setOffline] = useState(false);
 
   useEffect(() => {

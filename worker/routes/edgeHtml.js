@@ -274,12 +274,26 @@ async function fetchInitialData(pathname, env) {
   if (articleMatch) {
     const slug = decodeURIComponent(articleMatch[1]);
     try {
-      const item = await env.DB.prepare(
-        `SELECT id, slug, title, excerpt, content, cover_url, category, published_at, updated_at
-         FROM articles WHERE slug = ?1 AND status = 'published'`,
-      )
-        .bind(slug)
-        .first();
+      let item;
+      try {
+        item = await env.DB.prepare(
+          `SELECT a.id, a.slug, a.title, a.excerpt, a.content, a.cover_url, a.category, a.published_at, a.updated_at,
+                  COALESCE(pt.views, 0) AS views
+           FROM articles a
+           LEFT JOIN page_totals pt ON pt.path = '/articole/' || lower(a.slug)
+           WHERE a.slug = ?1 AND a.status = 'published'`,
+        )
+          .bind(slug)
+          .first();
+      } catch (err) {
+        if (!String(err?.message || "").includes("no such table")) throw err;
+        item = await env.DB.prepare(
+          `SELECT id, slug, title, excerpt, content, cover_url, category, published_at, updated_at, 0 AS views
+           FROM articles WHERE slug = ?1 AND status = 'published'`,
+        )
+          .bind(slug)
+          .first();
+      }
       if (!item) return null;
       return {
         type: "article",

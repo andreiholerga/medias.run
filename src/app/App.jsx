@@ -1,5 +1,5 @@
 import { Suspense, lazy } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Routes, Route } from "react-router-dom";
 import Layout from "./Layout.jsx";
 
 import HomePage from "../pages/HomePage.jsx";
@@ -16,7 +16,6 @@ const CoffeeRun2Page = lazy(() => import("../pages/legacy/CoffeeRun2Page.jsx"));
 const CoffeeRunAndWinePage = lazy(() => import("../pages/legacy/CoffeeRunAndWinePage.jsx"));
 const MediasSummerTrailsPage = lazy(() => import("../pages/legacy/MediasSummerTrailsPage.jsx"));
 const ProvocarePage = lazy(() => import("../pages/legacy/ProvocarePage.jsx"));
-const StatisticiPage = lazy(() => import("../pages/StatisticiPage.jsx"));
 const ArticleDetailPage = lazy(() => import("../pages/ArticleDetailPage.jsx"));
 const RaceDetailPage = lazy(() => import("../pages/RaceDetailPage.jsx"));
 const AdminPage = lazy(() => import("../pages/AdminPage.jsx"));
@@ -48,7 +47,7 @@ export default function App() {
           <Route path="/summertrails" element={<MediasSummerTrailsPage />} />
           <Route path="/mst" element={<MediasSummerTrailsPage />} />
           <Route path="/provocare" element={<ProvocarePage />} />
-          <Route path="/statistici" element={<StatisticiPage />} />
+          <Route path="/statistici" element={<Navigate to="/admin?tab=stats" replace />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/politica-confidentialitate" element={<PrivacyPolicyPage />} />
           <Route path="*" element={<NotFoundPage />} />

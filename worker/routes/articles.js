@@ -32,22 +32,45 @@ export async function handleArticles(request, env, url) {
     const q = (url.searchParams.get("q") || "").trim();
     const category = (url.searchParams.get("category") || "").trim();
 
-    let sql = `SELECT id, slug, title, excerpt, cover_url, category, published_at, updated_at
-               FROM articles WHERE status = 'published'`;
+    let where = `WHERE a.status = 'published'`;
     const binds = [];
 
     if (category && category !== "Toate") {
-      sql += ` AND category = ?`;
+      where += ` AND a.category = ?`;
       binds.push(category);
     }
     if (q) {
-      sql += ` AND (title LIKE ? OR excerpt LIKE ? OR content LIKE ?)`;
+      where += ` AND (a.title LIKE ? OR a.excerpt LIKE ? OR a.content LIKE ?)`;
       const like = `%${q}%`;
       binds.push(like, like, like);
     }
-    sql += ` ORDER BY published_at DESC, id DESC LIMIT 100`;
 
-    const { results } = await env.DB.prepare(sql).bind(...binds).all();
+    let results;
+    try {
+      const res = await env.DB.prepare(
+        `SELECT a.id, a.slug, a.title, a.excerpt, a.cover_url, a.category, a.published_at, a.updated_at,
+                COALESCE(pt.views, 0) AS views
+         FROM articles a
+         LEFT JOIN page_totals pt ON pt.path = '/articole/' || lower(a.slug)
+         ${where}
+         ORDER BY a.published_at DESC, a.id DESC LIMIT 100`,
+      )
+        .bind(...binds)
+        .all();
+      results = res.results;
+    } catch (err) {
+      if (!String(err?.message || "").includes("no such table")) throw err;
+      const res = await env.DB.prepare(
+        `SELECT a.id, a.slug, a.title, a.excerpt, a.cover_url, a.category, a.published_at, a.updated_at,
+                0 AS views
+         FROM articles a
+         ${where}
+         ORDER BY a.published_at DESC, a.id DESC LIMIT 100`,
+      )
+        .bind(...binds)
+        .all();
+      results = res.results;
+    }
     return json({ items: results }, { headers: { "cache-control": "public, max-age=60" } });
   }
 
@@ -55,12 +78,26 @@ export async function handleArticles(request, env, url) {
   const publicMatch = pathname.match(/^\/api\/articles\/([^/]+)$/);
   if (publicMatch && request.method === "GET") {
     const slug = decodeURIComponent(publicMatch[1]);
-    const item = await env.DB.prepare(
-      `SELECT id, slug, title, excerpt, content, cover_url, category, published_at, updated_at
-       FROM articles WHERE slug = ?1 AND status = 'published'`,
-    )
-      .bind(slug)
-      .first();
+    let item;
+    try {
+      item = await env.DB.prepare(
+        `SELECT a.id, a.slug, a.title, a.excerpt, a.content, a.cover_url, a.category, a.published_at, a.updated_at,
+                COALESCE(pt.views, 0) AS views
+         FROM articles a
+         LEFT JOIN page_totals pt ON pt.path = '/articole/' || lower(a.slug)
+         WHERE a.slug = ?1 AND a.status = 'published'`,
+      )
+        .bind(slug)
+        .first();
+    } catch (err) {
+      if (!String(err?.message || "").includes("no such table")) throw err;
+      item = await env.DB.prepare(
+        `SELECT id, slug, title, excerpt, content, cover_url, category, published_at, updated_at, 0 AS views
+         FROM articles WHERE slug = ?1 AND status = 'published'`,
+      )
+        .bind(slug)
+        .first();
+    }
     if (!item) return json({ error: "Articolul nu a fost găsit." }, { status: 404 });
     return json({ item }, { headers: { "cache-control": "public, max-age=60" } });
   }

@@ -11,6 +11,7 @@ import { summerTrailsRoutes } from "../../features/routes/data/routes.js";
 import { summerTrailsOrganizers, summerTrailsPartners } from "../../features/events/data/partners.js";
 import useMediaQuery from "../../utils/useMediaQuery.js";
 import usePageMeta from "../../utils/usePageMeta.js";
+import { trackAction } from "../../utils/trackEvent.js";
 
 const REGISTER_URL = "https://cronohub.ro/events/medias-summer-trails-2027/registration";
 const EVENT_DATE = new Date("June 19, 2027 09:30:00");
@@ -92,6 +93,7 @@ export default function MediasSummerTrailsPage() {
           href={REGISTER_URL}
           target="_blank"
           rel="noreferrer"
+          onClick={() => trackAction("mst_register", "/summertrails")}
           className="inline-flex items-center gap-2 bg-[#ff751f] text-ink font-display font-bold uppercase tracking-wide text-lg md:text-xl px-10 py-4 hover:bg-ink hover:text-paper transition-colors"
         >
           Înscrie-te acum la MST 2027
