@@ -384,14 +384,12 @@ export default function AnalyticsDashboard({
   onRefresh = null,
   onFullRefresh = null,
 }) {
-  const hasPageData = (data.dailyPages?.length || 0) > 0 || (data.hourlyPages?.length || 0) > 0;
-
   const [subTab, setSubTab] = useState("overview");
-  const [preset, setPreset] = useState(hasPageData ? "7d" : "30d");
+  const [preset, setPreset] = useState("30d");
   const [customFrom, setCustomFrom] = useState(data.start);
   const [customTo, setCustomTo] = useState(data.today);
   const [granularity, setGranularity] = useState("auto");
-  const [metric, setMetric] = useState(hasPageData ? "pageviews" : "visits");
+  const [metric, setMetric] = useState("visits");
   const [pageFilter, setPageFilter] = useState("all");
   const [showCompare, setShowCompare] = useState(true);
   const [showMA, setShowMA] = useState(false);
@@ -892,15 +890,6 @@ export default function AnalyticsDashboard({
           <div className="inline-flex bg-ink border border-paper/10 p-0.5 text-xs">
             <button
               type="button"
-              onClick={() => setMetric("pageviews")}
-              className={`px-3 py-1 font-display font-bold uppercase tracking-wide transition-colors ${
-                effectiveMetric === "pageviews" ? "bg-paper text-ink" : "text-paper/60 hover:text-paper"
-              }`}
-            >
-              Vizualizări pagini
-            </button>
-            <button
-              type="button"
               onClick={() => {
                 setPageFilter("all");
                 setMetric("visits");
@@ -910,6 +899,15 @@ export default function AnalyticsDashboard({
               }`}
             >
               Vizite (sesiuni)
+            </button>
+            <button
+              type="button"
+              onClick={() => setMetric("pageviews")}
+              className={`px-3 py-1 font-display font-bold uppercase tracking-wide transition-colors ${
+                effectiveMetric === "pageviews" ? "bg-paper text-ink" : "text-paper/60 hover:text-paper"
+              }`}
+            >
+              Vizualizări pagini
             </button>
           </div>
         </div>
