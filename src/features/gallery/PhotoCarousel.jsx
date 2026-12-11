@@ -234,7 +234,7 @@ export default function PhotoCarousel({
                     src={thumb.webp_url}
                     alt=""
                     loading="lazy"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain bg-ink"
                   />
                 </button>
               );

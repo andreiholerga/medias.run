@@ -955,13 +955,13 @@ export default function GalleryManager() {
                           checked ? "border-trail ring-2 ring-trail/40" : "border-ink/10"
                         }`}
                       >
-                        <div className="aspect-[4/3] overflow-hidden bg-ink/10">
+                        <div className="aspect-[4/3] overflow-hidden bg-ink flex items-center justify-center">
                           <img
                             src={photo.webp_url}
                             alt={photo.filename}
                             loading="lazy"
                             decoding="async"
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-contain"
                           />
                         </div>
 

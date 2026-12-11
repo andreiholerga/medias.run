@@ -428,8 +428,8 @@ export default function AlbumDetailPage() {
               return (
                 <div
                   key={photo.id}
-                  className={`group relative bg-ink/5 overflow-hidden border transition-all ${
-                    isSelected ? "border-trail ring-2 ring-trail/50" : "border-ink/10 hover:border-trail"
+                  className={`group relative bg-ink overflow-hidden border transition-all ${
+                    isSelected ? "border-trail ring-2 ring-trail/50" : "border-ink/15 hover:border-trail"
                   }`}
                 >
                   <button
@@ -438,7 +438,7 @@ export default function AlbumDetailPage() {
                       if (selectMode) toggleSelect(photo.id);
                       else setCarouselIdx(idx);
                     }}
-                    className="block w-full aspect-[4/3] overflow-hidden focus:outline-none"
+                    className="flex items-center justify-center w-full aspect-[4/3] bg-ink overflow-hidden focus:outline-none"
                     aria-label={
                       selectMode ? `Selectează ${photo.filename}` : `Deschide ${photo.filename} în carusel`
                     }
@@ -450,7 +450,7 @@ export default function AlbumDetailPage() {
                       height={photo.height || 600}
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                   </button>
 
