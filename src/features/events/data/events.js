@@ -28,20 +28,20 @@ export const events = [
 
 export const brhEvents = [
   {
-  href: "/coffeerun",
-  external: false,
-  eyebrow: "Mediaș",
-  title: "Mediaș Coffee Run",
-  img: "/images/evenimente/medias_coffee_run.webp",
-  date: "6 Decembrie",
-  },
-  {
     href: "/summertrails",
     external: false,
     eyebrow: "Mediaș",
     title: "SUMMER TRAILS",
     img: "/images/evenimente/summertrails-thumbnail.webp",
     date: "19 IUNIE 2027",
+  },
+  {
+    href: "/coffeerun",
+    external: false,
+    eyebrow: "MEDIAȘ",
+    title: "Mediaș Coffee Run",
+    img: "/images/evenimente/medias_coffee_run.webp",
+    date: "FINALIZAT",
   },
   {
     href: "https://dianthusmedias.ro/2026/10/12/crosul-binder-editia-a-x-a-editia-prieteniei/",

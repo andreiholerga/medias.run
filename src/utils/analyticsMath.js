@@ -42,16 +42,16 @@ export const EVENT_META = {
 };
 
 export const PRESETS = [
-  { id: "1h", label: "1h", mode: "hourly", hours: 2, hint: "Ora curentă + ora anterioară" },
-  { id: "12h", label: "12h", mode: "hourly", hours: 12 },
-  { id: "24h", label: "24h", mode: "hourly", hours: 24 },
-  { id: "72h", label: "72h", mode: "hourly", hours: 72 },
-  { id: "7d", label: "7z", mode: "hourly", hours: 168, days: 7 },
-  { id: "30d", label: "30z", mode: "daily", days: 30 },
-  { id: "90d", label: "90z", mode: "daily", days: 90 },
-  { id: "365d", label: "365z", mode: "daily", days: 365 },
-  { id: "all", label: "Tot", mode: "daily", days: null },
-  { id: "custom", label: "Interval", mode: "custom" },
+  { id: "1h", label: "1h", dropdownLabel: "Ultima oră (1h)", mode: "hourly", hours: 2, hint: "Ora curentă + ora anterioară" },
+  { id: "12h", label: "12h", dropdownLabel: "Ultimele 12 ore", mode: "hourly", hours: 12 },
+  { id: "24h", label: "24h", dropdownLabel: "Ultimele 24 ore", mode: "hourly", hours: 24 },
+  { id: "72h", label: "72h", dropdownLabel: "Ultimele 72 ore (3 zile)", mode: "hourly", hours: 72 },
+  { id: "7d", label: "7z", dropdownLabel: "Ultimele 7 zile", mode: "hourly", hours: 168, days: 7 },
+  { id: "30d", label: "30z", dropdownLabel: "Ultimele 30 zile", mode: "daily", days: 30 },
+  { id: "90d", label: "90z", dropdownLabel: "Ultimele 90 zile", mode: "daily", days: 90 },
+  { id: "365d", label: "365z", dropdownLabel: "Ultimul an (365 zile)", mode: "daily", days: 365 },
+  { id: "all", label: "Tot", dropdownLabel: "Tot istoricul", mode: "daily", days: null },
+  { id: "custom", label: "Interval", dropdownLabel: "Interval personalizat…", mode: "custom" },
 ];
 
 export function pageLabel(path, titles = {}) {

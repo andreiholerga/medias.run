@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import {
   BarChart3,
   Calendar,
+  Clock,
   Download,
   ExternalLink,
   FileText,
@@ -112,10 +113,19 @@ function Chart({
   const x = (i) => L + slot * i + slot / 2;
   const y = (v) => T + plotH - (v / top) * plotH;
   const barW = Math.max(2, Math.min(44, slot * 0.72));
-  const every = Math.max(1, Math.ceil(n / 8));
+  const every = Math.max(1, Math.ceil(n / 6));
   const active = hover !== null && hover < n ? hover : n - 1;
   const cur = data[active];
   const curCompare = compareLine && active >= 0 ? compareLine[active] : null;
+
+  function pickIndexFromPointer(e) {
+    if (!n) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect.width) return;
+    const svgX = ((e.clientX - rect.left) / rect.width) * W;
+    const idx = Math.floor((svgX - L) / slot);
+    if (idx >= 0 && idx < n) setHover(idx);
+  }
 
   const path = data.map((d, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(d.value).toFixed(1)}`).join(" ");
   const linePath =
@@ -129,7 +139,7 @@ function Chart({
 
   return (
     <div>
-      <p className="min-h-[2.25rem] text-sm text-paper/70 mb-2 flex flex-wrap items-baseline gap-x-2">
+      <p className="min-h-[2.25rem] text-xs sm:text-sm text-paper/70 mb-2 flex flex-wrap items-baseline gap-x-2">
         {cur ? (
           <>
             <span className="font-display font-bold uppercase text-paper">{cur.title}</span>
@@ -147,9 +157,11 @@ function Chart({
       </p>
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="w-full h-auto select-none"
+        className="w-full h-auto select-none touch-pan-y"
         role="img"
         aria-label={ariaLabel}
+        onPointerMove={pickIndexFromPointer}
+        onPointerDown={pickIndexFromPointer}
         onPointerLeave={() => setHover(null)}
       >
         {ticks.map((t) => (
@@ -159,7 +171,7 @@ function Chart({
               x={L - 8}
               y={y(t) + 4}
               textAnchor="end"
-              fontSize="11"
+              fontSize="12"
               fill="#F1EEE6"
               fillOpacity="0.45"
               fontFamily="JetBrains Mono, monospace"
@@ -211,7 +223,7 @@ function Chart({
               x={x(i)}
               y={H - 10}
               textAnchor="middle"
-              fontSize="11"
+              fontSize="12"
               fill="#F1EEE6"
               fillOpacity="0.5"
               fontFamily="JetBrains Mono, monospace"
@@ -240,12 +252,12 @@ function Chart({
 
 function Card({ title, subtitle, action, children, className = "" }) {
   return (
-    <section className={`bg-ink-light border border-paper/10 p-5 md:p-6 ${className}`}>
+    <section className={`bg-ink-light border border-paper/10 p-4 sm:p-5 md:p-6 min-w-0 ${className}`}>
       {(title || action) && (
         <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-          <div>
+          <div className="min-w-0">
             {title && (
-              <h2 className="font-display text-sm font-bold tracking-[0.2em] uppercase text-paper/65">
+              <h2 className="font-display text-sm font-bold tracking-[0.18em] uppercase text-paper/65">
                 {title}
               </h2>
             )}
@@ -261,11 +273,11 @@ function Card({ title, subtitle, action, children, className = "" }) {
 
 function DeltaBadge({ pct, label }) {
   if (pct === null || pct === undefined) {
-    return <p className="text-xs text-paper/35 mt-1.5">{label ? `${label}: —` : "—"}</p>;
+    return <p className="text-[11px] sm:text-xs text-paper/35 mt-1.5">{label ? `${label}: —` : "—"}</p>;
   }
   const up = pct >= 0;
   return (
-    <p className="text-xs mt-1.5">
+    <p className="text-[11px] sm:text-xs mt-1.5 leading-snug">
       <span className={up ? "text-moss-light font-mono font-bold" : "text-trail-light font-mono font-bold"}>
         {up ? "▲" : "▼"} {nf(Math.abs(pct), 1)}%
       </span>{" "}
@@ -276,12 +288,12 @@ function DeltaBadge({ pct, label }) {
 
 function KpiCard({ label, value, sub, delta, accent = false }) {
   return (
-    <div className={`bg-ink-light border p-5 ${accent ? "border-trail/50" : "border-paper/10"}`}>
-      <p className="font-display text-[11px] font-bold tracking-[0.2em] uppercase text-paper/50 mb-2">
+    <div className={`bg-ink-light border p-3.5 sm:p-5 min-w-0 ${accent ? "border-trail/50" : "border-paper/10"}`}>
+      <p className="font-display text-[10px] sm:text-[11px] font-bold tracking-[0.16em] sm:tracking-[0.2em] uppercase text-paper/50 mb-1.5 sm:mb-2">
         {label}
       </p>
-      <p className="font-mono text-3xl font-bold tabular-nums text-paper">{value}</p>
-      {sub && <p className="text-xs text-paper/50 mt-1">{sub}</p>}
+      <p className="font-mono text-2xl sm:text-3xl font-bold tabular-nums text-paper">{value}</p>
+      {sub && <p className="text-[11px] sm:text-xs text-paper/50 mt-1 break-words">{sub}</p>}
       {delta}
     </div>
   );
@@ -327,7 +339,10 @@ function WeekdayHourHeatmap({ hourlyPages, pageFilter }) {
           "Treci cu mouse-ul peste o celulă (ora României · ultimele 30 de zile)"
         )}
       </p>
-      <div className="overflow-x-auto">
+      <p className="text-[10px] font-mono text-paper/40 mb-2 sm:hidden">
+        ← glisează orizontal pentru toate orele →
+      </p>
+      <div className="overflow-x-auto pb-1">
         <div className="min-w-[540px]">
           <div className="grid grid-cols-[44px_repeat(24,minmax(0,1fr))] gap-1 mb-1">
             <div />
@@ -807,31 +822,31 @@ export default function AnalyticsDashboard({
   return (
     <div className="space-y-6">
       {/* HEADER + CACHE TELEMETRY + REFRESH CONTROLS */}
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-paper/10 pb-5">
-        <div>
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-paper/10 pb-5">
+        <div className="min-w-0">
           <h2 className="font-display text-3xl md:text-4xl font-black uppercase leading-none">
             Statistici <span className="text-trail-light">&amp; Trafic</span>
           </h2>
-          <p className="text-xs text-paper/55 mt-2">
+          <p className="text-xs text-paper/55 mt-2 leading-relaxed">
             Date pe oră păstrate 30 zile · Istoric zilnic din {formatDayLong(data.start)} · Fără cookie-uri
           </p>
           {meta && (
-            <p className="text-[11px] font-mono text-paper/45 mt-1">
-              Cache local: <span className="text-paper/75">{nf(meta.cachedRows, 0)}</span> rânduri · Citite din D1
-              acum: <span className="text-trail-light">{nf(meta.fetchedRows, 0)}</span> ({meta.mode === "full" ? "încărcare completă" : "incremental"}) · Actualizat la{" "}
-              {meta.updatedAt.toLocaleTimeString("ro-RO")}
+            <p className="text-[11px] font-mono text-paper/45 mt-1 leading-relaxed break-words">
+              Cache: <span className="text-paper/75">{nf(meta.cachedRows, 0)}</span> · D1 acum:{" "}
+              <span className="text-trail-light">{nf(meta.fetchedRows, 0)}</span> (
+              {meta.mode === "full" ? "complet" : "incremental"}) · {meta.updatedAt.toLocaleTimeString("ro-RO")}
             </p>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto shrink-0">
           {onRefresh && (
             <button
               type="button"
               onClick={onRefresh}
               disabled={refreshing}
               title="Citește din D1 doar orele și zilele noi, păstrând cache-ul local"
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-trail hover:bg-trail-light disabled:opacity-60 text-paper font-display font-bold uppercase tracking-wide text-xs transition-colors"
+              className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 bg-trail hover:bg-trail-light disabled:opacity-60 text-paper font-display font-bold uppercase tracking-wide text-xs transition-colors"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
               Reîmprospătează
@@ -843,7 +858,7 @@ export default function AnalyticsDashboard({
               onClick={onFullRefresh}
               disabled={refreshing}
               title="Șterge cache-ul local și reîncarcă toate datele din D1"
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-paper/10 hover:bg-paper/20 disabled:opacity-60 text-paper font-display font-bold uppercase tracking-wide text-xs transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 bg-paper/10 hover:bg-paper/20 disabled:opacity-60 text-paper font-display font-bold uppercase tracking-wide text-xs transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reîncarcă tot
@@ -853,7 +868,7 @@ export default function AnalyticsDashboard({
             type="button"
             onClick={handleExportCsv}
             title="Exportă tabelul curent în format CSV"
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-paper/10 hover:bg-paper/20 text-paper font-display font-bold uppercase tracking-wide text-xs transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 bg-paper/10 hover:bg-paper/20 text-paper font-display font-bold uppercase tracking-wide text-xs transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
             Export CSV
@@ -861,94 +876,37 @@ export default function AnalyticsDashboard({
         </div>
       </div>
 
-      {/* STICKY FILTER BAR */}
-      <div className="bg-ink-light border border-paper/10 p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Preset Range Pills */}
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Interval timp">
-            {PRESETS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => {
-                  setPreset(p.id);
-                  setGranularity("auto");
-                }}
-                title={p.hint || undefined}
-                className={`px-3 py-1.5 font-mono text-xs font-bold uppercase transition-colors ${
-                  preset === p.id
-                    ? "bg-trail text-paper"
-                    : "bg-ink text-paper/65 hover:text-paper hover:bg-paper/10"
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Metric Toggle */}
-          <div className="inline-flex bg-ink border border-paper/10 p-0.5 text-xs">
-            <button
-              type="button"
-              onClick={() => {
-                setPageFilter("all");
-                setMetric("visits");
+      {/* FILTER BAR */}
+      <div className="bg-ink-light border border-paper/10 p-3.5 sm:p-4 space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_auto] items-center gap-2.5 sm:gap-3">
+          {/* Time Range Dropdown */}
+          <div className="flex items-center gap-2 min-w-0">
+            <Clock className="w-4 h-4 text-trail-light shrink-0" />
+            <select
+              aria-label="Interval de timp"
+              value={preset}
+              onChange={(e) => {
+                setPreset(e.target.value);
+                setGranularity("auto");
               }}
-              className={`px-3 py-1 font-display font-bold uppercase tracking-wide transition-colors ${
-                effectiveMetric === "visits" ? "bg-paper text-ink" : "text-paper/60 hover:text-paper"
-              }`}
+              className="w-full md:w-52 bg-ink border border-paper/20 px-3 py-2 text-xs font-mono font-bold text-paper focus:border-trail-light outline-none"
             >
-              Vizite (sesiuni)
-            </button>
-            <button
-              type="button"
-              onClick={() => setMetric("pageviews")}
-              className={`px-3 py-1 font-display font-bold uppercase tracking-wide transition-colors ${
-                effectiveMetric === "pageviews" ? "bg-paper text-ink" : "text-paper/60 hover:text-paper"
-              }`}
-            >
-              Vizualizări pagini
-            </button>
+              {PRESETS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.dropdownLabel || p.label}
+                </option>
+              ))}
+            </select>
           </div>
-        </div>
 
-        {/* Second Row: Custom Dates + Page Filter */}
-        <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-paper/10">
-          {preset === "custom" && (
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-              <Calendar className="w-3.5 h-3.5 text-trail-light" />
-              <label className="text-paper/55">
-                De la
-                <input
-                  type="date"
-                  value={customFrom}
-                  min={data.start}
-                  max={customTo || data.today}
-                  onChange={(e) => setCustomFrom(e.target.value)}
-                  className="ml-1.5 bg-ink border border-paper/20 px-2 py-1 text-paper focus:border-trail-light outline-none"
-                />
-              </label>
-              <label className="text-paper/55">
-                Până la
-                <input
-                  type="date"
-                  value={customTo}
-                  min={customFrom || data.start}
-                  max={data.today}
-                  onChange={(e) => setCustomTo(e.target.value)}
-                  className="ml-1.5 bg-ink border border-paper/20 px-2 py-1 text-paper focus:border-trail-light outline-none"
-                />
-              </label>
-            </div>
-          )}
-
-          <div className="flex items-center gap-2 flex-1 min-w-[220px] max-w-md">
-            <Filter className="w-3.5 h-3.5 text-paper/45 shrink-0" />
+          {/* Page Filter Dropdown */}
+          <div className="flex items-center gap-2 min-w-0">
+            <Filter className="w-4 h-4 text-paper/45 shrink-0" />
             <select
               aria-label="Filtrează după pagină"
               value={pageFilter}
               onChange={(e) => setPageFilter(e.target.value)}
-              className="w-full bg-ink border border-paper/20 px-3 py-1.5 text-xs text-paper focus:border-trail-light outline-none"
+              className="w-full min-w-0 bg-ink border border-paper/20 px-3 py-2 text-xs text-paper focus:border-trail-light outline-none"
             >
               <option value="all">Toate paginile ({sortedPagesForSelect.length})</option>
               {sortedPagesForSelect.map((p) => (
@@ -961,26 +919,83 @@ export default function AnalyticsDashboard({
               <button
                 type="button"
                 onClick={() => setPageFilter("all")}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-trail/20 text-trail-light hover:bg-trail hover:text-paper text-xs font-mono transition-colors shrink-0"
+                className="inline-flex items-center gap-1 px-2.5 py-2 bg-trail/20 text-trail-light hover:bg-trail hover:text-paper text-xs font-mono transition-colors shrink-0"
               >
                 <X className="w-3 h-3" />
-                Reset
+                <span className="hidden sm:inline">Reset</span>
               </button>
             )}
           </div>
 
-          <p className="text-[11px] font-mono text-paper/45 ml-auto">
+          {/* Metric Toggle */}
+          <div className="grid grid-cols-2 md:inline-flex bg-ink border border-paper/10 p-0.5 text-xs w-full md:w-auto">
+            <button
+              type="button"
+              onClick={() => {
+                setPageFilter("all");
+                setMetric("visits");
+              }}
+              className={`px-3 py-1.5 font-display font-bold uppercase tracking-wide text-center transition-colors ${
+                effectiveMetric === "visits" ? "bg-paper text-ink" : "text-paper/60 hover:text-paper"
+              }`}
+            >
+              Vizite (sesiuni)
+            </button>
+            <button
+              type="button"
+              onClick={() => setMetric("pageviews")}
+              className={`px-3 py-1.5 font-display font-bold uppercase tracking-wide text-center transition-colors ${
+                effectiveMetric === "pageviews" ? "bg-paper text-ink" : "text-paper/60 hover:text-paper"
+              }`}
+            >
+              Vizualizări pagini
+            </button>
+          </div>
+        </div>
+
+        {/* Custom Dates Row (when Interval personalizat is selected) */}
+        {preset === "custom" && (
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 pt-2.5 border-t border-paper/10 text-xs font-mono">
+            <label className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-1.5 text-paper/55">
+              <span className="inline-flex items-center gap-1">
+                <Calendar className="w-3.5 h-3.5 text-trail-light" />
+                De la
+              </span>
+              <input
+                type="date"
+                value={customFrom}
+                min={data.start}
+                max={customTo || data.today}
+                onChange={(e) => setCustomFrom(e.target.value)}
+                className="w-full sm:w-auto bg-ink border border-paper/20 px-2.5 py-1.5 text-paper focus:border-trail-light outline-none"
+              />
+            </label>
+            <label className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-1.5 text-paper/55">
+              <span>Până la</span>
+              <input
+                type="date"
+                value={customTo}
+                min={customFrom || data.start}
+                max={data.today}
+                onChange={(e) => setCustomTo(e.target.value)}
+                className="w-full sm:w-auto bg-ink border border-paper/20 px-2.5 py-1.5 text-paper focus:border-trail-light outline-none"
+              />
+            </label>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-paper/10">
+          <p className="text-[11px] font-mono text-paper/45">
             {useHourlySource
               ? `${formatUtcHourShort(win.fromHour, true)} → ${formatUtcHourShort(win.toHour, true)} (${buckets.length}h)`
               : `${formatDayShort(win.fromDay)} → ${formatDayShort(win.toDay)} (${win.spanDays} ${win.spanDays === 1 ? "zi" : "zile"})`}
           </p>
+          {effectiveMetric === "visits" && win.isHourly && (
+            <p className="text-[11px] text-gold/90 font-mono">
+              Vizitele au doar date zilnice · pentru ore alege „Vizualizări pagini”.
+            </p>
+          )}
         </div>
-
-        {effectiveMetric === "visits" && win.isHourly && (
-          <p className="text-xs text-gold/90 font-mono">
-            Notă: Vizitele (sesiuni) au doar granularitate zilnică; pentru grafic pe ore folosește „Vizualizări pagini”.
-          </p>
-        )}
       </div>
 
       {/* 4 HERO KPI CARDS */}
@@ -1038,19 +1053,19 @@ export default function AnalyticsDashboard({
       </div>
 
       {/* SUB-TABS */}
-      <div className="flex flex-wrap gap-1 border-b border-paper/10">
+      <div className="flex overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 gap-1 border-b border-paper/10">
         {SUBTABS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"
             onClick={() => setSubTab(id)}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-display font-bold uppercase tracking-wider border-b-2 transition-colors ${
+            className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 text-xs font-display font-bold uppercase tracking-wider border-b-2 transition-colors whitespace-nowrap shrink-0 ${
               subTab === id
                 ? "border-trail-light text-paper bg-paper/5"
                 : "border-transparent text-paper/55 hover:text-paper"
             }`}
           >
-            <Icon className="w-4 h-4" />
+            <Icon className="w-4 h-4 shrink-0" />
             {label}
           </button>
         ))}
@@ -1278,8 +1293,8 @@ export default function AnalyticsDashboard({
           title="Toate paginile & articolele"
           subtitle="Vizualizările paginilor sunt private în Admin; pe articolele publice apar automat de la 10+ vizualizări."
         >
-          <div className="flex flex-wrap items-center gap-3 mb-5">
-            <div className="relative flex-1 min-w-[200px] max-w-sm">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 mb-5">
+            <div className="relative flex-1 min-w-0 sm:min-w-[200px] sm:max-w-sm">
               <Search className="w-3.5 h-3.5 text-paper/40 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="search"
@@ -1314,7 +1329,7 @@ export default function AnalyticsDashboard({
               aria-label="Sortează paginile"
               value={pageSort}
               onChange={(e) => setPageSort(e.target.value)}
-              className="bg-ink border border-paper/20 px-3 py-1.5 text-xs text-paper ml-auto"
+              className="w-full sm:w-auto bg-ink border border-paper/20 px-3 py-2 sm:py-1.5 text-xs text-paper sm:ml-auto"
             >
               <option value="range">Sortare: Vizualizări interval</option>
               <option value="allTime">Sortare: Total istoric</option>
@@ -1323,28 +1338,31 @@ export default function AnalyticsDashboard({
           </div>
 
           <div className="overflow-x-auto max-h-[32rem] overflow-y-auto">
-            <table className="w-full text-sm">
-              <thead className="sticky top-0 bg-ink-light text-paper/50 text-xs uppercase tracking-wider border-b border-paper/15">
+            <table className="w-full text-xs sm:text-sm">
+              <thead className="sticky top-0 bg-ink-light text-paper/50 text-[11px] sm:text-xs uppercase tracking-wider border-b border-paper/15">
                 <tr>
-                  <th className="text-left py-2.5 pr-4">Pagină</th>
-                  <th className="text-right py-2.5 px-3">În interval</th>
-                  <th className="text-right py-2.5 px-3">Pondere</th>
-                  <th className="text-right py-2.5 px-3">Δ anterior</th>
-                  <th className="text-right py-2.5 px-3">Total istoric</th>
-                  <th className="text-right py-2.5 pl-3">Acțiuni</th>
+                  <th className="text-left py-2.5 pr-3">Pagină</th>
+                  <th className="text-right py-2.5 px-2 sm:px-3">Interval</th>
+                  <th className="hidden sm:table-cell text-right py-2.5 px-3">Pondere</th>
+                  <th className="hidden md:table-cell text-right py-2.5 px-3">Δ anterior</th>
+                  <th className="hidden sm:table-cell text-right py-2.5 px-3">Total</th>
+                  <th className="text-right py-2.5 pl-2 sm:pl-3">Acțiuni</th>
                 </tr>
               </thead>
               <tbody className="font-mono">
                 {filteredPages.map((p) => (
                   <tr key={p.path} className="border-t border-paper/10 hover:bg-paper/5">
-                    <td className="py-2.5 pr-4 font-body">
-                      <p className="font-semibold text-paper">{p.label}</p>
-                      <p className="font-mono text-[11px] text-paper/45">{p.path}</p>
+                    <td className="py-2.5 pr-3 font-body max-w-[180px] sm:max-w-none">
+                      <p className="font-semibold text-paper truncate">{p.label}</p>
+                      <p className="font-mono text-[11px] text-paper/45 truncate">{p.path}</p>
+                      <p className="sm:hidden font-mono text-[10px] text-paper/45 mt-0.5">
+                        Total: {nf(p.allTime, 0)} · {nf(p.share, 0)}%
+                      </p>
                     </td>
-                    <td className="text-right py-2.5 px-3 font-bold text-paper">{nf(p.views, 0)}</td>
-                    <td className="text-right py-2.5 px-3 text-paper/65">{nf(p.share, 1)}%</td>
+                    <td className="text-right py-2.5 px-2 sm:px-3 font-bold text-paper">{nf(p.views, 0)}</td>
+                    <td className="hidden sm:table-cell text-right py-2.5 px-3 text-paper/65">{nf(p.share, 1)}%</td>
                     <td
-                      className={`text-right py-2.5 px-3 ${
+                      className={`hidden md:table-cell text-right py-2.5 px-3 ${
                         p.delta === null
                           ? "text-paper/35"
                           : p.delta >= 0
@@ -1354,15 +1372,15 @@ export default function AnalyticsDashboard({
                     >
                       {p.delta === null ? "—" : `${p.delta >= 0 ? "▲" : "▼"} ${nf(Math.abs(p.delta), 1)}%`}
                     </td>
-                    <td className="text-right py-2.5 px-3 text-paper/80">{nf(p.allTime, 0)}</td>
-                    <td className="text-right py-2.5 pl-3 whitespace-nowrap">
+                    <td className="hidden sm:table-cell text-right py-2.5 px-3 text-paper/80">{nf(p.allTime, 0)}</td>
+                    <td className="text-right py-2.5 pl-2 sm:pl-3 whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => {
                           setPageFilter(p.path);
                           setSubTab("overview");
                         }}
-                        className="text-xs text-trail-light hover:underline mr-3"
+                        className="text-xs text-trail-light hover:underline mr-2 sm:mr-3"
                       >
                         Grafic
                       </button>
@@ -1462,27 +1480,27 @@ export default function AnalyticsDashboard({
               </p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="text-paper/50 text-xs uppercase tracking-wider border-b border-paper/15">
+                <table className="w-full text-xs sm:text-sm">
+                  <thead className="text-paper/50 text-[11px] sm:text-xs uppercase tracking-wider border-b border-paper/15">
                     <tr>
-                      <th className="text-left py-2 pr-4">Buton / Eveniment</th>
-                      <th className="text-left py-2 px-3">Pagină</th>
-                      <th className="text-right py-2 px-3">Click-uri</th>
-                      <th className="text-right py-2 px-3">Vizualizări pagină</th>
-                      <th className="text-right py-2 pl-3">CTR</th>
+                      <th className="text-left py-2 pr-3">Buton</th>
+                      <th className="text-left py-2 px-2 sm:px-3">Pagină</th>
+                      <th className="text-right py-2 px-2 sm:px-3">Click-uri</th>
+                      <th className="hidden sm:table-cell text-right py-2 px-3">Vizualizări</th>
+                      <th className="text-right py-2 pl-2 sm:pl-3">CTR</th>
                     </tr>
                   </thead>
                   <tbody className="font-mono">
                     {eventsSummary.breakdown.map((row) => (
                       <tr key={`${row.event}|${row.path}`} className="border-t border-paper/10">
-                        <td className="py-2.5 pr-4 font-body font-semibold text-paper">{row.eventLabel}</td>
-                        <td className="py-2.5 px-3 font-body text-paper/75">
+                        <td className="py-2.5 pr-3 font-body font-semibold text-paper">{row.eventLabel}</td>
+                        <td className="py-2.5 px-2 sm:px-3 font-body text-paper/75">
                           {row.pageLabel}{" "}
-                          <span className="font-mono text-[11px] text-paper/40">{row.path}</span>
+                          <span className="hidden sm:inline font-mono text-[11px] text-paper/40">{row.path}</span>
                         </td>
-                        <td className="text-right py-2.5 px-3 font-bold text-paper">{nf(row.clicks, 0)}</td>
-                        <td className="text-right py-2.5 px-3 text-paper/65">{nf(row.views, 0)}</td>
-                        <td className="text-right py-2.5 pl-3 text-trail-light font-bold">
+                        <td className="text-right py-2.5 px-2 sm:px-3 font-bold text-paper">{nf(row.clicks, 0)}</td>
+                        <td className="hidden sm:table-cell text-right py-2.5 px-3 text-paper/65">{nf(row.views, 0)}</td>
+                        <td className="text-right py-2.5 pl-2 sm:pl-3 text-trail-light font-bold">
                           {row.ctr !== null ? `${nf(row.ctr, 2)}%` : "—"}
                         </td>
                       </tr>
@@ -1516,23 +1534,28 @@ export default function AnalyticsDashboard({
                 </p>
               ) : (
                 <div className="overflow-x-auto max-h-[20rem] overflow-y-auto">
-                  <table className="w-full text-sm">
-                    <thead className="sticky top-0 bg-ink-light text-paper/50 text-xs uppercase tracking-wider border-b border-paper/15">
+                  <table className="w-full text-xs sm:text-sm">
+                    <thead className="sticky top-0 bg-ink-light text-paper/50 text-[11px] sm:text-xs uppercase tracking-wider border-b border-paper/15">
                       <tr>
-                        <th className="text-left py-2 pr-4">Sursă (host)</th>
-                        <th className="text-right py-2 px-3">Vizite</th>
-                        <th className="text-right py-2 px-3">Pondere</th>
-                        <th className="text-right py-2 pl-3">Δ anterior</th>
+                        <th className="text-left py-2 pr-3">Sursă (host)</th>
+                        <th className="text-right py-2 px-2 sm:px-3">Vizite</th>
+                        <th className="hidden sm:table-cell text-right py-2 px-3">Pondere</th>
+                        <th className="text-right py-2 pl-2 sm:pl-3">Δ anterior</th>
                       </tr>
                     </thead>
                     <tbody className="font-mono">
                       {referrers.list.map((r) => (
                         <tr key={r.host} className="border-t border-paper/10">
-                          <td className="py-2 pr-4 text-paper/90">{r.label}</td>
-                          <td className="text-right py-2 px-3 font-bold">{nf(r.visits, 0)}</td>
-                          <td className="text-right py-2 px-3 text-paper/65">{nf(r.share, 1)}%</td>
+                          <td className="py-2 pr-3 text-paper/90 break-all sm:break-normal">{r.label}</td>
+                          <td className="text-right py-2 px-2 sm:px-3 font-bold whitespace-nowrap">
+                            {nf(r.visits, 0)}
+                            <span className="sm:hidden text-[10px] font-normal text-paper/45 ml-1">
+                              ({nf(r.share, 0)}%)
+                            </span>
+                          </td>
+                          <td className="hidden sm:table-cell text-right py-2 px-3 text-paper/65">{nf(r.share, 1)}%</td>
                           <td
-                            className={`text-right py-2 pl-3 ${
+                            className={`text-right py-2 pl-2 sm:pl-3 whitespace-nowrap ${
                               r.delta === null
                                 ? "text-paper/35"
                                 : r.delta >= 0

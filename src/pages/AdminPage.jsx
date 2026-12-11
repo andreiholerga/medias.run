@@ -133,9 +133,9 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-paper">
+    <div className="min-h-screen bg-paper overflow-x-hidden">
       <div className="bg-ink text-paper border-b border-paper/10">
-        <div className="max-w-6xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-5 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-trail-light">
               Panou de administrare
@@ -145,15 +145,15 @@ export default function AdminPage() {
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 bg-paper/10 border border-paper/15 px-3 py-1.5 font-mono text-[11px] uppercase text-paper/80">
-              <Database className="w-3.5 h-3.5 text-trail-light" />
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <span className="inline-flex items-center gap-1.5 bg-paper/10 border border-paper/15 px-2.5 sm:px-3 py-1.5 font-mono text-[10px] sm:text-[11px] uppercase text-paper/80">
+              <Database className="w-3.5 h-3.5 text-trail-light shrink-0" />
               Stocare: {auth.storage === "r2" ? "Cloudflare R2" : "D1 Fallback"}
             </span>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 bg-paper/10 hover:bg-trail px-4 py-2 text-xs font-display font-bold uppercase tracking-wide transition-colors"
+              className="inline-flex items-center gap-1.5 bg-paper/10 hover:bg-trail px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs font-display font-bold uppercase tracking-wide transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               Deconectare
@@ -161,13 +161,13 @@ export default function AdminPage() {
           </div>
         </div>
 
-        <div className="max-w-6xl mx-auto px-6 flex gap-1">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
               onClick={() => startTransition(() => setTab(id))}
-              className={`inline-flex items-center gap-2 px-5 py-3 text-xs font-display font-bold uppercase tracking-wider border-b-2 transition-colors ${
+              className={`inline-flex items-center gap-2 px-4 sm:px-5 py-3 text-xs font-display font-bold uppercase tracking-wider border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                 tab === id
                   ? "border-trail-light text-paper bg-paper/5"
                   : "border-transparent text-paper/55 hover:text-paper"
@@ -182,19 +182,19 @@ export default function AdminPage() {
 
       <Suspense
         fallback={
-          <div className="max-w-6xl mx-auto px-6 py-16 text-center">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 text-center">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-mist">Se încarcă…</p>
           </div>
         }
       >
         {tab === "stats" ? (
           <div className="bg-ink text-paper min-h-[70vh]">
-            <div className="max-w-6xl mx-auto px-6 py-10">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
               <AdminStatsPanel />
             </div>
           </div>
         ) : (
-          <div className="max-w-6xl mx-auto px-6 py-10">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
             {tab === "articles" && <ArticlesManager />}
             {tab === "races" && <RacesManager />}
           </div>
