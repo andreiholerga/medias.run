@@ -42,6 +42,11 @@ export default function Footer() {
               </Link>
             </li>
             <li>
+              <Link to="/galerie" className="hover:text-trail-light transition-colors">
+                Galerie Foto
+              </Link>
+            </li>
+            <li>
               <Link to="/articole" className="hover:text-trail-light transition-colors">
                 Articole &amp; Noutăți
               </Link>

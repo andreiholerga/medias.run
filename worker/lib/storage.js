@@ -1,5 +1,6 @@
 const ALLOWED_IMAGES = new Set(["image/webp", "image/jpeg", "image/png", "image/avif"]);
-const MAX_R2_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_R2_BYTES = 5 * 1024 * 1024; // 5 MB (articole/concursuri)
+const MAX_GALLERY_R2_BYTES = 25 * 1024 * 1024; // 25 MB (poze galerie 4K/originale)
 const MAX_D1_BYTES = 1_600_000; // ~1.6 MB safe limit for D1 BLOB rows
 
 export function getMediaBucket(env) {
@@ -112,7 +113,10 @@ function verifyMagicBytes(bytes, kind, contentType) {
   }
 }
 
-export async function saveMedia(env, { file, kind }) {
+export async function saveMedia(
+  env,
+  { file, kind, folderOverride = "", requireR2 = false, maxR2Bytes = MAX_R2_BYTES },
+) {
   const { contentType, ext } = validateUpload(file, kind);
   const buffer = await file.arrayBuffer();
   const size = buffer.byteLength;
@@ -123,7 +127,13 @@ export async function saveMedia(env, { file, kind }) {
 
   const bucket = getMediaBucket(env);
   const useR2 = Boolean(bucket);
-  const limit = useR2 ? MAX_R2_BYTES : MAX_D1_BYTES;
+  if (requireR2 && !useR2) {
+    throw Object.assign(
+      new Error("Galeria foto necesită Cloudflare R2 configurat (binding MEDIA)."),
+      { status: 503 },
+    );
+  }
+  const limit = useR2 ? maxR2Bytes : MAX_D1_BYTES;
   if (size > limit) {
     const mb = (limit / (1024 * 1024)).toFixed(1);
     throw Object.assign(
@@ -135,8 +145,9 @@ export async function saveMedia(env, { file, kind }) {
   verifyMagicBytes(new Uint8Array(buffer), kind, contentType);
 
   const ym = new Date().toISOString().slice(0, 7).replace("-", "");
-  const folder = kind === "gpx" ? "gpx" : kind === "pdf" ? "docs" : "images";
-  const key = `${folder}/${ym}/${crypto.randomUUID()}.${ext}`;
+  const defaultFolder = kind === "gpx" ? "gpx" : kind === "pdf" ? "docs" : "images";
+  const folder = folderOverride || `${defaultFolder}/${ym}`;
+  const key = `${folder}/${crypto.randomUUID()}.${ext}`;
 
   if (useR2) {
     await bucket.put(key, buffer, {
@@ -155,6 +166,33 @@ export async function saveMedia(env, { file, kind }) {
     .run();
 
   return { key, url: `/api/media/${key}`, storage: "d1", size, contentType };
+}
+
+export async function saveGalleryImage(env, { file, folder }) {
+  return saveMedia(env, {
+    file,
+    kind: "image",
+    folderOverride: folder,
+    requireR2: true,
+    maxR2Bytes: MAX_GALLERY_R2_BYTES,
+  });
+}
+
+export async function deleteMediaKeys(env, keys = []) {
+  const clean = [...new Set(keys.filter((k) => typeof k === "string" && k.length > 0 && !k.includes("..")))];
+  if (!clean.length) return;
+  const bucket = getMediaBucket(env);
+  if (bucket) {
+    // R2 delete accepts up to 1000 keys per batch
+    for (let i = 0; i < clean.length; i += 500) {
+      await bucket.delete(clean.slice(i, i + 500)).catch(() => {});
+    }
+  }
+  if (env.DB) {
+    for (const k of clean) {
+      await env.DB.prepare("DELETE FROM media_blobs WHERE key = ?1").bind(k).run().catch(() => {});
+    }
+  }
 }
 
 export async function getMediaResponse(env, key, { download = false } = {}) {

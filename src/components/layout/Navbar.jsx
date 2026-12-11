@@ -7,6 +7,7 @@ const NAV_LINKS = [
   { to: "/asociatie", label: "Asociație" },
   { to: "/#evenimenteBRH", label: "Evenimente" },
   { to: "/trasee", label: "Trasee" },
+  { to: "/galerie", label: "Galerie" },
   { to: "/articole", label: "Articole" },
   { to: "/faq", label: "FAQ" },
 ];

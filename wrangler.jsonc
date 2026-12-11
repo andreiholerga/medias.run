@@ -15,6 +15,8 @@
       "/trasee",
       "/articole",
       "/articole/*",
+      "/galerie",
+      "/galerie/*",
       "/concurs/*",
       "/coffeerun",
       "/coffeerun2",

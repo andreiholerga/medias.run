@@ -5,6 +5,7 @@ const STATIC_ROUTES = [
   { path: "/asociatie", changefreq: "monthly", priority: "0.9" },
   { path: "/trasee", changefreq: "monthly", priority: "0.9" },
   { path: "/articole", changefreq: "weekly", priority: "0.9" },
+  { path: "/galerie", changefreq: "weekly", priority: "0.9" },
   { path: "/summertrails", changefreq: "weekly", priority: "0.9" },
   { path: "/coffeerun", changefreq: "monthly", priority: "0.8" },
   { path: "/autism24h", changefreq: "monthly", priority: "0.8" },
@@ -79,6 +80,7 @@ export async function handleSeo(request, env, url) {
 
     let articleRows = [];
     let raceRows = [];
+    let albumRows = [];
 
     if (env.DB) {
       try {
@@ -101,16 +103,31 @@ export async function handleSeo(request, env, url) {
       } catch {
         // Fallback gracefully to static routes if tables aren't initialized yet
       }
+
+      try {
+        const albumsRes = await env.DB.prepare(
+          `SELECT slug, event_date, updated_at
+           FROM gallery_albums
+           WHERE status = 'published'
+           ORDER BY event_date DESC, id DESC`,
+        ).all();
+        albumRows = albumsRes?.results || [];
+      } catch {
+        // Gallery table may not be migrated yet
+      }
     }
 
     const latestArticleDate = toIsoDate(articleRows[0]?.updated_at || articleRows[0]?.published_at);
     const latestRaceDate = toIsoDate(raceRows[0]?.updated_at);
-    const latestContentDate = [latestArticleDate, latestRaceDate].filter(Boolean).sort().pop() || null;
+    const latestAlbumDate = toIsoDate(albumRows[0]?.updated_at || albumRows[0]?.event_date);
+    const latestContentDate =
+      [latestArticleDate, latestRaceDate, latestAlbumDate].filter(Boolean).sort().pop() || null;
 
     const entries = STATIC_ROUTES.map((r) => {
       let lastmod = null;
       if (r.path === "/") lastmod = latestContentDate;
       if (r.path === "/articole") lastmod = latestArticleDate;
+      if (r.path === "/galerie") lastmod = latestAlbumDate;
       return buildUrlEntry({
         loc: `${origin}${r.path}`,
         lastmod,
@@ -137,6 +154,17 @@ export async function handleSeo(request, env, url) {
           lastmod: toIsoDate(r.updated_at),
           changefreq: "weekly",
           priority: "0.8",
+        }),
+      );
+    }
+
+    for (const alb of albumRows) {
+      entries.push(
+        buildUrlEntry({
+          loc: `${origin}/galerie/${encodeURIComponent(alb.slug)}`,
+          lastmod: toIsoDate(alb.updated_at) || toIsoDate(alb.event_date),
+          changefreq: "monthly",
+          priority: "0.7",
         }),
       );
     }

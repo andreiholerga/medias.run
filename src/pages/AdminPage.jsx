@@ -1,5 +1,5 @@
 import { Suspense, lazy, startTransition, useEffect, useState } from "react";
-import { BarChart3, Database, FileText, Flag, LogOut } from "lucide-react";
+import { BarChart3, Database, FileText, Flag, Images, LogOut } from "lucide-react";
 import api from "../services/api.js";
 import AdminLogin from "../features/admin/AdminLogin.jsx";
 import useAnalyticsCache from "../features/analytics/useAnalyticsCache.js";
@@ -7,6 +7,7 @@ import usePageMeta from "../utils/usePageMeta.js";
 
 const ArticlesManager = lazy(() => import("../features/admin/ArticlesManager.jsx"));
 const RacesManager = lazy(() => import("../features/admin/RacesManager.jsx"));
+const GalleryManager = lazy(() => import("../features/admin/GalleryManager.jsx"));
 const AnalyticsDashboard = lazy(() => import("../features/analytics/AnalyticsDashboard.jsx"));
 
 function AdminStatsPanel() {
@@ -46,6 +47,7 @@ function AdminStatsPanel() {
 const TABS = [
   { id: "articles", label: "Articole", icon: FileText },
   { id: "races", label: "Concursuri", icon: Flag },
+  { id: "gallery", label: "Galerie", icon: Images },
   { id: "stats", label: "Statistici", icon: BarChart3 },
 ];
 
@@ -197,6 +199,7 @@ export default function AdminPage() {
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
             {tab === "articles" && <ArticlesManager />}
             {tab === "races" && <RacesManager />}
+            {tab === "gallery" && <GalleryManager />}
           </div>
         )}
       </Suspense>

@@ -7,6 +7,7 @@ export const STATIC_PAGE_LABELS = {
   "/summertrails": "Mediaș Summer Trails 2027 (MST)",
   "/trasee": "Trasee GPX Mediaș",
   "/articole": "Articole & Noutăți",
+  "/galerie": "Galerie Foto",
   "/asociatie": "Asociația Run & Hike",
   "/faq": "Întrebări Frecvente",
   "/autism24h": "Autism 24h Mamaia",
@@ -63,6 +64,9 @@ export function pageLabel(path, titles = {}) {
   }
   if (path.startsWith("/concurs/")) {
     return path.slice("/concurs/".length).replace(/-/g, " ");
+  }
+  if (path.startsWith("/galerie/")) {
+    return "Album: " + path.slice("/galerie/".length).replace(/-/g, " ");
   }
   return path;
 }

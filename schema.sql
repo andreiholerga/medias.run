@@ -144,3 +144,60 @@ CREATE TABLE IF NOT EXISTS auth_rate_limits (
   window_start INTEGER NOT NULL,
   locked_until INTEGER NOT NULL DEFAULT 0
 );
+
+-- Galerie foto: bibliotecă de sigle presetate (PNG/WebP transparente)
+CREATE TABLE IF NOT EXISTS gallery_logos (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  name       TEXT NOT NULL,
+  image_url  TEXT NOT NULL,
+  r2_key     TEXT NOT NULL,
+  width      INTEGER,
+  height     INTEGER,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Galerie foto: albume + configurație implicită de watermark
+CREATE TABLE IF NOT EXISTS gallery_albums (
+  id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug               TEXT NOT NULL UNIQUE,
+  title              TEXT NOT NULL,
+  description        TEXT NOT NULL DEFAULT '',
+  event_date         TEXT NOT NULL DEFAULT '',
+  cover_url          TEXT NOT NULL DEFAULT '',
+  cover_r2_key       TEXT NOT NULL DEFAULT '',
+  watermark_position TEXT NOT NULL DEFAULT 'bottom-right' CHECK (
+    watermark_position IN (
+      'top-left', 'top-center', 'top-right',
+      'bottom-left', 'bottom-center', 'bottom-right'
+    )
+  ),
+  watermark_logo_ids TEXT NOT NULL DEFAULT '[]',
+  watermark_scale    REAL NOT NULL DEFAULT 0.09,
+  watermark_opacity  REAL NOT NULL DEFAULT 0.92,
+  status             TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published')),
+  sort_order         INTEGER NOT NULL DEFAULT 0,
+  created_at         TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at         TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_gallery_albums_status_date
+  ON gallery_albums(status, event_date DESC, id DESC);
+
+-- Galerie foto: poze (varianta WebP pentru grid + varianta 4K JPEG pentru carusel/descărcare)
+CREATE TABLE IF NOT EXISTS gallery_photos (
+  id              INTEGER PRIMARY KEY AUTOINCREMENT,
+  album_id        INTEGER NOT NULL REFERENCES gallery_albums(id) ON DELETE CASCADE,
+  filename        TEXT NOT NULL,
+  webp_url        TEXT NOT NULL,
+  webp_r2_key     TEXT NOT NULL,
+  original_url    TEXT NOT NULL,
+  original_r2_key TEXT NOT NULL,
+  width           INTEGER,
+  height          INTEGER,
+  original_size   INTEGER NOT NULL DEFAULT 0,
+  sort_order      INTEGER NOT NULL DEFAULT 0,
+  created_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_gallery_photos_album
+  ON gallery_photos(album_id, sort_order ASC, id ASC);

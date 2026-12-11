@@ -7,6 +7,8 @@ import HomePage from "../pages/HomePage.jsx";
 const AsociatiePage = lazy(() => import("../pages/AsociatiePage.jsx"));
 const TraseePage = lazy(() => import("../pages/TraseePage.jsx"));
 const ArticlesPage = lazy(() => import("../pages/ArticlesPage.jsx"));
+const GalleryPage = lazy(() => import("../pages/GalleryPage.jsx"));
+const AlbumDetailPage = lazy(() => import("../pages/AlbumDetailPage.jsx"));
 const FaqPage = lazy(() => import("../pages/legacy/FaqPage.jsx"));
 const PrivacyPolicyPage = lazy(() => import("../pages/legacy/PrivacyPolicyPage.jsx"));
 const NotFoundPage = lazy(() => import("../pages/legacy/NotFoundPage.jsx"));
@@ -38,6 +40,8 @@ export default function App() {
           <Route path="/trasee" element={<TraseePage />} />
           <Route path="/articole" element={<ArticlesPage />} />
           <Route path="/articole/:slug" element={<ArticleDetailPage />} />
+          <Route path="/galerie" element={<GalleryPage />} />
+          <Route path="/galerie/:slug" element={<AlbumDetailPage />} />
           <Route path="/concurs/:slug" element={<RaceDetailPage />} />
           <Route path="/faq" element={<FaqPage />} />
           <Route path="/autism24h" element={<Autism24hPage />} />

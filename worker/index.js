@@ -3,6 +3,7 @@ import { handleStats } from "./routes/stats.js";
 import { handleAuth } from "./routes/auth.js";
 import { handleArticles } from "./routes/articles.js";
 import { handleRaces } from "./routes/races.js";
+import { handleGallery } from "./routes/gallery.js";
 import { handleUploads } from "./routes/uploads.js";
 import { handleSeo } from "./routes/seo.js";
 import { handleEdgeHtml } from "./routes/edgeHtml.js";
@@ -72,7 +73,7 @@ export default {
     }
 
     try {
-      const handlers = [handleAuth, handleStats, handleUploads, handleArticles, handleRaces];
+      const handlers = [handleAuth, handleStats, handleUploads, handleArticles, handleRaces, handleGallery];
       for (const handler of handlers) {
         const res = await handler(request, env, url, ctx);
         if (res) return withSecurityHeaders(res, url);

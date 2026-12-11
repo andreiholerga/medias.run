@@ -192,6 +192,14 @@ const STATIC_META = {
       "Citește povești de pe poteci, rapoarte de la competiții, anunțuri oficiale și vești despre acțiunile caritabile ale Asociației Binderbubi Run & Hike.",
     image: "/images/hero1.webp",
   },
+  "/galerie": {
+    h1: "Galerie Foto — Binderbubi Run & Hike",
+    crumb: "Galerie Foto",
+    title: "Galerie Foto Albume Alergare & Evenimente Mediaș | medias.run",
+    description:
+      "Albume foto din alergările de grup, concursurile și evenimentele organizate de Asociația Binderbubi Run & Hike în Mediaș. Răsfoiește și descarcă pozele la calitate 4K.",
+    image: "/images/hero1.webp",
+  },
   "/coffeerun": {
     h1: "Mediaș Coffee Run – 6 Decembrie 2026",
     crumb: "Mediaș Coffee Run",
@@ -337,6 +345,39 @@ async function fetchInitialData(pathname, env) {
     }
   }
 
+  const galleryMatch = pathname.match(/^\/galerie\/([^/]+)$/);
+  if (galleryMatch) {
+    const slug = decodeURIComponent(galleryMatch[1]).toLowerCase();
+    try {
+      const album = await env.DB.prepare(
+        `SELECT id, slug, title, description, event_date, cover_url, created_at, updated_at
+         FROM gallery_albums WHERE slug = ?1 AND status = 'published'`,
+      )
+        .bind(slug)
+        .first();
+      if (!album) return null;
+      const { results: photos } = await env.DB.prepare(
+        `SELECT id, filename, webp_url, original_url, width, height, original_size, sort_order
+         FROM gallery_photos WHERE album_id = ?1 ORDER BY sort_order ASC, id ASC`,
+      )
+        .bind(album.id)
+        .all();
+      const item = { ...album, photo_count: (photos || []).length, photos: photos || [] };
+      return {
+        type: "album",
+        slug,
+        item,
+        title: `${album.title} — Galerie Foto | Binderbubi Run & Hike`,
+        description:
+          album.description ||
+          `Album foto ${album.title} (${item.photo_count} fotografii) — Asociația Binderbubi Run & Hike Mediaș.`,
+        coverUrl: album.cover_url || photos?.[0]?.webp_url || "",
+      };
+    } catch {
+      return null;
+    }
+  }
+
   return null;
 }
 
@@ -352,7 +393,9 @@ export async function handleEdgeHtml(request, env, url) {
   const staticMeta = STATIC_META[normalizedPath] || null;
   const staticPreloads = STATIC_PRELOADS[normalizedPath] || null;
   const isDynamic =
-    /^\/articole\/[^/]+$/.test(normalizedPath) || /^\/concurs\/[^/]+$/.test(normalizedPath);
+    /^\/articole\/[^/]+$/.test(normalizedPath) ||
+    /^\/concurs\/[^/]+$/.test(normalizedPath) ||
+    /^\/galerie\/[^/]+$/.test(normalizedPath);
 
   if (!staticMeta && !staticPreloads && !isDynamic) {
     return null;
@@ -511,6 +554,25 @@ export async function handleEdgeHtml(request, env, url) {
       jsonLdBlocks.push(
         buildBreadcrumbJsonLd(canonicalOrigin, [
           { name: "Acasă", path: "/" },
+          { name: initial.item.title, path: normalizedPath },
+        ]),
+      );
+    } else if (initial?.type === "album" && initial.item) {
+      jsonLdBlocks.push({
+        "@context": "https://schema.org",
+        "@type": "ImageGallery",
+        name: initial.item.title,
+        description: initial.description,
+        url: canonicalUrl,
+        ...(initial.coverUrl
+          ? { image: [toAbsoluteUrl(initial.coverUrl, canonicalOrigin)] }
+          : {}),
+        author: { "@type": "Organization", name: ORG_NAME, url: canonicalOrigin },
+      });
+      jsonLdBlocks.push(
+        buildBreadcrumbJsonLd(canonicalOrigin, [
+          { name: "Acasă", path: "/" },
+          { name: "Galerie Foto", path: "/galerie" },
           { name: initial.item.title, path: normalizedPath },
         ]),
       );

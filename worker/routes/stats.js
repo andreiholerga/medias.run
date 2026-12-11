@@ -17,6 +17,7 @@ const STATIC_ROUTES = new Set([
   "/asociatie",
   "/trasee",
   "/articole",
+  "/galerie",
   "/faq",
   "/autism24h",
   "/coffeerun",
@@ -63,6 +64,7 @@ export function normalizeTrackPath(rawPath) {
   if (STATIC_ROUTES.has(path)) return path;
   if (/^\/articole\/[a-z0-9][a-z0-9-]{0,120}$/.test(path)) return path;
   if (/^\/concurs\/[a-z0-9][a-z0-9-]{0,120}$/.test(path)) return path;
+  if (/^\/galerie\/[a-z0-9][a-z0-9-]{0,120}$/.test(path)) return path;
   return null;
 }
 
@@ -378,6 +380,7 @@ export async function handleStats(request, env, url, ctx) {
       pageTotalsRes,
       articlesRes,
       racesRes,
+      albumsRes,
     ] = await Promise.all([
       safeAll(
         env.DB.prepare("SELECT day, views FROM daily_views WHERE day >= ?1 ORDER BY day").bind(dailyFrom),
@@ -410,6 +413,7 @@ export async function handleStats(request, env, url, ctx) {
       safeAll(env.DB.prepare("SELECT path, views FROM page_totals ORDER BY views DESC")),
       safeAll(env.DB.prepare("SELECT slug, title FROM articles")),
       safeAll(env.DB.prepare("SELECT slug, title FROM races")),
+      safeAll(env.DB.prepare("SELECT slug, title FROM gallery_albums")),
     ]);
 
     const rowsRead =
@@ -421,7 +425,8 @@ export async function handleStats(request, env, url, ctx) {
       countMetaRows(dailyReferrersRes) +
       countMetaRows(pageTotalsRes) +
       countMetaRows(articlesRes) +
-      countMetaRows(racesRes);
+      countMetaRows(racesRes) +
+      countMetaRows(albumsRes);
 
     const titles = {};
     for (const a of articlesRes.results || []) {
@@ -429,6 +434,9 @@ export async function handleStats(request, env, url, ctx) {
     }
     for (const r of racesRes.results || []) {
       titles[`/concurs/${r.slug.toLowerCase()}`] = r.title;
+    }
+    for (const alb of albumsRes.results || []) {
+      titles[`/galerie/${alb.slug.toLowerCase()}`] = `Album: ${alb.title}`;
     }
 
     return json(
