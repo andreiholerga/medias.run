@@ -29,7 +29,7 @@ export async function handleUploads(request, env, url, ctx) {
     if (!(await isAuthorized(request, env))) {
       return json({ error: "Neautorizat." }, { status: 401, headers: { "cache-control": "no-store" } });
     }
-    if (!isSameOrigin(request, url)) {
+    if (!isSameOrigin(request, url, { requireOrigin: true })) {
       return json({ error: "forbidden" }, { status: 403 });
     }
 

@@ -49,6 +49,69 @@ export function validateUpload(file, kind) {
   throw Object.assign(new Error("Tip de upload necunoscut."), { status: 400 });
 }
 
+function verifyMagicBytes(bytes, kind, contentType) {
+  if (kind === "gpx") {
+    const sample = new TextDecoder().decode(bytes.subarray(0, 2048));
+    if (!sample.includes("<gpx")) {
+      throw Object.assign(new Error("Fișierul nu pare a fi un GPX valid (lipsește tag-ul <gpx>)."), {
+        status: 400,
+      });
+    }
+    return;
+  }
+
+  if (kind === "pdf") {
+    const isPdf =
+      bytes.length >= 5 &&
+      bytes[0] === 0x25 && // %
+      bytes[1] === 0x50 && // P
+      bytes[2] === 0x44 && // D
+      bytes[3] === 0x46 && // F
+      bytes[4] === 0x2d; // -
+    if (!isPdf) {
+      throw Object.assign(new Error("Fișierul nu pare a fi un PDF valid."), { status: 400 });
+    }
+    return;
+  }
+
+  if (kind === "image") {
+    const isJpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    const isPng =
+      bytes.length >= 8 &&
+      bytes[0] === 0x89 &&
+      bytes[1] === 0x50 &&
+      bytes[2] === 0x4e &&
+      bytes[3] === 0x47;
+    const isWebp =
+      bytes.length >= 12 &&
+      bytes[0] === 0x52 &&
+      bytes[1] === 0x49 &&
+      bytes[2] === 0x46 &&
+      bytes[3] === 0x46 &&
+      bytes[8] === 0x57 &&
+      bytes[9] === 0x45 &&
+      bytes[10] === 0x42 &&
+      bytes[11] === 0x50;
+    const isAvif =
+      bytes.length >= 12 &&
+      bytes[4] === 0x66 &&
+      bytes[5] === 0x74 &&
+      bytes[6] === 0x79 &&
+      bytes[7] === 0x70;
+
+    const ok =
+      (contentType === "image/jpeg" && isJpeg) ||
+      (contentType === "image/png" && isPng) ||
+      (contentType === "image/webp" && isWebp) ||
+      (contentType === "image/avif" && isAvif);
+    if (!ok) {
+      throw Object.assign(new Error("Conținutul imaginii nu corespunde formatului declarat."), {
+        status: 400,
+      });
+    }
+  }
+}
+
 export async function saveMedia(env, { file, kind }) {
   const { contentType, ext } = validateUpload(file, kind);
   const buffer = await file.arrayBuffer();
@@ -69,14 +132,7 @@ export async function saveMedia(env, { file, kind }) {
     );
   }
 
-  if (kind === "gpx") {
-    const sample = new TextDecoder().decode(buffer.slice(0, 2048));
-    if (!sample.includes("<gpx")) {
-      throw Object.assign(new Error("Fișierul nu pare a fi un GPX valid (lipsește tag-ul <gpx>)."), {
-        status: 400,
-      });
-    }
-  }
+  verifyMagicBytes(new Uint8Array(buffer), kind, contentType);
 
   const ym = new Date().toISOString().slice(0, 7).replace("-", "");
   const folder = kind === "gpx" ? "gpx" : kind === "pdf" ? "docs" : "images";
@@ -110,9 +166,11 @@ export async function getMediaResponse(env, key, { download = false } = {}) {
   const baseHeaders = {
     "cache-control": "public, max-age=31536000, immutable",
     "x-content-type-options": "nosniff",
+    "content-security-policy": "default-src 'none'; sandbox",
   };
   if (download) {
-    const filename = key.split("/").pop() || "file";
+    const rawName = key.split("/").pop() || "file";
+    const filename = rawName.replace(/[^a-zA-Z0-9._-]/g, "_");
     baseHeaders["content-disposition"] = `attachment; filename="${filename}"`;
   }
 

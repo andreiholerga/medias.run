@@ -1,5 +1,5 @@
 import { isAuthorized } from "../lib/auth.js";
-import { isSameOrigin, json, readJsonBody, slugify } from "../lib/response.js";
+import { isSameOrigin, json, readJsonBody, sanitizeUrl, slugify } from "../lib/response.js";
 
 function normalizeArticleInput(body) {
   const status = body?.status === "published" ? "published" : "draft";
@@ -16,7 +16,7 @@ function normalizeArticleInput(body) {
   if (!slug) throw Object.assign(new Error("Slug invalid."), { status: 400 });
 
   const excerpt = String(body?.excerpt || "").trim();
-  const cover_url = String(body?.cover_url || "").trim();
+  const cover_url = sanitizeUrl(body?.cover_url, { fieldName: "Imagine copertă" });
   const category = String(body?.category || "Noutăți").trim() || "Noutăți";
   const published_at =
     String(body?.published_at || "").trim() || new Date().toISOString().slice(0, 10);
@@ -107,7 +107,7 @@ export async function handleArticles(request, env, url) {
     if (!(await isAuthorized(request, env))) {
       return json({ error: "Neautorizat." }, { status: 401, headers: { "cache-control": "no-store" } });
     }
-    if (request.method !== "GET" && !isSameOrigin(request, url)) {
+    if (request.method !== "GET" && !isSameOrigin(request, url, { requireOrigin: true })) {
       return json({ error: "forbidden" }, { status: 403 });
     }
 

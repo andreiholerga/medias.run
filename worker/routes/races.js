@@ -1,5 +1,5 @@
 import { isAuthorized } from "../lib/auth.js";
-import { isSameOrigin, json, readJsonBody, slugify } from "../lib/response.js";
+import { isSameOrigin, json, readJsonBody, sanitizeUrl, slugify } from "../lib/response.js";
 
 function normalizeRaceInput(body) {
   const status = body?.status === "published" ? "published" : "draft";
@@ -30,7 +30,7 @@ function normalizeRaceInput(body) {
               : Math.round(Number(r.elevation_m)),
           surface: String(r?.surface || "trail").trim() || "trail",
           description: String(r?.description || "").trim(),
-          gpx_url: String(r?.gpx_url || "").trim(),
+          gpx_url: sanitizeUrl(r?.gpx_url, { fieldName: "URL fișier GPX" }),
           sort_order: idx,
         }))
         .filter((r) => r.name && r.gpx_url)
@@ -43,13 +43,13 @@ function normalizeRaceInput(body) {
     event_date,
     date_label: String(body?.date_label || "").trim(),
     location: String(body?.location || "").trim(),
-    location_url: String(body?.location_url || "").trim(),
+    location_url: sanitizeUrl(body?.location_url, { fieldName: "Link locație" }),
     summary: String(body?.summary || "").trim(),
     description: String(body?.description || "").trim(),
     rules: String(body?.rules || "").trim(),
-    rules_pdf_url: String(body?.rules_pdf_url || "").trim(),
-    register_url: String(body?.register_url || "").trim(),
-    cover_url: String(body?.cover_url || "").trim(),
+    rules_pdf_url: sanitizeUrl(body?.rules_pdf_url, { fieldName: "Link regulament PDF" }),
+    register_url: sanitizeUrl(body?.register_url, { fieldName: "Link înscriere" }),
+    cover_url: sanitizeUrl(body?.cover_url, { fieldName: "Imagine copertă" }),
     accent_color: /^#[0-9a-fA-F]{6}$/.test(body?.accent_color || "")
       ? body.accent_color
       : "#C7361F",
@@ -130,7 +130,7 @@ export async function handleRaces(request, env, url) {
     if (!(await isAuthorized(request, env))) {
       return json({ error: "Neautorizat." }, { status: 401, headers: { "cache-control": "no-store" } });
     }
-    if (request.method !== "GET" && !isSameOrigin(request, url)) {
+    if (request.method !== "GET" && !isSameOrigin(request, url, { requireOrigin: true })) {
       return json({ error: "forbidden" }, { status: 403 });
     }
 
