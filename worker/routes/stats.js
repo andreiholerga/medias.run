@@ -10,7 +10,7 @@ const STATS_CACHE_TTL_SEC = 60;
 const BOT_RE =
   /bot|crawler|spider|crawling|headless|preview|facebookexternalhit|slurp|lighthouse|pagespeed|bingpreview|whatsapp|telegrambot|discordbot/i;
 
-const ALLOWED_EVENTS = new Set(["mst_register", "high_five", "formular_230"]);
+const ALLOWED_EVENTS = new Set(["mst_register", "high_five", "formular_230", "landsat_banner"]);
 
 const STATIC_ROUTES = new Set([
   "/",

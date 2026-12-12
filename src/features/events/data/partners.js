@@ -1,3 +1,25 @@
+export const asociatiePartners = [
+  {
+    name: "The Bean Roasters",
+    href: "https://beancoffee.ro",
+    img: "/images/logo-bean-roasters.webp",
+  },
+  {
+    name: "Lilu Twins",
+    href: "#",
+  },
+  {
+    name: "Daas Taxcont",
+    href: "https://www.facebook.com/DaasTaxcontMedias/",
+    img: "/images/daastaxcont.webp",
+  },
+  {
+    name: "Landsat Vector Application",
+    href: "https://topograf-medias.ro",
+    img: "/images/logo-landsat.webp",
+  },
+];
+
 export const coffeeRunOrganizers = [
   {
     name: "Primăria Municipiului Mediaș",

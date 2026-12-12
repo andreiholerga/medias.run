@@ -1412,7 +1412,7 @@ export default function AnalyticsDashboard({
       {/* TAB 3: BUTTON CLICKS & CONVERSIONS */}
       {subTab === "events" && (
         <div className="space-y-6">
-          <div className="grid md:grid-cols-3 gap-4">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {eventsSummary.cards.map((c) => (
               <div key={c.id} className="bg-ink-light border border-paper/10 p-5">
                 <div className="flex items-center justify-between gap-2 mb-2">

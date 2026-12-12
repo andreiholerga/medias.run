@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, CheckCircle2, Heart, Mail } from "lucide-react";
 import EventsGrid from "../features/events/EventsGrid.jsx";
 import { brhEvents, events } from "../features/events/data/events.js";
+import { asociatiePartners } from "../features/events/data/partners.js";
 import { useDynamicRaces } from "../features/events/useDynamicRaces.js";
 import ArticleCard from "../features/articles/ArticleCard.jsx";
 import BurseProgressBar from "../features/burse/BurseProgressBar.jsx";
@@ -10,6 +11,7 @@ import { useBurseProgress } from "../features/burse/useBurseProgress.js";
 import api from "../services/api.js";
 import Formular230 from "../components/shared/Formular230.jsx";
 import HighFiveButton from "../components/shared/HighFiveButton.jsx";
+import PartnersSection from "../components/shared/PartnersSection.jsx";
 import SectionHeader from "../components/ui/SectionHeader.jsx";
 import TopoDivider from "../components/ui/TopoDivider.jsx";
 import usePageMeta from "../utils/usePageMeta.js";
@@ -345,6 +347,13 @@ export default function AsociatiePage() {
       {/* HIGH FIVE */}
       <section className="border-t border-ink/10 text-center pb-6">
         <HighFiveButton />
+      </section>
+
+      {/* PARTENERII ASOCIAȚIEI */}
+      <section id="parteneri" className="border-t border-ink/10 bg-white/50">
+        <div className="max-w-5xl mx-auto px-6 py-4">
+          <PartnersSection label="Partenerii asociației" items={asociatiePartners} />
+        </div>
       </section>
     </div>
   );

@@ -42,6 +42,13 @@ export const EVENT_META = {
     basePath: null,
     hint: "Click-uri pe butoanele Redirecționează 3,5% (toate paginile)",
   },
+  landsat_banner: {
+    label: "Banner LANDSAT (topograf-medias.ro)",
+    short: "LANDSAT Banner",
+    color: "#3FA9D4",
+    basePath: "/",
+    hint: "Click-uri pe bannerul LANDSAT de pe pagina asociației",
+  },
 };
 
 export const PRESETS = [

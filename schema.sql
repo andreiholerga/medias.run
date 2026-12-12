@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS page_totals (
 -- Click-uri pe butoane pe oră (păstrate 30 de zile, curățate automat)
 CREATE TABLE IF NOT EXISTS hourly_events (
   hour   TEXT NOT NULL,             -- YYYY-MM-DDTHH (UTC)
-  event  TEXT NOT NULL,             -- mst_register | high_five | formular_230
+  event  TEXT NOT NULL,             -- mst_register | high_five | formular_230 | landsat_banner
   path   TEXT NOT NULL,
   clicks INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (hour, event, path)
