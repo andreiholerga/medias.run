@@ -204,3 +204,13 @@ CREATE TABLE IF NOT EXISTS gallery_photos (
 
 CREATE INDEX IF NOT EXISTS idx_gallery_photos_album
   ON gallery_photos(album_id, sort_order ASC, id ASC);
+
+-- Setări configurabile ale site-ului (ex: progresul campaniei Bursele Specialiștilor)
+CREATE TABLE IF NOT EXISTS site_settings (
+  key        TEXT PRIMARY KEY,
+  value      TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+INSERT OR IGNORE INTO site_settings (key, value)
+VALUES ('burse_progress', '{"raised":10436,"goal":30000}');

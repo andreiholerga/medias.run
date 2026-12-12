@@ -3,11 +3,10 @@ import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
-  { to: "/", label: "Acasă", exact: true },
-  { to: "/asociatie", label: "Asociație" },
-  { to: "/#evenimenteBRH", label: "Evenimente" },
-  { to: "/trasee", label: "Trasee" },
+  { to: "/alergari", label: "Alergări săptămânale", aliases: ["/trasee"] },
+  { to: "/summertrails", label: "MST", aliases: ["/mst"] },
   { to: "/galerie", label: "Galerie" },
+  { to: "/bursele-specialistilor", label: "Bursele Specialiștilor" },
   { to: "/articole", label: "Articole" },
   { to: "/faq", label: "FAQ" },
 ];
@@ -54,7 +53,8 @@ export default function Navbar() {
 
   function isActive(link) {
     if (link.to.includes("#")) return false;
-    return link.exact ? pathname === link.to : pathname.startsWith(link.to);
+    if (link.exact ? pathname === link.to : pathname.startsWith(link.to)) return true;
+    return Boolean(link.aliases?.some((a) => pathname.startsWith(a)));
   }
 
   return (
@@ -66,38 +66,27 @@ export default function Navbar() {
       }`}
     >
       <div className="max-w-6xl mx-auto flex items-center justify-between px-5 md:px-8 h-16 md:h-[72px]">
-        <div className="flex items-center gap-2.5 shrink-0">
-          <Link to="/" aria-label="Binderbubi Backyard Running — Acasă" className="flex items-center">
-            <img
-              src="/logo/logo.webp"
-              width={44}
-              height={44}
-              decoding="async"
-              alt="Binderbubi Backyard Running"
-              className="h-10 md:h-11 w-10 md:w-11 object-contain"
-            />
-          </Link>
-          <span className="h-6 w-px bg-ink/15" aria-hidden="true" />
-          <Link to="/asociatie" aria-label="Asociația Binderbubi Run & Hike" className="flex items-center">
+        <div className="flex items-center shrink-0">
+          <Link to="/" aria-label="Asociația Binderbubi Run & Hike — Acasă" className="flex items-center">
             <img
               src="/images/logo-brh.webp"
               width={44}
               height={44}
               decoding="async"
-              alt="Binderbubi Run & Hike"
+              alt="Asociația Binderbubi Run & Hike"
               className="h-10 md:h-11 w-10 md:w-11 object-contain"
             />
           </Link>
         </div>
 
-        <nav className="hidden lg:flex items-center gap-7" aria-label="Navigație principală">
+        <nav className="hidden lg:flex items-center gap-5 xl:gap-6" aria-label="Navigație principală">
           {NAV_LINKS.map((link) => {
             const active = isActive(link);
             return (
               <Link
                 key={link.label}
                 to={link.to}
-                className={`relative font-display font-bold uppercase tracking-wide text-sm transition-colors after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:bg-trail after:transition-all ${
+                className={`relative whitespace-nowrap font-display font-bold uppercase tracking-wide text-sm transition-colors after:absolute after:left-0 after:-bottom-1 after:h-[2px] after:bg-trail after:transition-all ${
                   active
                     ? "text-trail after:w-full"
                     : "text-ink/85 hover:text-trail after:w-0 hover:after:w-full"

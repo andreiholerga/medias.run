@@ -2,11 +2,12 @@ const CANONICAL_ORIGIN = "https://medias.run";
 
 const STATIC_ROUTES = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
-  { path: "/asociatie", changefreq: "monthly", priority: "0.9" },
-  { path: "/trasee", changefreq: "monthly", priority: "0.9" },
-  { path: "/articole", changefreq: "weekly", priority: "0.9" },
-  { path: "/galerie", changefreq: "weekly", priority: "0.9" },
+  { path: "/alergari", changefreq: "monthly", priority: "0.9" },
   { path: "/summertrails", changefreq: "weekly", priority: "0.9" },
+  { path: "/galerie", changefreq: "weekly", priority: "0.9" },
+  { path: "/bursele-specialistilor", changefreq: "monthly", priority: "0.9" },
+  { path: "/articole", changefreq: "weekly", priority: "0.9" },
+  { path: "/trasee", changefreq: "monthly", priority: "0.8" },
   { path: "/coffeerun", changefreq: "monthly", priority: "0.8" },
   { path: "/autism24h", changefreq: "monthly", priority: "0.8" },
   { path: "/provocare", changefreq: "monthly", priority: "0.7" },

@@ -15,7 +15,9 @@ const ALLOWED_EVENTS = new Set(["mst_register", "high_five", "formular_230"]);
 const STATIC_ROUTES = new Set([
   "/",
   "/asociatie",
+  "/alergari",
   "/trasee",
+  "/bursele-specialistilor",
   "/articole",
   "/galerie",
   "/faq",

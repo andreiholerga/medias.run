@@ -11,8 +11,8 @@ export default function Footer() {
       <div className="max-w-6xl mx-auto px-6 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-10 text-sm">
         <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center gap-3">
-            <img src="/logo/logo.webp" width={40} height={40} loading="lazy" decoding="async" alt="Binderbubi Backyard Running" className="h-10 w-10 object-contain" />
-            <img src="/images/logo-brh.webp" width={40} height={40} loading="lazy" decoding="async" alt="Binderbubi Run & Hike" className="h-10 w-10 object-contain" />
+            <img src="/images/logo-brh.webp" width={40} height={40} loading="lazy" decoding="async" alt="Asociația Binderbubi Run & Hike" className="h-10 w-10 object-contain" />
+            <img src="/images/logo-bbr-mascot.webp" width={40} height={40} loading="lazy" decoding="async" alt="Binderbubi Backyard Running" className="h-10 w-10 object-contain" />
           </div>
           <p className="text-paper/75 max-w-md leading-relaxed">
             Asociația <strong className="text-paper">Binderbubi Run &amp; Hike</strong> — comunitatea de
@@ -27,23 +27,28 @@ export default function Footer() {
           </h3>
           <ul className="space-y-2.5">
             <li>
+              <Link to="/" className="hover:text-trail-light transition-colors">
+                Asociația Run &amp; Hike
+              </Link>
+            </li>
+            <li>
+              <Link to="/alergari" className="hover:text-trail-light transition-colors">
+                Alergări săptămânale &amp; Trasee
+              </Link>
+            </li>
+            <li>
               <Link to="/summertrails" className="hover:text-trail-light transition-colors">
                 Mediaș Summer Trails 2027 (MST)
               </Link>
             </li>
             <li>
-              <Link to="/asociatie" className="hover:text-trail-light transition-colors">
-                Asociația Run &amp; Hike
-              </Link>
-            </li>
-            <li>
-              <Link to="/trasee" className="hover:text-trail-light transition-colors">
-                Trasee GPX Mediaș
-              </Link>
-            </li>
-            <li>
               <Link to="/galerie" className="hover:text-trail-light transition-colors">
                 Galerie Foto
+              </Link>
+            </li>
+            <li>
+              <Link to="/bursele-specialistilor" className="hover:text-trail-light transition-colors">
+                Bursele Specialiștilor
               </Link>
             </li>
             <li>

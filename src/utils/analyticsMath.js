@@ -3,12 +3,14 @@ import { addDays, diffDays, monthStart, periodEnd, weekStart, yearStart } from "
 export const TZ = "Europe/Bucharest";
 
 export const STATIC_PAGE_LABELS = {
-  "/": "Acasă",
+  "/": "Asociația Run & Hike (Acasă)",
+  "/alergari": "Alergări săptămânale & Trasee",
+  "/bursele-specialistilor": "Bursele Specialiștilor",
   "/summertrails": "Mediaș Summer Trails 2027 (MST)",
   "/trasee": "Trasee GPX Mediaș",
   "/articole": "Articole & Noutăți",
   "/galerie": "Galerie Foto",
-  "/asociatie": "Asociația Run & Hike",
+  "/asociatie": "Asociația Run & Hike (alias)",
   "/faq": "Întrebări Frecvente",
   "/autism24h": "Autism 24h Mamaia",
   "/coffeerun": "Mediaș Coffee Run",

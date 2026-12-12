@@ -2,10 +2,11 @@ import { Suspense, lazy } from "react";
 import { Navigate, Routes, Route } from "react-router-dom";
 import Layout from "./Layout.jsx";
 
-import HomePage from "../pages/HomePage.jsx";
+import AsociatiePage from "../pages/AsociatiePage.jsx";
 
-const AsociatiePage = lazy(() => import("../pages/AsociatiePage.jsx"));
+const AlergariPage = lazy(() => import("../pages/AlergariPage.jsx"));
 const TraseePage = lazy(() => import("../pages/TraseePage.jsx"));
+const BurseleSpecialistilorPage = lazy(() => import("../pages/BurseleSpecialistilorPage.jsx"));
 const ArticlesPage = lazy(() => import("../pages/ArticlesPage.jsx"));
 const GalleryPage = lazy(() => import("../pages/GalleryPage.jsx"));
 const AlbumDetailPage = lazy(() => import("../pages/AlbumDetailPage.jsx"));
@@ -35,9 +36,11 @@ export default function App() {
     <Layout>
       <Suspense fallback={<PageFallback />}>
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={<AsociatiePage />} />
           <Route path="/asociatie" element={<AsociatiePage />} />
+          <Route path="/alergari" element={<AlergariPage />} />
           <Route path="/trasee" element={<TraseePage />} />
+          <Route path="/bursele-specialistilor" element={<BurseleSpecialistilorPage />} />
           <Route path="/articole" element={<ArticlesPage />} />
           <Route path="/articole/:slug" element={<ArticleDetailPage />} />
           <Route path="/galerie" element={<GalleryPage />} />

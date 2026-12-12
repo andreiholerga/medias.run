@@ -31,10 +31,14 @@ function toAbsoluteUrl(maybePath, origin) {
   return `${origin}${maybePath.startsWith("/") ? "" : "/"}${maybePath}`;
 }
 
+const HERO_PRELOAD = [
+  `<link rel="preload" as="image" href="/images/hero1-800.webp" imagesrcset="/images/hero1-800.webp 800w, /images/hero1-1000.webp 1000w, /images/hero1.webp 1600w" imagesizes="100vw" fetchpriority="high" />`,
+];
+
 const STATIC_PRELOADS = {
-  "/": [
-    `<link rel="preload" as="image" href="/images/hero1-800.webp" imagesrcset="/images/hero1-800.webp 800w, /images/hero1-1000.webp 1000w, /images/hero1.webp 1600w" imagesizes="100vw" fetchpriority="high" />`,
-  ],
+  "/": HERO_PRELOAD,
+  "/asociatie": HERO_PRELOAD,
+  "/alergari": HERO_PRELOAD,
   "/coffeerun": [
     `<link rel="preload" as="image" href="/images/evenimente/coffeerun6dec-800.webp" imagesrcset="/images/evenimente/coffeerun6dec-800.webp 800w, /images/evenimente/coffeerun6dec.webp 1600w" imagesizes="100vw" fetchpriority="high" />`,
   ],
@@ -125,7 +129,10 @@ function buildMstEventJsonLd(origin) {
     description:
       "Concurs de alergare trail în Mediaș, județul Sibiu, pe 19 iunie 2027, cu 4 probe: 24K (+684 m), 12K (+348 m), 6.5K (+155 m) și Family Run (1.4K). 10% din taxe susțin Bursele Specialiștilor.",
     url: `${origin}/summertrails`,
-    image: [`${origin}/images/evenimente/summertrails1.webp`],
+    image: [
+      `${origin}/images/evenimente/summertrails1.webp`,
+      `${origin}/logo/mst/logo-512.png`,
+    ],
     startDate: "2027-06-19T09:30:00+03:00",
     endDate: "2027-06-19T17:00:00+03:00",
     eventStatus: "https://schema.org/EventScheduled",
@@ -162,18 +169,34 @@ function buildMstEventJsonLd(origin) {
 
 const STATIC_META = {
   "/": {
-    h1: "Binderbubi Backyard Running",
-    title: "Binderbubi Backyard Running | Alergare Mediaș, Trasee GPX & Concursuri Trail 2027",
+    h1: "Asociația Binderbubi Run & Hike",
+    title: "Asociația Binderbubi Run & Hike | Alergare Mediaș, Concursuri Trail 2027 & Proiecte Caritabile",
     description:
-      "Trupa de alergare Binderbubi Backyard Running și Asociația Binderbubi Run & Hike din Mediaș: alergări săptămânale, trasee GPX interactive și competiții de alergare 2027 precum Mediaș Summer Trails (MST).",
+      "Asociația Binderbubi Run & Hike Mediaș: alergări săptămânale, trasee GPX, competiții de trail precum Mediaș Summer Trails 2027 (MST) și proiectul caritabil Bursele Specialiștilor.",
     image: "/images/hero1.webp",
   },
   "/asociatie": {
     h1: "Asociația Binderbubi Run & Hike",
-    crumb: "Asociație",
-    title: "Asociația Binderbubi Run & Hike | Misiune și Formular 230",
+    canonicalPath: "/",
+    title: "Asociația Binderbubi Run & Hike | Alergare Mediaș, Concursuri Trail 2027 & Proiecte Caritabile",
     description:
-      "Descoperă povestea și direcțiile Asociației Binderbubi Run & Hike din Mediaș. Susține proiectele sportive și caritabile prin Formularul 230 sau sponsorizări.",
+      "Asociația Binderbubi Run & Hike Mediaș: alergări săptămânale, trasee GPX, competiții de trail precum Mediaș Summer Trails 2027 (MST) și proiectul caritabil Bursele Specialiștilor.",
+    image: "/images/hero1.webp",
+  },
+  "/alergari": {
+    h1: "Binderbubi Backyard Running — Alergări Săptămânale & Trasee GPX",
+    crumb: "Alergări săptămânale",
+    title: "Alergări Săptămânale Mediaș — Binderbubi Backyard Running & Trasee GPX",
+    description:
+      "Alergările săptămânale de grup Binderbubi Backyard Running din Mediaș (marți și joi) și șapte trasee de alergare trail și șosea cu hărți interactive și descărcare GPX.",
+    image: "/images/hero1.webp",
+  },
+  "/bursele-specialistilor": {
+    h1: "Bursele Specialiștilor — Împreună putem face mai mult!",
+    crumb: "Bursele Specialiștilor",
+    title: "Bursele Specialiștilor — Proiect Caritabil Mediaș | Binderbubi Run & Hike",
+    description:
+      "Proiectul caritabil Bursele Specialiștilor (obiectiv 30.000 lei) al Asociației Binderbubi Run & Hike: sprijinim terapeuții de la Centrul Terapeutic Pruncul Isus și Asociația Sfântul Casian din Mediaș.",
     image: "/images/hero1.webp",
   },
   "/trasee": {
@@ -485,7 +508,7 @@ export async function handleEdgeHtml(request, env, url) {
 
     // Semantic SSR fallback inside #root (including crawlable internal links) so non-JS crawlers see H1, summary, and site navigation immediately.
     if (meta.h1) {
-      const navHtml = `<nav aria-label="Navigație" class="flex flex-wrap gap-4 text-xs font-mono uppercase mb-8 text-ink/70"><a href="/">Acasă</a><a href="/summertrails">Mediaș Summer Trails 2027 (MST)</a><a href="/trasee">Trasee GPX Mediaș</a><a href="/articole">Articole</a><a href="/asociatie">Asociație</a><a href="/faq">FAQ</a></nav>`;
+      const navHtml = `<nav aria-label="Navigație" class="flex flex-wrap gap-4 text-xs font-mono uppercase mb-8 text-ink/70"><a href="/">Asociație</a><a href="/alergari">Alergări săptămânale</a><a href="/summertrails">MST 2027</a><a href="/galerie">Galerie</a><a href="/bursele-specialistilor">Bursele Specialiștilor</a><a href="/articole">Articole</a><a href="/faq">FAQ</a></nav>`;
       const ssrShell = `<div id="root"><main class="min-h-screen bg-paper text-ink max-w-4xl mx-auto px-6 py-16">${navHtml}<h1 class="font-display text-4xl md:text-6xl font-black uppercase mb-4">${escapeHtml(meta.h1)}</h1><p class="text-ink/75 text-base md:text-lg leading-relaxed">${escapeHtml(meta.description)}</p></main></div>`;
       html = html.replace('<div id="root"></div>', ssrShell);
     }
@@ -504,8 +527,21 @@ export async function handleEdgeHtml(request, env, url) {
       );
     }
 
-    // Route-specific Structured Data (JSON-LD)
+    // Route-specific Structured Data (JSON-LD) & MST Apple/PWA icons
+    // Keep site-wide <link rel="icon"> as BRH so Google Search always uses the BRH domain favicon.
     if (normalizedPath === "/summertrails" || normalizedPath === "/mst") {
+      html = html.replace(
+        /<meta\s+name="theme-color"[^>]*>/i,
+        `<meta name="theme-color" content="#ff751f" />`,
+      );
+      html = html.replace(
+        /<link\s+rel="(?:apple-touch-icon|manifest)"[^>]*>\s*/gi,
+        "",
+      );
+      headInjections.push(
+        `<link rel="apple-touch-icon" sizes="180x180" href="/logo/mst/apple-touch-icon.png?v=mst2" />`,
+        `<link rel="manifest" href="/logo/mst/site.webmanifest?v=mst2" />`,
+      );
       jsonLdBlocks.push(buildMstEventJsonLd(canonicalOrigin));
       jsonLdBlocks.push(buildFaqJsonLd(MST_FAQ_SCHEMA));
     } else if (normalizedPath === "/faq") {
@@ -529,7 +565,12 @@ export async function handleEdgeHtml(request, env, url) {
           "@type": "Organization",
           name: ORG_NAME,
           url: canonicalOrigin,
-          logo: { "@type": "ImageObject", url: `${canonicalOrigin}/logo/logo.png` },
+          logo: {
+            "@type": "ImageObject",
+            url: `${canonicalOrigin}/logo/logo-512.png`,
+            width: 512,
+            height: 512,
+          },
         },
         mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
       });

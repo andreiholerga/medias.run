@@ -48,6 +48,7 @@ export default function MediasSummerTrailsPage() {
     title: "Mediaș Summer Trails 2027 (MST) - Concurs de Alergare Trail în Mediaș, Sibiu",
     description:
       "Înscrie-te la Mediaș Summer Trails (MST 2027), concurs de alergare trail pe 19 iunie 2027 în Mediaș, jud. Sibiu: probe 24K, 12K, 6.5K și Family Run cu trasee GPX.",
+    iconSet: "mst",
   });
 
   return (
