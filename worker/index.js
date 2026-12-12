@@ -57,9 +57,21 @@ function withSecurityHeaders(res, url) {
   });
 }
 
+const FORMULAR_230_URL = "https://formular230.ro/asociatia-binderbubi-run-hike";
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+
+    if (url.pathname === "/230" || url.pathname === "/230/") {
+      return new Response(null, {
+        status: 302,
+        headers: {
+          Location: FORMULAR_230_URL,
+          "Cache-Control": "no-store",
+        },
+      });
+    }
 
     if (url.pathname === "/sitemap.xml" || url.pathname === "/robots.txt") {
       const seoRes = await handleSeo(request, env, url);

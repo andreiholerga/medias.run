@@ -1,4 +1,4 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { Navigate, Routes, Route } from "react-router-dom";
 import Layout from "./Layout.jsx";
 
@@ -31,6 +31,22 @@ function PageFallback() {
   );
 }
 
+function ExternalRedirect({ to }) {
+  useEffect(() => {
+    window.location.replace(to);
+  }, [to]);
+  return (
+    <div className="max-w-6xl mx-auto px-6 py-24 min-h-[70vh] text-center">
+      <p className="font-mono text-xs tracking-[0.2em] uppercase text-mist mb-3">
+        Redirecționare…
+      </p>
+      <a href={to} className="text-trail underline text-sm">
+        {to}
+      </a>
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <Layout>
@@ -55,6 +71,10 @@ export default function App() {
           <Route path="/mst" element={<MediasSummerTrailsPage />} />
           <Route path="/provocare" element={<ProvocarePage />} />
           <Route path="/statistici" element={<Navigate to="/admin?tab=stats" replace />} />
+          <Route
+            path="/230"
+            element={<ExternalRedirect to="https://formular230.ro/asociatia-binderbubi-run-hike" />}
+          />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/politica-confidentialitate" element={<PrivacyPolicyPage />} />
           <Route path="*" element={<NotFoundPage />} />
