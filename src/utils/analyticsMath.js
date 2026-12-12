@@ -43,9 +43,8 @@ export const EVENT_META = {
 };
 
 export const PRESETS = [
+  { id: "today", label: "Azi", dropdownLabel: "Azi", mode: "today" },
   { id: "1h", label: "1h", dropdownLabel: "Ultima oră (1h)", mode: "hourly", hours: 2, hint: "Ora curentă + ora anterioară" },
-  { id: "12h", label: "12h", dropdownLabel: "Ultimele 12 ore", mode: "hourly", hours: 12 },
-  { id: "24h", label: "24h", dropdownLabel: "Ultimele 24 ore", mode: "hourly", hours: 24 },
   { id: "72h", label: "72h", dropdownLabel: "Ultimele 72 ore (3 zile)", mode: "hourly", hours: 72 },
   { id: "7d", label: "7z", dropdownLabel: "Ultimele 7 zile", mode: "hourly", hours: 168, days: 7 },
   { id: "30d", label: "30z", dropdownLabel: "Ultimele 30 zile", mode: "daily", days: 30 },
@@ -186,8 +185,32 @@ export function formatMonthLong(dayKey) {
  * given the selected preset, custom dates, and desired granularity override.
  */
 export function resolveWindow({ preset, customFrom, customTo, granularity, start, today, currentHour, hourlyCutoff }) {
-  const p = PRESETS.find((x) => x.id === preset) || PRESETS[5]; // default 30d
+  const p = PRESETS.find((x) => x.id === preset) || PRESETS[0]; // default today
   const cutoffDay = utcHourToLocal(hourlyCutoff).day;
+
+  if (p.mode === "today") {
+    let fromHour = currentHour;
+    let guard = 0;
+    while (guard < 26 && utcHourToLocal(addUtcHours(fromHour, -1)).day === today) {
+      fromHour = addUtcHours(fromHour, -1);
+      guard++;
+    }
+    const prevDay = addDays(today, -1);
+    return {
+      isHourly: true,
+      canHourly: true,
+      granularity: "hour",
+      fromHour,
+      toHour: currentHour,
+      prevFromHour: addUtcHours(fromHour, -24),
+      prevToHour: addUtcHours(currentHour, -24),
+      fromDay: today,
+      toDay: today,
+      prevFromDay: prevDay,
+      prevToDay: prevDay,
+      spanDays: 1,
+    };
+  }
 
   if (preset === "custom") {
     const rawFrom = customFrom && customFrom >= start ? customFrom : start;

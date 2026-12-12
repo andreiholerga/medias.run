@@ -400,7 +400,7 @@ export default function AnalyticsDashboard({
   onFullRefresh = null,
 }) {
   const [subTab, setSubTab] = useState("overview");
-  const [preset, setPreset] = useState("30d");
+  const [preset, setPreset] = useState("today");
   const [customFrom, setCustomFrom] = useState(data.start);
   const [customTo, setCustomTo] = useState(data.today);
   const [granularity, setGranularity] = useState("auto");
