@@ -1,5 +1,5 @@
 import { Suspense, lazy, startTransition, useEffect, useState } from "react";
-import { BarChart3, Database, FileText, Flag, Heart, Images, LogOut } from "lucide-react";
+import { BarChart3, Database, FileText, Flag, Heart, Images, LogOut, Sparkles } from "lucide-react";
 import api from "../services/api.js";
 import AdminLogin from "../features/admin/AdminLogin.jsx";
 import useAnalyticsCache from "../features/analytics/useAnalyticsCache.js";
@@ -8,6 +8,7 @@ import usePageMeta from "../utils/usePageMeta.js";
 const ArticlesManager = lazy(() => import("../features/admin/ArticlesManager.jsx"));
 const RacesManager = lazy(() => import("../features/admin/RacesManager.jsx"));
 const GalleryManager = lazy(() => import("../features/admin/GalleryManager.jsx"));
+const WatermarkTool = lazy(() => import("../features/admin/WatermarkTool.jsx"));
 const BurseManager = lazy(() => import("../features/admin/BurseManager.jsx"));
 const AnalyticsDashboard = lazy(() => import("../features/analytics/AnalyticsDashboard.jsx"));
 
@@ -49,6 +50,7 @@ const TABS = [
   { id: "articles", label: "Articole", icon: FileText },
   { id: "races", label: "Concursuri", icon: Flag },
   { id: "gallery", label: "Galerie", icon: Images },
+  { id: "watermark", label: "Watermark", icon: Sparkles },
   { id: "burse", label: "Burse", icon: Heart },
   { id: "stats", label: "Statistici", icon: BarChart3 },
 ];
@@ -202,6 +204,7 @@ export default function AdminPage() {
             {tab === "articles" && <ArticlesManager />}
             {tab === "races" && <RacesManager />}
             {tab === "gallery" && <GalleryManager />}
+            {tab === "watermark" && <WatermarkTool />}
             {tab === "burse" && <BurseManager />}
           </div>
         )}

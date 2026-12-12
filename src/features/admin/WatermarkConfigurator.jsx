@@ -20,6 +20,11 @@ export default function WatermarkConfigurator({
   scale = 0.09,
   opacity = 0.92,
   previewImageUrl = "/images/hero1-800.webp",
+  title = "Sigle automate (Watermark)",
+  subtitle = "Selectează ce sigle presetate se aplică automat peste pozele noi încărcate în acest album și alege poziția lor.",
+  selectLabel = "1. Alege siglele pentru acest album",
+  emptyMessage = "Nu există sigle presetate încă. Adaugă sigle în sub-tab-ul „Sigle presetate” de mai sus.",
+  footerHint = "Pozele noi încărcate primesc automat siglele selectate, la max 2560px (JPEG 88%) + WebP.",
   onChange,
 }) {
   const canvasRef = useRef(null);
@@ -100,22 +105,21 @@ export default function WatermarkConfigurator({
     <div className="border border-ink/15 bg-paper/40 p-4 md:p-5 space-y-5">
       <div>
         <h4 className="font-display text-base font-black uppercase text-ink">
-          Sigle automate (Watermark)
+          {title}
         </h4>
         <p className="text-xs text-ink/65 mt-0.5">
-          Selectează ce sigle presetate se aplică automat peste pozele noi încărcate în acest album și
-          alege poziția lor.
+          {subtitle}
         </p>
       </div>
 
       {logos.length === 0 ? (
         <p className="text-xs font-mono text-mist bg-white border border-ink/10 p-3">
-          Nu există sigle presetate încă. Adaugă sigle în sub-tab-ul „Sigle presetate” de mai sus.
+          {emptyMessage}
         </p>
       ) : (
         <div className="space-y-3">
           <p className="font-mono text-[11px] uppercase tracking-wider text-ink/60">
-            1. Alege siglele pentru acest album ({selectedIds.length} selectate)
+            {selectLabel} ({selectedIds.length} selectate)
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
             {logos.map((logo) => {
@@ -257,7 +261,7 @@ export default function WatermarkConfigurator({
             <canvas ref={canvasRef} className="w-full h-auto block" />
           </div>
           <p className="text-[11px] text-ink/55 mt-1.5">
-            Pozele noi încărcate primesc automat siglele selectate, la max 2560px (JPEG 88%) + WebP.
+            {footerHint}
           </p>
         </div>
       </div>

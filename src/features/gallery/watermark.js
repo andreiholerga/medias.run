@@ -255,3 +255,67 @@ export async function measureImageFile(file) {
     decoded.cleanup();
   }
 }
+
+/**
+ * Watermarks a single photo completely in the browser (no upload, no DB writes)
+ * and returns `{ blob, filename, width, height, size }` ready for direct download or ZIP export.
+ */
+export async function renderWatermarkedPhoto(
+  file,
+  {
+    logoImgs = [],
+    position = "bottom-right",
+    scale = 0.09,
+    opacity = 0.92,
+    maxSide = 0, // 0 = keep original resolution
+    format = "image/jpeg",
+    quality = 0.92,
+  } = {},
+) {
+  const decoded = await decodePhoto(file);
+  const canvas = document.createElement("canvas");
+
+  try {
+    const maxDim = Math.max(decoded.width, decoded.height);
+    const ratio = maxSide > 0 && maxDim > maxSide ? maxSide / maxDim : 1;
+    const outW = Math.max(1, Math.round(decoded.width * ratio));
+    const outH = Math.max(1, Math.round(decoded.height * ratio));
+
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Browserul nu poate inițializa Canvas 2D.");
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(decoded.source, 0, 0, outW, outH);
+
+    if (logoImgs.length > 0) {
+      drawLogosOnContext(ctx, outW, outH, logoImgs, { position, scale, opacity });
+    }
+
+    let outMime = format;
+    let blob = await canvasToBlob(canvas, outMime, outMime === "image/png" ? undefined : quality);
+    if (!blob || (outMime === "image/webp" && blob.type !== "image/webp")) {
+      outMime = "image/jpeg";
+      blob = await canvasToBlob(canvas, outMime, quality);
+    }
+    if (!blob) throw new Error("Nu am putut exporta imaginea procesată.");
+
+    const ext = outMime === "image/png" ? "png" : outMime === "image/webp" ? "webp" : "jpg";
+    const baseName = String(file.name || "foto").replace(/\.[^.]+$/, "").trim() || "foto";
+    const filename = `${baseName}_wm.${ext}`;
+
+    return {
+      blob,
+      filename,
+      width: outW,
+      height: outH,
+      size: blob.size,
+    };
+  } finally {
+    decoded.cleanup();
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+}
