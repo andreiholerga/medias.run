@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Calendar, Check, Clock, Eye, Share2 } from "lucide-react";
 import api from "../services/api.js";
 import MarkdownContent from "../components/shared/MarkdownContent.jsx";
+import { scrollTopInstant } from "../components/layout/ScrollManager.jsx";
 import { estimateReadingMinutes, formatDateRo } from "../utils/formatDate.js";
 import usePageMeta from "../utils/usePageMeta.js";
 
@@ -61,6 +62,13 @@ export default function ArticleDetailPage() {
       cancelled = true;
     };
   }, [slug]);
+
+  // Ensure mobile browsers always start at the top once the article content replaces the loading skeleton
+  useLayoutEffect(() => {
+    if (!loading && article && !window.location.hash) {
+      scrollTopInstant();
+    }
+  }, [loading, article?.slug]);
 
   async function handleShare() {
     try {
