@@ -3,6 +3,7 @@ import { Navigate, Routes, Route } from "react-router-dom";
 import Layout from "./Layout.jsx";
 
 import AsociatiePage from "../pages/AsociatiePage.jsx";
+import ArticleDetailPage from "../pages/ArticleDetailPage.jsx";
 
 const AlergariPage = lazy(() => import("../pages/AlergariPage.jsx"));
 const TraseePage = lazy(() => import("../pages/TraseePage.jsx"));
@@ -19,7 +20,6 @@ const CoffeeRun2Page = lazy(() => import("../pages/legacy/CoffeeRun2Page.jsx"));
 const CoffeeRunAndWinePage = lazy(() => import("../pages/legacy/CoffeeRunAndWinePage.jsx"));
 const MediasSummerTrailsPage = lazy(() => import("../pages/legacy/MediasSummerTrailsPage.jsx"));
 const ProvocarePage = lazy(() => import("../pages/legacy/ProvocarePage.jsx"));
-const ArticleDetailPage = lazy(() => import("../pages/ArticleDetailPage.jsx"));
 const RaceDetailPage = lazy(() => import("../pages/RaceDetailPage.jsx"));
 const AdminPage = lazy(() => import("../pages/AdminPage.jsx"));
 

@@ -1,11 +1,19 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Calendar, Check, Clock, Eye, Share2 } from "lucide-react";
 import api from "../services/api.js";
-import MarkdownContent from "../components/shared/MarkdownContent.jsx";
 import { scrollTopInstant } from "../components/layout/ScrollManager.jsx";
 import { estimateReadingMinutes, formatDateRo } from "../utils/formatDate.js";
 import usePageMeta from "../utils/usePageMeta.js";
+
+const MarkdownContent = lazy(() => import("../components/shared/MarkdownContent.jsx"));
+
+function ArticleBody({ content, onReady }) {
+  useLayoutEffect(() => {
+    onReady?.();
+  }, [onReady, content]);
+  return <MarkdownContent content={content} />;
+}
 
 function readBootstrappedArticle(slug) {
   try {
@@ -24,6 +32,28 @@ export default function ArticleDetailPage() {
   const [loading, setLoading] = useState(!initial);
   const [notFound, setNotFound] = useState(false);
   const [copied, setCopied] = useState(false);
+  const userScrolledRef = useRef(false);
+
+  useEffect(() => {
+    userScrolledRef.current = false;
+    const markScrolled = () => {
+      userScrolledRef.current = true;
+    };
+    window.addEventListener("touchstart", markScrolled, { passive: true, once: true });
+    window.addEventListener("wheel", markScrolled, { passive: true, once: true });
+    window.addEventListener("keydown", markScrolled, { passive: true, once: true });
+    return () => {
+      window.removeEventListener("touchstart", markScrolled);
+      window.removeEventListener("wheel", markScrolled);
+      window.removeEventListener("keydown", markScrolled);
+    };
+  }, [slug]);
+
+  function ensureTopIfUntouched() {
+    if (!userScrolledRef.current && !window.location.hash && window.scrollY > 0) {
+      scrollTopInstant();
+    }
+  }
 
   usePageMeta({
     title: article ? `${article.title} | Binderbubi Run & Hike` : "Articol | Binderbubi Run & Hike",
@@ -65,8 +95,8 @@ export default function ArticleDetailPage() {
 
   // Ensure mobile browsers always start at the top once the article content replaces the loading skeleton
   useLayoutEffect(() => {
-    if (!loading && article && !window.location.hash) {
-      scrollTopInstant();
+    if (!loading && article) {
+      ensureTopIfUntouched();
     }
   }, [loading, article?.slug]);
 
@@ -163,7 +193,18 @@ export default function ArticleDetailPage() {
       )}
 
       <div className="bg-white border border-ink/10 p-6 md:p-10 overflow-hidden">
-        <MarkdownContent content={article.content} />
+        <Suspense
+          fallback={
+            <div className="space-y-4 animate-pulse py-4">
+              <div className="h-4 w-full bg-ink/10" />
+              <div className="h-4 w-11/12 bg-ink/10" />
+              <div className="h-4 w-4/5 bg-ink/10" />
+              <div className="h-4 w-full bg-ink/10" />
+            </div>
+          }
+        >
+          <ArticleBody content={article.content} onReady={ensureTopIfUntouched} />
+        </Suspense>
       </div>
 
       <footer className="mt-8 pt-6 border-t border-ink/10 flex flex-wrap items-center justify-between gap-4">

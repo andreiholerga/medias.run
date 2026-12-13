@@ -2,15 +2,19 @@ import { useEffect, useLayoutEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 export function scrollTopInstant() {
-  const html = document.documentElement;
-  const prevBehavior = html.style.scrollBehavior;
-  html.style.scrollBehavior = "auto";
+  if (
+    document.activeElement &&
+    document.activeElement !== document.body &&
+    typeof document.activeElement.blur === "function"
+  ) {
+    document.activeElement.blur();
+  }
   window.scrollTo(0, 0);
-  html.scrollTop = 0;
+  if (document.scrollingElement) {
+    document.scrollingElement.scrollTop = 0;
+  }
+  document.documentElement.scrollTop = 0;
   document.body.scrollTop = 0;
-  // Flush layout so iOS Safari / Android Chrome commit scrollTop=0 before smooth scroll is restored
-  void html.offsetHeight;
-  html.style.scrollBehavior = prevBehavior;
 }
 
 export default function ScrollManager() {
@@ -40,14 +44,35 @@ export default function ScrollManager() {
       return undefined;
     }
 
+    let userInteracted = false;
+    const markInteracted = () => {
+      userInteracted = true;
+    };
+
+    window.addEventListener("touchstart", markInteracted, { passive: true, once: true });
+    window.addEventListener("wheel", markInteracted, { passive: true, once: true });
+    window.addEventListener("keydown", markInteracted, { passive: true, once: true });
+
     scrollTopInstant();
-    // Re-assert on the next frame in case mobile touch momentum or lazy Suspense settled a tick later
-    const raf = requestAnimationFrame(() => {
-      if (window.scrollY > 0) {
+
+    const enforceTop = () => {
+      if (!userInteracted && window.scrollY > 0) {
         scrollTopInstant();
       }
-    });
-    return () => cancelAnimationFrame(raf);
+    };
+
+    const raf = requestAnimationFrame(enforceTop);
+    const t1 = setTimeout(enforceTop, 60);
+    const t2 = setTimeout(enforceTop, 180);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(t1);
+      clearTimeout(t2);
+      window.removeEventListener("touchstart", markInteracted);
+      window.removeEventListener("wheel", markInteracted);
+      window.removeEventListener("keydown", markInteracted);
+    };
   }, [pathname, hash]);
 
   return null;

@@ -129,7 +129,7 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
   }
   body {
     @apply bg-paper text-ink font-body antialiased selection:bg-trail selection:text-paper;
