@@ -8,7 +8,7 @@ export const MST_REGISTER_URL = "https://cronohub.ro/events/medias-summer-trails
 
 export const STATIC_META = {
   "/": {
-    h1: "Alergare și Trail în Mediaș: Asociația Binderbubi Run & Hike",
+    h1: "Asociația Binderbubi Run & Hike",
     title: "Alergare Mediaș & Trail | Asociația Binderbubi Run & Hike",
     description:
       "Alergări săptămânale marți și joi în Mediaș, 7 trasee GPX, concursul Mediaș Summer Trails 2027 și proiectul caritabil Bursele Specialiștilor.",

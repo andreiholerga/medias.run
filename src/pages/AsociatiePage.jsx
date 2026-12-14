@@ -75,11 +75,11 @@ export default function AsociatiePage() {
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/15" />
         <div className="relative z-10 max-w-6xl mx-auto w-full px-6 md:px-8 pb-12 md:pb-16 pt-20">
           <span className="inline-block bg-trail text-paper text-xs font-display font-bold tracking-[0.28em] uppercase px-3 py-1.5 mb-4">
-            Asociația • Mediaș, România
+            ONG • Mediaș, România
           </span>
-          <h1 className="font-display text-[11vw] sm:text-6xl md:text-7xl leading-[1.08] font-black uppercase text-paper mb-5 max-w-4xl">
-            <span className="block">Alergare &amp; Trail în Mediaș</span>
-            <span className="block text-trail-light mt-2 sm:mt-3">Binderbubi Run &amp; Hike</span>
+          <h1 className="font-display text-[12vw] sm:text-7xl md:text-8xl leading-[1.12] font-black uppercase text-paper mb-5 max-w-4xl">
+            <span className="block">Asociația</span>
+            <span className="block text-trail-light mt-2.5 sm:mt-3.5">Binderbubi Run &amp; Hike</span>
           </h1>
           <p className="text-paper/85 max-w-xl text-base md:text-lg mb-7 leading-relaxed">
             Un nou început. Aceeași pasiune. Un proiect construit de comunitate, pentru comunitate —
