@@ -1,5 +1,6 @@
-import { ArrowRight, Calendar, Car, MapPin } from "lucide-react";
+import { ArrowRight, Calendar, MapPin, Users } from "lucide-react";
 import CountdownTimer from "../../components/shared/CountdownTimer.jsx";
+import CronoHubParticipants from "../../components/shared/CronoHubParticipants.jsx";
 import PartnersSection from "../../components/shared/PartnersSection.jsx";
 import TopoDivider from "../../components/ui/TopoDivider.jsx";
 import ChallengeTeaser from "../../components/shared/ChallengeTeaser.jsx";
@@ -90,16 +91,29 @@ export default function MediasSummerTrailsPage() {
           <CountdownTimer targetDate={EVENT_DATE} accent="text-[#c94e00]" />
         </div>
 
-        <a
-          href={REGISTER_URL}
-          target="_blank"
-          rel="noreferrer"
-          onClick={() => trackAction("mst_register", "/summertrails")}
-          className="inline-flex items-center gap-2 bg-[#ff751f] text-ink font-display font-bold uppercase tracking-wide text-lg md:text-xl px-10 py-4 hover:bg-ink hover:text-paper transition-colors"
-        >
-          Înscrie-te acum la MST 2027
-          <ArrowRight className="w-5 h-5" />
-        </a>
+        <div className="flex flex-wrap items-center justify-center gap-3.5">
+          <a
+            href={REGISTER_URL}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => trackAction("mst_register", "/summertrails")}
+            className="inline-flex items-center gap-2 bg-[#ff751f] text-ink font-display font-bold uppercase tracking-wide text-lg md:text-xl px-10 py-4 hover:bg-ink hover:text-paper transition-colors"
+          >
+            Înscrie-te acum la MST 2027
+            <ArrowRight className="w-5 h-5" />
+          </a>
+          <a
+            href="#participanti"
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById("participanti")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+            className="inline-flex items-center gap-2 border-2 border-ink bg-white/70 text-ink font-display font-bold uppercase tracking-wide text-sm md:text-base px-6 py-4 hover:bg-ink hover:text-paper transition-colors"
+          >
+            <Users className="w-4 h-4" />
+            Lista participanților
+          </a>
+        </div>
       </section>
 
       <ChallengeTeaser />
@@ -131,6 +145,13 @@ export default function MediasSummerTrailsPage() {
           </div>
         )}
       </section>
+
+      {/* PARTICIPANȚI ÎNSCRIȘI (CRONOHUB LIVE) */}
+      <CronoHubParticipants
+        slug="medias-summer-trails-2027"
+        eventTitle="Mediaș Summer Trails 2027"
+        theme="light"
+      />
 
       {/* FAQ MST 2027 */}
       <section className="max-w-3xl mx-auto px-6 pb-16 [content-visibility:auto] [contain-intrinsic-size:auto_420px]">

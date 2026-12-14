@@ -11,12 +11,12 @@ import { handleEdgeHtml } from "./routes/edgeHtml.js";
 
 const HTML_CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://formular230.ro https://*.formular230.ro https://static.cloudflareinsights.com",
+  "script-src 'self' 'unsafe-inline' https://formular230.ro https://*.formular230.ro https://cronohub.ro https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline' https://formular230.ro https://*.formular230.ro",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://formular230.ro https://*.formular230.ro https://cloudflareinsights.com",
-  "frame-src 'self' https://formular230.ro https://*.formular230.ro",
+  "connect-src 'self' https://formular230.ro https://*.formular230.ro https://cronohub.ro https://cloudflareinsights.com",
+  "frame-src 'self' https://formular230.ro https://*.formular230.ro https://cronohub.ro",
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'none'",
