@@ -20,6 +20,7 @@ export default function PartnersSection({ label, items = [] }) {
                 alt={p.name}
                 loading="lazy"
                 decoding="async"
+                width={140}
                 height={48}
                 className="h-10 md:h-12 w-auto object-contain"
               />

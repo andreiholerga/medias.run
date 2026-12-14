@@ -17,3 +17,7 @@
 
 /trasee/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
+  X-Robots-Tag: noindex, nofollow
+
+/declaratii/*
+  X-Robots-Tag: noindex, nofollow

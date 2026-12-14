@@ -10,12 +10,28 @@ import {
 } from "../../src/shared/routeMeta.js";
 import { routes as weeklyRoutes, summerTrailsRoutes } from "../../src/features/routes/data/routes.js";
 
-const ASSET_EXTENSION_RE = /\.[a-z0-9]{2,6}$/i;
+const ASSET_EXTENSION_RE = /\.(?!html?$)([a-z0-9]{2,6})$/i;
 
 const PERMANENT_REDIRECTS = {
   "/asociatie": "/",
   "/mst": "/summertrails",
   "/trasee": "/alergari#trasee",
+  "/index.html": "/",
+  "/asociatie.html": "/",
+  "/alergari.html": "/alergari",
+  "/trasee.html": "/alergari#trasee",
+  "/summertrails.html": "/summertrails",
+  "/mst.html": "/summertrails",
+  "/coffeerun.html": "/coffeerun",
+  "/coffeerun2.html": "/coffeerun2",
+  "/coffeerunandwine.html": "/coffeerunandwine",
+  "/autism24h.html": "/autism24h",
+  "/bursele-specialistilor.html": "/bursele-specialistilor",
+  "/articole.html": "/articole",
+  "/galerie.html": "/galerie",
+  "/provocare.html": "/provocare",
+  "/faq.html": "/faq",
+  "/politica-confidentialitate.html": "/politica-confidentialitate",
 };
 
 function escapeAttr(str = "") {
@@ -573,7 +589,7 @@ export async function handleEdgeHtml(request, env, url) {
   // 301 redirect trailing-slash URLs to canonical non-trailing-slash URLs
   if (url.pathname.length > 1 && url.pathname.endsWith("/")) {
     const cleanPath = url.pathname.replace(/\/+$/, "") || "/";
-    const redirectTarget = PERMANENT_REDIRECTS[cleanPath] || cleanPath;
+    const redirectTarget = PERMANENT_REDIRECTS[cleanPath.toLowerCase()] || cleanPath;
     const targetUrl = redirectTarget.includes("#")
       ? `${canonicalOrigin}${redirectTarget}`
       : `${canonicalOrigin}${redirectTarget}${url.search}`;
@@ -588,12 +604,12 @@ export async function handleEdgeHtml(request, env, url) {
 
   const normalizedPath = url.pathname;
 
-  // 301 permanent redirects for legacy / alias routes
-  if (PERMANENT_REDIRECTS[normalizedPath]) {
-    const target = PERMANENT_REDIRECTS[normalizedPath];
-    const targetUrl = target.includes("#")
-      ? `${canonicalOrigin}${target}`
-      : `${canonicalOrigin}${target}${url.search}`;
+  // 301 permanent redirects for legacy / alias / .html routes
+  const permanentTarget = PERMANENT_REDIRECTS[normalizedPath.toLowerCase()];
+  if (permanentTarget) {
+    const targetUrl = permanentTarget.includes("#")
+      ? `${canonicalOrigin}${permanentTarget}`
+      : `${canonicalOrigin}${permanentTarget}${url.search}`;
     return new Response(null, {
       status: 301,
       headers: {
