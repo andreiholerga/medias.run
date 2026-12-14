@@ -61,8 +61,8 @@ export default function Navbar() {
     <header
       className={`sticky top-0 z-[1000] transition-colors duration-200 ${
         scrolled
-          ? "bg-paper/98 md:bg-paper/95 md:backdrop-blur-md border-b border-ink/10 shadow-sm"
-          : "bg-paper/95 md:bg-paper/85 border-b border-transparent"
+          ? "bg-transparent md:bg-paper/95 md:backdrop-blur-md"
+          : "bg-paper/95 md:bg-paper/85"
       }`}
     >
       <div className="max-w-6xl mx-auto flex items-center justify-between px-5 md:px-8 h-16 md:h-[72px]">

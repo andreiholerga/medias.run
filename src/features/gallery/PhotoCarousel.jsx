@@ -105,7 +105,7 @@ export default function PhotoCarousel({
       role="dialog"
       aria-modal="true"
       aria-label={`Fotografie ${index + 1} din ${photos.length}`}
-      className="fixed inset-0 z-[2000] bg-ink/96 text-paper flex flex-col select-none"
+      className="fixed inset-0 z-[2000] bg-ink/95 text-paper flex flex-col select-none"
       onClick={onClose}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
