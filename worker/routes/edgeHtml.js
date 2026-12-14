@@ -1,5 +1,22 @@
-const CANONICAL_ORIGIN = "https://medias.run";
-const ORG_NAME = "Asociația Binderbubi Run & Hike";
+import {
+  CANONICAL_ORIGIN,
+  GENERAL_FAQ_ITEMS,
+  MST_FAQ_ITEMS,
+  MST_REGISTER_URL,
+  ORG_BANK,
+  ORG_IBAN,
+  ORG_NAME,
+  STATIC_META,
+} from "../../src/shared/routeMeta.js";
+import { routes as weeklyRoutes, summerTrailsRoutes } from "../../src/features/routes/data/routes.js";
+
+const ASSET_EXTENSION_RE = /\.[a-z0-9]{2,6}$/i;
+
+const PERMANENT_REDIRECTS = {
+  "/asociatie": "/",
+  "/mst": "/summertrails",
+  "/trasee": "/alergari#trasee",
+};
 
 function escapeAttr(str = "") {
   return String(str)
@@ -31,13 +48,108 @@ function toAbsoluteUrl(maybePath, origin) {
   return `${origin}${maybePath.startsWith("/") ? "" : "/"}${maybePath}`;
 }
 
+function toIsoDateTime(value, { localBucharest = false } = {}) {
+  if (!value) return undefined;
+  const s = String(value).trim();
+  if (!s) return undefined;
+
+  // Already ISO-8601 with timezone offset or Z
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})$/.test(s)) {
+    return s;
+  }
+
+  // SQLite datetime('now') format: "YYYY-MM-DD HH:MM:SS" (UTC)
+  const sqliteMatch = s.match(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/);
+  if (sqliteMatch) {
+    return `${sqliteMatch[1]}T${sqliteMatch[2]}Z`;
+  }
+
+  // Local datetime without timezone: "YYYY-MM-DDTHH:mm" or "YYYY-MM-DDTHH:mm:ss"
+  const localMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})(?::(\d{2}))?$/);
+  if (localMatch) {
+    const [, y, m, d, hm, sec = "00"] = localMatch;
+    if (localBucharest) {
+      const month = Number(m);
+      // Approximate Romania DST (EEST +03:00 Apr-Oct, EET +02:00 Nov-Mar)
+      const offset = month >= 4 && month <= 10 ? "+03:00" : "+02:00";
+      return `${y}-${m}-${d}T${hm}:${sec}${offset}`;
+    }
+    return `${y}-${m}-${d}T${hm}:${sec}Z`;
+  }
+
+  // Plain date: "YYYY-MM-DD"
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+    return s;
+  }
+
+  return undefined;
+}
+
+// XSS-safe markdown-to-HTML subset for crawler SSR fallback inside #root
+function renderMarkdownToSafeHtml(markdown = "") {
+  const lines = String(markdown || "").replace(/\r\n/g, "\n").split("\n");
+  const blocks = [];
+  let paragraphLines = [];
+  let listItems = [];
+
+  const formatInline = (text) =>
+    escapeHtml(text)
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]+)\)/g, (_, label, href) => {
+        return `<a href="${escapeAttr(href)}">${label}</a>`;
+      });
+
+  const flushParagraph = () => {
+    if (!paragraphLines.length) return;
+    blocks.push(`<p>${formatInline(paragraphLines.join(" "))}</p>`);
+    paragraphLines = [];
+  };
+
+  const flushList = () => {
+    if (!listItems.length) return;
+    blocks.push(`<ul>${listItems.map((item) => `<li>${formatInline(item)}</li>`).join("")}</ul>`);
+    listItems = [];
+  };
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) {
+      flushParagraph();
+      flushList();
+      continue;
+    }
+
+    const headingMatch = line.match(/^(#{1,4})\s+(.+)$/);
+    if (headingMatch) {
+      flushParagraph();
+      flushList();
+      const level = Math.min(4, Math.max(2, headingMatch[1].length + (headingMatch[1].length === 1 ? 1 : 0)));
+      blocks.push(`<h${level}>${formatInline(headingMatch[2])}</h${level}>`);
+      continue;
+    }
+
+    const listMatch = line.match(/^[-*•]\s+(.+)$/);
+    if (listMatch) {
+      flushParagraph();
+      listItems.push(listMatch[1]);
+      continue;
+    }
+
+    flushList();
+    paragraphLines.push(line);
+  }
+
+  flushParagraph();
+  flushList();
+  return blocks.join("");
+}
+
 const HERO_PRELOAD = [
   `<link rel="preload" as="image" href="/images/hero1-800.webp" imagesrcset="/images/hero1-800.webp 800w, /images/hero1-1000.webp 1000w, /images/hero1.webp 1600w" imagesizes="100vw" fetchpriority="high" />`,
 ];
 
 const STATIC_PRELOADS = {
   "/": HERO_PRELOAD,
-  "/asociatie": HERO_PRELOAD,
   "/alergari": HERO_PRELOAD,
   "/coffeerun": [
     `<link rel="preload" as="image" href="/images/evenimente/coffeerun6dec-800.webp" imagesrcset="/images/evenimente/coffeerun6dec-800.webp 800w, /images/evenimente/coffeerun6dec.webp 1600w" imagesizes="100vw" fetchpriority="high" />`,
@@ -45,52 +157,29 @@ const STATIC_PRELOADS = {
   "/summertrails": [
     `<link rel="preload" as="image" href="/images/evenimente/summertrails1-800.webp" imagesrcset="/images/evenimente/summertrails1-800.webp 800w, /images/evenimente/summertrails1.webp 1600w" imagesizes="(max-width: 768px) 100vw, 66vw" fetchpriority="high" />`,
   ],
-  "/mst": [
-    `<link rel="preload" as="image" href="/images/evenimente/summertrails1-800.webp" imagesrcset="/images/evenimente/summertrails1-800.webp 800w, /images/evenimente/summertrails1.webp 1600w" imagesizes="(max-width: 768px) 100vw, 66vw" fetchpriority="high" />`,
-  ],
 };
 
-const MST_FAQ_SCHEMA = [
-  {
-    q: "Când și unde are loc Mediaș Summer Trails 2027 (MST)?",
-    a: "Mediaș Summer Trails 2027 (MST 2027) are loc sâmbătă, 19 iunie 2027, în Mediaș, județul Sibiu, pe dealurile și potecile din jurul orașului.",
-  },
-  {
-    q: "Ce probe include concursul de alergare trail MST 2027?",
-    a: "Concursul include patru probe pentru toate nivelurile: Cursa Regină (24 km, +684 m D+), Cursa Celor Ambițioși (12 km, +348 m D+), Cursa Scurtă (6,5 km, +155 m D+) și Family Run (1,4 km).",
-  },
-  {
-    q: "Cum mă înscriu la Mediaș Summer Trails 2027?",
-    a: "Înscrierile online pentru MST 2027 se fac prin platforma CronoHub, accesând butonul «Înscrie-te acum» de pe pagina oficială medias.run/summertrails.",
-  },
-  {
-    q: "Pot descărca traseele GPX înainte de cursă?",
-    a: "Da! Pe pagina oficială găsești hărțile interactive cu profil de elevație și buton de descărcare .gpx pentru toate cele 4 probe, compatibile cu Garmin, Strava, Coros, Suunto și telefon.",
-  },
-  {
-    q: "Ce cauză caritabilă susține Mediaș Summer Trails?",
-    a: "10% din fiecare taxă de înscriere la MST 2027 merge către proiectul «Bursele Specialiștilor», sprijinind terapeuții de la Centrul Terapeutic Pruncul Isus Mediaș și Asociația Sfântul Casian.",
-  },
-];
+function buildOrgRef(origin) {
+  return {
+    "@type": "Organization",
+    "@id": `${origin}/#organization`,
+    name: ORG_NAME,
+    url: origin,
+  };
+}
 
-const GENERAL_FAQ_SCHEMA = [
-  {
-    q: "Pot să vin dacă nu am experiență?",
-    a: "Da! Grupul nostru este deschis oricui. Alergăm în ritm confortabil și nimeni nu rămâne singur pe traseu.",
-  },
-  {
-    q: "Când au loc alergările?",
-    a: "De obicei ne întâlnim marți și joi. Ora și ziua exactă sunt anunțate pe pagina noastră de Facebook Binderbubi Backyard Running.",
-  },
-  {
-    q: "Cum pot descărca și folosi un fișier GPX?",
-    a: "Pe pagina Trasee sau în paginile concursurilor poți explora traseul direct pe harta interactivă și poți apăsa «Descarcă GPX» pentru a-l încărca în Garmin Connect, Strava, Coros, Suunto sau aplicații de navigație.",
-  },
-  {
-    q: "Cum pot susține Asociația Binderbubi Run & Hike?",
-    a: "Poți redirecționa gratuit 3,5% din impozitul pe venit prin Formularul 230 de pe pagina Asociației, poți solicita un contract de sponsorizare pentru firme la medias.run@gmail.com sau poți dona în contul UniCredit Bank Mediaș RO41BACX0000004241256000.",
-  },
-];
+function buildWebSiteJsonLd(origin) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${origin}/#website`,
+    url: origin,
+    name: ORG_NAME,
+    alternateName: "medias.run",
+    inLanguage: "ro-RO",
+    publisher: buildOrgRef(origin),
+  };
+}
 
 function buildFaqJsonLd(items) {
   return {
@@ -134,7 +223,6 @@ function buildMstEventJsonLd(origin) {
       `${origin}/logo/mst/logo-512.png`,
     ],
     startDate: "2027-06-19T09:30:00+03:00",
-    endDate: "2027-06-19T17:00:00+03:00",
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     sport: "Trail running",
@@ -153,150 +241,53 @@ function buildMstEventJsonLd(origin) {
         longitude: 24.35,
       },
     },
-    organizer: {
-      "@type": "Organization",
-      name: ORG_NAME,
-      url: origin,
-    },
+    organizer: buildOrgRef(origin),
     offers: {
       "@type": "Offer",
-      url: "https://cronohub.ro/events/medias-summer-trails-2027/registration",
+      url: MST_REGISTER_URL,
       availability: "https://schema.org/InStock",
-      priceCurrency: "RON",
     },
   };
 }
 
-const STATIC_META = {
-  "/": {
-    h1: "Asociația Binderbubi Run & Hike",
-    title: "Asociația Binderbubi Run & Hike | Alergare Mediaș, Concursuri Trail 2027 & Proiecte Caritabile",
-    description:
-      "Asociația Binderbubi Run & Hike Mediaș: alergări săptămânale, trasee GPX, competiții de trail precum Mediaș Summer Trails 2027 (MST) și proiectul caritabil Bursele Specialiștilor.",
-    image: "/images/hero1.webp",
-  },
-  "/asociatie": {
-    h1: "Asociația Binderbubi Run & Hike",
-    canonicalPath: "/",
-    title: "Asociația Binderbubi Run & Hike | Alergare Mediaș, Concursuri Trail 2027 & Proiecte Caritabile",
-    description:
-      "Asociația Binderbubi Run & Hike Mediaș: alergări săptămânale, trasee GPX, competiții de trail precum Mediaș Summer Trails 2027 (MST) și proiectul caritabil Bursele Specialiștilor.",
-    image: "/images/hero1.webp",
-  },
-  "/alergari": {
-    h1: "Binderbubi Backyard Running — Alergări Săptămânale & Trasee GPX",
-    crumb: "Alergări săptămânale",
-    title: "Alergări Săptămânale Mediaș — Binderbubi Backyard Running & Trasee GPX",
-    description:
-      "Alergările săptămânale de grup Binderbubi Backyard Running din Mediaș (marți și joi) și șapte trasee de alergare trail și șosea cu hărți interactive și descărcare GPX.",
-    image: "/images/hero1.webp",
-  },
-  "/bursele-specialistilor": {
-    h1: "Bursele Specialiștilor — Împreună putem face mai mult!",
-    crumb: "Bursele Specialiștilor",
-    title: "Bursele Specialiștilor — Proiect Caritabil Mediaș | Binderbubi Run & Hike",
-    description:
-      "Proiectul caritabil Bursele Specialiștilor (obiectiv 30.000 lei) al Asociației Binderbubi Run & Hike: sprijinim terapeuții de la Centrul Terapeutic Pruncul Isus și Asociația Sfântul Casian din Mediaș.",
-    image: "/images/hero1.webp",
-  },
-  "/trasee": {
-    h1: "Trasee de Alergare Recomandate în Mediaș",
-    crumb: "Trasee GPX",
-    title: "Trasee de Alergare Mediaș cu Hărți GPX Interactive | medias.run",
-    description:
-      "Șapte trasee de alergare trail și șosea testate în jurul Mediașului, de la 4 km la 21 km pe Via Transilvanica, cu hărți interactive, profil de elevație și descărcare GPX.",
-    image: "/images/hero1.webp",
-  },
-  "/articole": {
-    h1: "Articole Comunitate",
-    crumb: "Articole",
-    title: "Articole & Noutăți Comunitate | Binderbubi Run & Hike Mediaș",
-    description:
-      "Citește povești de pe poteci, rapoarte de la competiții, anunțuri oficiale și vești despre acțiunile caritabile ale Asociației Binderbubi Run & Hike.",
-    image: "/images/hero1.webp",
-  },
-  "/galerie": {
-    h1: "Galerie Foto — Binderbubi Run & Hike",
-    crumb: "Galerie Foto",
-    title: "Galerie Foto Albume Alergare & Evenimente Mediaș | medias.run",
-    description:
-      "Albume foto din alergările de grup, concursurile și evenimentele organizate de Asociația Binderbubi Run & Hike în Mediaș. Răsfoiește și descarcă pozele la calitate HD.",
-    image: "/images/hero1.webp",
-  },
-  "/coffeerun": {
-    h1: "Mediaș Coffee Run – 6 Decembrie 2026",
-    crumb: "Mediaș Coffee Run",
-    title: "Mediaș Coffee Run – 6 Decembrie 2026 | Alergare Caritabilă Aterm",
-    description:
-      "Pe 6 decembrie 2026 la Aterm Mediaș alergăm pentru Bursele Specialiștilor: trasee GPX de 10 km, 5 km și 500 m copii, regulament și detalii de înscriere.",
-    image: "/images/evenimente/coffeerun6dec.webp",
-  },
-  "/coffeerun2": {
-    h1: "Mediaș Coffee Run – 1 Iunie",
-    crumb: "Coffee Run 1 Iunie",
-    title: "Coffee Run 1 Iunie Mediaș | Alergare Comunitară pentru Educație",
-    description:
-      "Ediția de 1 Iunie a Mediaș Coffee Run: patru trasee în centrul orașului cu hărți GPX interactive, organizată pentru susținerea echipei de robotică The Resistance.",
-    image: "/images/evenimente/coffeerun.webp",
-  },
-  "/coffeerunandwine": {
-    h1: "Coffee Run & Wine – Via Medwine",
-    crumb: "Coffee Run & Wine",
-    title: "Coffee Run & Wine – Via Medwine Mediaș | Trasee GPX și Detalii",
-    description:
-      "Alergare printre viile Medwine din Mediaș: traseele Wine Run (5 km), Coffee Run (2,25 km) și Kids Run (650 m) cu hărți interactive și fișiere GPX.",
-    image: "/images/evenimente/coffeerunandwine2.webp",
-  },
-  "/summertrails": {
-    h1: "Mediaș Summer Trails 2027 (MST)",
-    crumb: "Mediaș Summer Trails 2027",
-    title: "Mediaș Summer Trails 2027 (MST) — Concurs de Alergare Trail în Mediaș, Sibiu",
-    description:
-      "Înscrie-te la Mediaș Summer Trails (MST 2027), concurs de alergare trail pe 19 iunie 2027 în Mediaș, jud. Sibiu: probe 24K, 12K, 6.5K și Family Run cu trasee GPX.",
-    image: "/images/evenimente/summertrails1.webp",
-  },
-  "/mst": {
-    canonicalPath: "/summertrails",
-    h1: "Mediaș Summer Trails 2027 (MST)",
-    crumb: "Mediaș Summer Trails 2027",
-    title: "Mediaș Summer Trails 2027 (MST) — Concurs de Alergare Trail în Mediaș, Sibiu",
-    description:
-      "Înscrie-te la Mediaș Summer Trails (MST 2027), concurs de alergare trail pe 19 iunie 2027 în Mediaș, jud. Sibiu: probe 24K, 12K, 6.5K și Family Run cu trasee GPX.",
-    image: "/images/evenimente/summertrails1.webp",
-  },
-  "/autism24h": {
-    h1: "Autism 24h Mamaia",
-    crumb: "Autism 24h",
-    title: "Autism 24h Mamaia – Echipele din Mediaș | Binderbubi Run & Hike",
-    description:
-      "24 de alergători din Mediaș, 24 de ore de alergare pe nisip la Autism 24h Mamaia pentru terapia copiilor cu autism. Vezi proiectele și echipele noastre.",
-    image: "/images/evenimente/autism24h.webp",
-  },
-  "/provocare": {
-    h1: "Aleargă pe Străzile Mediașului",
-    crumb: "Provocare MST",
-    title: "Provocare: Aleargă pe Străzile Mediașului | Mediaș Summer Trails",
-    description:
-      "Desenează prin alergare cel mai lung traseu valid pe străzile din Mediaș și câștigă o înscriere gratuită la Mediaș Summer Trails. Vezi regulamentul complet.",
-    image: "/images/exemplu.webp",
-  },
-  "/faq": {
-    h1: "Întrebări Frecvente",
-    crumb: "FAQ",
-    title: "Întrebări Frecvente (FAQ) | Alergări, GPX, Sponsorizări & IBAN",
-    description:
-      "Răspunsuri rapide despre alergările de grup din Mediaș, utilizarea fișierelor GPX și cum poți susține Asociația Binderbubi Run & Hike prin Formularul 230 sau donații.",
-    image: "/images/hero1.webp",
-  },
-  "/politica-confidentialitate": {
-    h1: "Politică de Confidențialitate",
-    crumb: "Politică de Confidențialitate",
-    title: "Politică de Confidențialitate | Binderbubi Run & Hike (medias.run)",
-    description:
-      "Informații privind protecția datelor, politica fără cookie-uri de urmărire și contorizarea anonimă a vizitelor pe site-ul Asociației Binderbubi Run & Hike.",
-    image: "/images/hero1.webp",
-  },
-};
+async function fetchListingLinks(pathname, env) {
+  if (!env.DB) return null;
+
+  try {
+    if (pathname === "/") {
+      const [articlesRes, racesRes] = await Promise.all([
+        env.DB.prepare(
+          `SELECT slug, title, excerpt FROM articles WHERE status = 'published' ORDER BY published_at DESC, id DESC LIMIT 6`,
+        ).all(),
+        env.DB.prepare(
+          `SELECT slug, title, date_label FROM races WHERE status = 'published' ORDER BY event_date DESC, id DESC LIMIT 10`,
+        ).all(),
+      ]);
+      return {
+        articles: articlesRes?.results || [],
+        races: racesRes?.results || [],
+      };
+    }
+
+    if (pathname === "/articole") {
+      const res = await env.DB.prepare(
+        `SELECT slug, title, excerpt, published_at FROM articles WHERE status = 'published' ORDER BY published_at DESC, id DESC LIMIT 50`,
+      ).all();
+      return { articles: res?.results || [] };
+    }
+
+    if (pathname === "/galerie") {
+      const res = await env.DB.prepare(
+        `SELECT slug, title, description, event_date FROM gallery_albums WHERE status = 'published' AND COALESCE(is_private, 0) = 0 ORDER BY event_date DESC, id DESC LIMIT 50`,
+      ).all();
+      return { albums: res?.results || [] };
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
 
 async function fetchInitialData(pathname, env) {
   if (!env.DB) return null;
@@ -414,10 +405,10 @@ async function fetchInitialData(pathname, env) {
         slug,
         item,
         noindex: isPrivate,
-        title: `${album.title} — Galerie Foto | Binderbubi Run & Hike`,
+        title: `${album.title} | Galerie Foto Binderbubi Run & Hike`,
         description:
           album.description ||
-          `Album foto ${album.title} (${photoCount} fotografii) — Asociația Binderbubi Run & Hike Mediaș.`,
+          `Album foto ${album.title} (${photoCount} fotografii) al Asociației Binderbubi Run & Hike Mediaș.`,
         coverUrl: album.cover_url || photos?.[0]?.webp_url || "",
       };
     } catch {
@@ -428,24 +419,188 @@ async function fetchInitialData(pathname, env) {
   return null;
 }
 
+function buildSsrBodyHtml(normalizedPath, initial, listing) {
+  if (initial?.type === "article" && initial.item) {
+    const bodyHtml = renderMarkdownToSafeHtml(initial.item.content);
+    return `<article class="mt-8 space-y-4"><p class="text-xs font-mono uppercase text-ink/60">${escapeHtml(initial.item.published_at || "")}</p>${bodyHtml}<p class="pt-4"><a href="/articole">Toate articolele</a></p></article>`;
+  }
+
+  if (initial?.type === "race" && initial.item) {
+    const descHtml = renderMarkdownToSafeHtml(initial.item.description);
+    const routesHtml = (initial.item.routes || []).length
+      ? `<section class="mt-6"><h2>Trasee și fișiere GPX</h2><ul>${initial.item.routes
+          .map(
+            (r) =>
+              `<li><strong>${escapeHtml(r.name)}</strong>${r.distance_km ? ` (${escapeHtml(r.distance_km)} km)` : ""}${r.elevation_m ? ` +${escapeHtml(r.elevation_m)} m D+` : ""}${r.gpx_url ? ` <a href="${escapeAttr(r.gpx_url)}">Descarcă GPX</a>` : ""}</li>`,
+          )
+          .join("")}</ul></section>`
+      : "";
+    return `<article class="mt-8 space-y-4">${descHtml}${routesHtml}</article>`;
+  }
+
+  if (initial?.type === "album" && initial.item && !initial.noindex) {
+    return `<section class="mt-8 space-y-3"><p>${escapeHtml(initial.item.photo_count)} fotografii${initial.item.event_date ? ` (${escapeHtml(initial.item.event_date)})` : ""}.</p><p><a href="/galerie">Înapoi la toate albumele foto</a></p></section>`;
+  }
+
+  if (normalizedPath === "/") {
+    const dynamicRaceLinks = (listing?.races || [])
+      .map((r) => `<li><a href="/concurs/${encodeURIComponent(r.slug)}">${escapeHtml(r.title)}</a></li>`)
+      .join("");
+    const articleLinks = (listing?.articles || [])
+      .map(
+        (a) =>
+          `<li><a href="/articole/${encodeURIComponent(a.slug)}">${escapeHtml(a.title)}</a>${a.excerpt ? ` - ${escapeHtml(a.excerpt)}` : ""}</li>`,
+      )
+      .join("");
+
+    return [
+      `<section class="mt-8 space-y-4">`,
+      `<h2>Direcțiile asociației în Mediaș</h2>`,
+      `<ul>`,
+      `<li><a href="/alergari">Alergări săptămânale marți și joi și 7 trasee GPX în Mediaș</a></li>`,
+      `<li><a href="/summertrails">Mediaș Summer Trails 2027 (MST), concurs de alergare trail pe 19 iunie 2027</a></li>`,
+      `<li><a href="/bursele-specialistilor">Bursele Specialiștilor, proiect caritabil pentru copiii cu dizabilități din Mediaș</a></li>`,
+      `</ul>`,
+      `<h2>Evenimente în Mediaș și în zonă</h2>`,
+      `<ul>${dynamicRaceLinks}<li><a href="/summertrails">Mediaș Summer Trails 2027</a></li><li><a href="/coffeerun">Mediaș Coffee Run, 6 decembrie 2026</a></li><li><a href="/coffeerunandwine">Coffee Run &amp; Wine, Via Medwine Mediaș</a></li><li><a href="/autism24h">Autism 24h Mamaia, echipele din Mediaș</a></li><li><a href="/coffeerun2">Coffee Run 1 Iunie Mediaș</a></li></ul>`,
+      articleLinks ? `<h2>Ultimele articole</h2><ul>${articleLinks}</ul>` : "",
+      `</section>`,
+    ].join("");
+  }
+
+  if (normalizedPath === "/articole" && listing?.articles?.length) {
+    const items = listing.articles
+      .map(
+        (a) =>
+          `<li><a href="/articole/${encodeURIComponent(a.slug)}">${escapeHtml(a.title)}</a>${a.excerpt ? `<p>${escapeHtml(a.excerpt)}</p>` : ""}</li>`,
+      )
+      .join("");
+    return `<section class="mt-8"><h2>Articole publicate</h2><ul>${items}</ul></section>`;
+  }
+
+  if (normalizedPath === "/galerie" && listing?.albums?.length) {
+    const items = listing.albums
+      .map(
+        (alb) =>
+          `<li><a href="/galerie/${encodeURIComponent(alb.slug)}">${escapeHtml(alb.title)}</a>${alb.description ? `<p>${escapeHtml(alb.description)}</p>` : ""}</li>`,
+      )
+      .join("");
+    return `<section class="mt-8"><h2>Albume foto</h2><ul>${items}</ul></section>`;
+  }
+
+  if (normalizedPath === "/alergari") {
+    const items = weeklyRoutes
+      .map(
+        (r) =>
+          `<li><h3>${escapeHtml(r.name)} (${escapeHtml(r.km)} km, +${escapeHtml(r.elevation)} m D+)</h3><p>${escapeHtml(r.description.split("\n")[0])}</p><a href="${escapeAttr(r.gpx)}">Descarcă GPX ${escapeHtml(r.name)}</a></li>`,
+      )
+      .join("");
+    return `<section class="mt-8 space-y-4"><h2>7 trasee de alergare GPX recomandate în Mediaș</h2><ul>${items}</ul><p><a href="/summertrails">Vezi concursul Mediaș Summer Trails 2027</a> · <a href="/faq">Întrebări frecvente</a></p></section>`;
+  }
+
+  if (normalizedPath === "/summertrails") {
+    const probes = summerTrailsRoutes
+      .map(
+        (r) =>
+          `<li><h3>${escapeHtml(r.name)} (${escapeHtml(r.km)} km, +${escapeHtml(r.elevation)} m D+)</h3><a href="${escapeAttr(r.gpx)}">Descarcă GPX ${escapeHtml(r.name)}</a></li>`,
+      )
+      .join("");
+    const faqs = MST_FAQ_ITEMS.map(
+      (f) => `<div><h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p></div>`,
+    ).join("");
+    return `<section class="mt-8 space-y-6"><h2>Probe și trasee GPX Mediaș Summer Trails 2027</h2><ul>${probes}</ul><p>10% din fiecare taxă de înscriere susține <a href="/bursele-specialistilor">Bursele Specialiștilor</a>. Participă și la <a href="/provocare">provocarea de alergare pe străzile Mediașului</a>.</p><h2>Întrebări frecvente MST 2027</h2>${faqs}</section>`;
+  }
+
+  if (normalizedPath === "/bursele-specialistilor") {
+    return `<section class="mt-8 space-y-4"><h2>Beneficiari și donații</h2><p>Sprijinim terapeuții de la Centrul Terapeutic Pruncul Isus Mediaș și Asociația Sfântul Casian. Obiectiv campanie: 30.000 lei. Donații directe în contul ${escapeHtml(ORG_BANK)}: ${escapeHtml(ORG_IBAN)}.</p><p><a href="/summertrails">Înscrie-te la Mediaș Summer Trails 2027 (10% spre proiect)</a> · <a href="/coffeerun">Detalii Mediaș Coffee Run</a></p></section>`;
+  }
+
+  if (normalizedPath === "/faq") {
+    const faqs = GENERAL_FAQ_ITEMS.map(
+      (f) => `<div><h2>${escapeHtml(f.q)}</h2><p>${escapeHtml(f.a)}</p></div>`,
+    ).join("");
+    return `<section class="mt-8 space-y-4">${faqs}<p><a href="/alergari#trasee">Explorează traseele GPX din Mediaș</a> · <a href="/">Pagina principală a asociației</a></p></section>`;
+  }
+
+  return "";
+}
+
+function buildNotFoundResponse(htmlTemplate, requestMethod) {
+  let html = htmlTemplate;
+  html = html.replace(
+    /<title>[^<]*<\/title>/i,
+    "<title>404 - Pagina nu există | Binderbubi Run &amp; Hike</title>",
+  );
+  html = html.replace(
+    /<meta\s+name="description"[^>]*>/i,
+    '<meta name="description" content="Această pagină nu există pe medias.run." />',
+  );
+  html = html.replace(
+    "</head>",
+    '  <meta name="robots" content="noindex, nofollow" />\n  </head>',
+  );
+  const ssr404 =
+    '<div id="root"><main class="min-h-screen bg-paper text-ink max-w-2xl mx-auto px-6 py-24 text-center"><h1>404 - Pagina nu există</h1><p>Ai ieșit de pe traseu. Pagina căutată nu a fost găsită.</p><p><a href="/">Înapoi la pagina principală</a></p></main></div>';
+  html = html.replace('<div id="root"></div>', ssr404);
+
+  return new Response(requestMethod === "HEAD" ? null : html, {
+    status: 404,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+    },
+  });
+}
+
 export async function handleEdgeHtml(request, env, url) {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
+
+  // Let static asset requests fall through directly to env.ASSETS
+  if (ASSET_EXTENSION_RE.test(url.pathname)) {
+    return null;
+  }
 
   const accept = request.headers.get("Accept") || "";
   if (accept && !accept.includes("text/html") && !accept.includes("*/*")) {
     return null;
   }
 
-  const normalizedPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : "/";
-  const staticMeta = STATIC_META[normalizedPath] || null;
-  const staticPreloads = STATIC_PRELOADS[normalizedPath] || null;
-  const isDynamic =
-    /^\/articole\/[^/]+$/.test(normalizedPath) ||
-    /^\/concurs\/[^/]+$/.test(normalizedPath) ||
-    /^\/galerie\/[^/]+$/.test(normalizedPath);
+  const canonicalOrigin =
+    url.hostname === "localhost" || url.hostname === "127.0.0.1"
+      ? url.origin
+      : CANONICAL_ORIGIN;
 
-  if (!staticMeta && !staticPreloads && !isDynamic) {
-    return null;
+  // 301 redirect trailing-slash URLs to canonical non-trailing-slash URLs
+  if (url.pathname.length > 1 && url.pathname.endsWith("/")) {
+    const cleanPath = url.pathname.replace(/\/+$/, "") || "/";
+    const redirectTarget = PERMANENT_REDIRECTS[cleanPath] || cleanPath;
+    const targetUrl = redirectTarget.includes("#")
+      ? `${canonicalOrigin}${redirectTarget}`
+      : `${canonicalOrigin}${redirectTarget}${url.search}`;
+    return new Response(null, {
+      status: 301,
+      headers: {
+        Location: targetUrl,
+        "Cache-Control": "public, max-age=3600",
+      },
+    });
+  }
+
+  const normalizedPath = url.pathname;
+
+  // 301 permanent redirects for legacy / alias routes
+  if (PERMANENT_REDIRECTS[normalizedPath]) {
+    const target = PERMANENT_REDIRECTS[normalizedPath];
+    const targetUrl = target.includes("#")
+      ? `${canonicalOrigin}${target}`
+      : `${canonicalOrigin}${target}${url.search}`;
+    return new Response(null, {
+      status: 301,
+      headers: {
+        Location: targetUrl,
+        "Cache-Control": "public, max-age=3600",
+      },
+    });
   }
 
   const assetReq = new Request(new URL("/", url.origin), {
@@ -453,9 +608,41 @@ export async function handleEdgeHtml(request, env, url) {
     headers: { Accept: "text/html" },
   });
 
-  const [assetRes, initial] = await Promise.all([
+  // Private admin route: serve SPA shell with strict noindex + no-store
+  if (normalizedPath === "/admin") {
+    const assetRes = await env.ASSETS.fetch(assetReq);
+    if (!assetRes.ok) return null;
+    let html = await assetRes.text();
+    html = html.replace(
+      /<title>[^<]*<\/title>/i,
+      "<title>Admin | Binderbubi Run &amp; Hike</title>",
+    );
+    html = html.replace(
+      "</head>",
+      '  <meta name="robots" content="noindex, nofollow" />\n  </head>',
+    );
+    return new Response(request.method === "HEAD" ? null : html, {
+      status: 200,
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+      },
+    });
+  }
+
+  const staticMeta = STATIC_META[normalizedPath] || null;
+  const staticPreloads = STATIC_PRELOADS[normalizedPath] || null;
+  const isDynamic =
+    /^\/articole\/[^/]+$/.test(normalizedPath) ||
+    /^\/concurs\/[^/]+$/.test(normalizedPath) ||
+    /^\/galerie\/[^/]+$/.test(normalizedPath);
+  const needsListing =
+    normalizedPath === "/" || normalizedPath === "/articole" || normalizedPath === "/galerie";
+
+  const [assetRes, initial, listing] = await Promise.all([
     env.ASSETS.fetch(assetReq),
     isDynamic ? fetchInitialData(normalizedPath, env) : Promise.resolve(null),
+    needsListing ? fetchListingLinks(normalizedPath, env) : Promise.resolve(null),
   ]);
 
   if (!assetRes.ok || !(assetRes.headers.get("content-type") || "").includes("text/html")) {
@@ -463,12 +650,14 @@ export async function handleEdgeHtml(request, env, url) {
   }
 
   let html = await assetRes.text();
+
+  // Unknown route or missing dynamic slug -> real HTTP 404 + noindex
+  if (!staticMeta && !initial) {
+    return buildNotFoundResponse(html, request.method);
+  }
+
   const headInjections = [];
   const jsonLdBlocks = [];
-  const canonicalOrigin =
-    url.hostname === "localhost" || url.hostname === "127.0.0.1"
-      ? url.origin
-      : CANONICAL_ORIGIN;
 
   if (staticPreloads) {
     headInjections.push(...staticPreloads);
@@ -483,172 +672,170 @@ export async function handleEdgeHtml(request, env, url) {
         canonicalPath: normalizedPath,
         ogType: initial.type === "article" ? "article" : "website",
       }
-    : staticMeta
-      ? {
-          h1: staticMeta.h1,
-          title: staticMeta.title,
-          description: staticMeta.description,
-          image: staticMeta.image,
-          canonicalPath: staticMeta.canonicalPath || normalizedPath,
-          ogType: "website",
-        }
-      : null;
+    : {
+        h1: staticMeta.h1,
+        title: staticMeta.title,
+        description: staticMeta.description,
+        image: staticMeta.image,
+        canonicalPath: staticMeta.canonicalPath || normalizedPath,
+        ogType: "website",
+      };
 
-  if (meta) {
-    const canonicalUrl = `${canonicalOrigin}${meta.canonicalPath}`;
+  const canonicalUrl = `${canonicalOrigin}${meta.canonicalPath}`;
 
-    html = html.replace(
-      /<title>[^<]*<\/title>/i,
-      `<title>${escapeHtml(meta.title)}</title>`,
-    );
-    html = html.replace(
-      /<meta\s+name="description"[^>]*>/i,
-      `<meta name="description" content="${escapeAttr(meta.description)}" />`,
-    );
+  html = html.replace(
+    /<title>[^<]*<\/title>/i,
+    `<title>${escapeHtml(meta.title)}</title>`,
+  );
+  html = html.replace(
+    /<meta\s+name="description"[^>]*>/i,
+    `<meta name="description" content="${escapeAttr(meta.description)}" />`,
+  );
 
-    // Semantic SSR fallback inside #root (including crawlable internal links) so non-JS crawlers see H1, summary, and site navigation immediately.
-    if (meta.h1) {
-      const navHtml = `<nav aria-label="Navigație" class="flex flex-wrap gap-4 text-xs font-mono uppercase mb-8 text-ink/70"><a href="/">Asociație</a><a href="/alergari">Alergări săptămânale</a><a href="/summertrails">MST 2027</a><a href="/galerie">Galerie</a><a href="/bursele-specialistilor">Bursele Specialiștilor</a><a href="/articole">Articole</a><a href="/faq">FAQ</a></nav>`;
-      const ssrShell = `<div id="root"><main class="min-h-screen bg-paper text-ink max-w-4xl mx-auto px-6 py-16">${navHtml}<h1 class="font-display text-4xl md:text-6xl font-black uppercase mb-4">${escapeHtml(meta.h1)}</h1><p class="text-ink/75 text-base md:text-lg leading-relaxed">${escapeHtml(meta.description)}</p></main></div>`;
-      html = html.replace('<div id="root"></div>', ssrShell);
-    }
+  // Semantic SSR fallback inside #root with full content and crawlable links for non-JS crawlers
+  if (meta.h1) {
+    const navHtml = `<nav aria-label="Navigație" class="flex flex-wrap gap-4 text-xs font-mono uppercase mb-8 text-ink/70"><a href="/">Asociație</a><a href="/alergari">Alergări săptămânale</a><a href="/summertrails">Summer Trails 2027</a><a href="/galerie">Galerie</a><a href="/bursele-specialistilor">Bursele Specialiștilor</a><a href="/articole">Articole</a><a href="/faq">FAQ</a></nav>`;
+    const bodyHtml = buildSsrBodyHtml(normalizedPath, initial, listing);
+    const ssrShell = `<div id="root"><main class="min-h-screen bg-paper text-ink max-w-4xl mx-auto px-6 py-16">${navHtml}<h1 class="font-display text-4xl md:text-6xl font-black uppercase mb-4">${escapeHtml(meta.h1)}</h1><p class="text-ink/75 text-base md:text-lg leading-relaxed">${escapeHtml(meta.description)}</p>${bodyHtml}</main></div>`;
+    html = html.replace('<div id="root"></div>', ssrShell);
+  }
 
+  headInjections.push(
+    `<link rel="canonical" href="${escapeAttr(canonicalUrl)}" />`,
+    `<meta property="og:type" content="${meta.ogType}" />`,
+    `<meta property="og:title" content="${escapeAttr(meta.title)}" />`,
+    `<meta property="og:description" content="${escapeAttr(meta.description)}" />`,
+    `<meta property="og:url" content="${escapeAttr(canonicalUrl)}" />`,
+  );
+
+  if (meta.image) {
     headInjections.push(
-      `<link rel="canonical" href="${escapeAttr(canonicalUrl)}" />`,
-      `<meta property="og:type" content="${meta.ogType}" />`,
-      `<meta property="og:title" content="${escapeAttr(meta.title)}" />`,
-      `<meta property="og:description" content="${escapeAttr(meta.description)}" />`,
-      `<meta property="og:url" content="${escapeAttr(canonicalUrl)}" />`,
+      `<meta property="og:image" content="${escapeAttr(toAbsoluteUrl(meta.image, canonicalOrigin))}" />`,
     );
+  }
 
-    if (meta.image) {
-      headInjections.push(
-        `<meta property="og:image" content="${escapeAttr(toAbsoluteUrl(meta.image, canonicalOrigin))}" />`,
-      );
-    }
+  if (normalizedPath === "/") {
+    jsonLdBlocks.push(buildWebSiteJsonLd(canonicalOrigin));
+  } else if (normalizedPath === "/summertrails") {
+    html = html.replace(
+      /<meta\s+name="theme-color"[^>]*>/i,
+      `<meta name="theme-color" content="#ff751f" />`,
+    );
+    html = html.replace(
+      /<link\s+rel="(?:apple-touch-icon|manifest)"[^>]*>\s*/gi,
+      "",
+    );
+    headInjections.push(
+      `<link rel="apple-touch-icon" sizes="180x180" href="/logo/mst/apple-touch-icon.png?v=mst2" />`,
+      `<link rel="manifest" href="/logo/mst/site.webmanifest?v=mst2" />`,
+    );
+    jsonLdBlocks.push(buildMstEventJsonLd(canonicalOrigin));
+    jsonLdBlocks.push(buildFaqJsonLd(MST_FAQ_ITEMS));
+  } else if (normalizedPath === "/faq") {
+    jsonLdBlocks.push(buildFaqJsonLd(GENERAL_FAQ_ITEMS));
+  }
 
-    // Route-specific Structured Data (JSON-LD) & MST Apple/PWA icons
-    // Keep site-wide <link rel="icon"> as BRH so Google Search always uses the BRH domain favicon.
-    if (normalizedPath === "/summertrails" || normalizedPath === "/mst") {
-      html = html.replace(
-        /<meta\s+name="theme-color"[^>]*>/i,
-        `<meta name="theme-color" content="#ff751f" />`,
-      );
-      html = html.replace(
-        /<link\s+rel="(?:apple-touch-icon|manifest)"[^>]*>\s*/gi,
-        "",
-      );
-      headInjections.push(
-        `<link rel="apple-touch-icon" sizes="180x180" href="/logo/mst/apple-touch-icon.png?v=mst2" />`,
-        `<link rel="manifest" href="/logo/mst/site.webmanifest?v=mst2" />`,
-      );
-      jsonLdBlocks.push(buildMstEventJsonLd(canonicalOrigin));
-      jsonLdBlocks.push(buildFaqJsonLd(MST_FAQ_SCHEMA));
-    } else if (normalizedPath === "/faq") {
-      jsonLdBlocks.push(buildFaqJsonLd(GENERAL_FAQ_SCHEMA));
-    }
-
-    if (initial?.type === "article" && initial.item) {
-      jsonLdBlocks.push({
-        "@context": "https://schema.org",
-        "@type": "BlogPosting",
-        headline: initial.item.title,
-        description: initial.description,
-        url: canonicalUrl,
-        datePublished: initial.item.published_at,
-        dateModified: initial.item.updated_at || initial.item.published_at,
-        ...(initial.coverUrl
-          ? { image: [toAbsoluteUrl(initial.coverUrl, canonicalOrigin)] }
-          : {}),
-        author: { "@type": "Organization", name: ORG_NAME, url: canonicalOrigin },
-        publisher: {
-          "@type": "Organization",
-          name: ORG_NAME,
-          url: canonicalOrigin,
-          logo: {
-            "@type": "ImageObject",
-            url: `${canonicalOrigin}/logo/logo-512.png`,
-            width: 512,
-            height: 512,
-          },
+  if (initial?.type === "article" && initial.item) {
+    const datePublished = toIsoDateTime(initial.item.published_at);
+    const dateModified = toIsoDateTime(initial.item.updated_at) || datePublished;
+    jsonLdBlocks.push({
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: initial.item.title,
+      description: initial.description,
+      url: canonicalUrl,
+      ...(datePublished ? { datePublished } : {}),
+      ...(dateModified ? { dateModified } : {}),
+      ...(initial.coverUrl
+        ? { image: [toAbsoluteUrl(initial.coverUrl, canonicalOrigin)] }
+        : {}),
+      author: buildOrgRef(canonicalOrigin),
+      publisher: {
+        ...buildOrgRef(canonicalOrigin),
+        logo: {
+          "@type": "ImageObject",
+          url: `${canonicalOrigin}/logo/logo-512.png`,
+          width: 512,
+          height: 512,
         },
-        mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
-      });
-      jsonLdBlocks.push(
-        buildBreadcrumbJsonLd(canonicalOrigin, [
-          { name: "Acasă", path: "/" },
-          { name: "Articole", path: "/articole" },
-          { name: initial.item.title, path: normalizedPath },
-        ]),
-      );
-    } else if (initial?.type === "race" && initial.item) {
-      jsonLdBlocks.push({
-        "@context": "https://schema.org",
-        "@type": "SportsEvent",
-        name: initial.item.title,
-        description: initial.description,
-        url: canonicalUrl,
-        ...(initial.item.event_date ? { startDate: initial.item.event_date } : {}),
-        ...(initial.coverUrl
-          ? { image: [toAbsoluteUrl(initial.coverUrl, canonicalOrigin)] }
-          : {}),
-        eventStatus: "https://schema.org/EventScheduled",
-        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-        sport: "Running",
-        location: {
-          "@type": "Place",
-          name: initial.item.location || initial.item.eyebrow || "Mediaș",
-          address: {
-            "@type": "PostalAddress",
-            addressLocality: initial.item.eyebrow || "Mediaș",
-            addressCountry: "RO",
-          },
+      },
+      mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
+    });
+    jsonLdBlocks.push(
+      buildBreadcrumbJsonLd(canonicalOrigin, [
+        { name: "Acasă", path: "/" },
+        { name: "Articole", path: "/articole" },
+        { name: initial.item.title, path: normalizedPath },
+      ]),
+    );
+  } else if (initial?.type === "race" && initial.item) {
+    const startDate = toIsoDateTime(initial.item.event_date, { localBucharest: true });
+    jsonLdBlocks.push({
+      "@context": "https://schema.org",
+      "@type": "SportsEvent",
+      name: initial.item.title,
+      description: initial.description,
+      url: canonicalUrl,
+      ...(startDate ? { startDate } : {}),
+      ...(initial.coverUrl
+        ? { image: [toAbsoluteUrl(initial.coverUrl, canonicalOrigin)] }
+        : {}),
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      sport: "Running",
+      location: {
+        "@type": "Place",
+        name: initial.item.location || "Mediaș",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Mediaș",
+          addressRegion: "Sibiu",
+          addressCountry: "RO",
         },
-        organizer: { "@type": "Organization", name: ORG_NAME, url: canonicalOrigin },
-        ...(initial.item.register_url
-          ? {
-              offers: {
-                "@type": "Offer",
-                url: initial.item.register_url,
-                availability: "https://schema.org/InStock",
-                priceCurrency: "RON",
-              },
-            }
-          : {}),
-      });
-      jsonLdBlocks.push(
-        buildBreadcrumbJsonLd(canonicalOrigin, [
-          { name: "Acasă", path: "/" },
-          { name: initial.item.title, path: normalizedPath },
-        ]),
-      );
-    } else if (initial?.type === "album" && initial.item) {
-      jsonLdBlocks.push({
-        "@context": "https://schema.org",
-        "@type": "ImageGallery",
-        name: initial.item.title,
-        description: initial.description,
-        url: canonicalUrl,
-        ...(initial.coverUrl
-          ? { image: [toAbsoluteUrl(initial.coverUrl, canonicalOrigin)] }
-          : {}),
-        author: { "@type": "Organization", name: ORG_NAME, url: canonicalOrigin },
-      });
-      jsonLdBlocks.push(
-        buildBreadcrumbJsonLd(canonicalOrigin, [
-          { name: "Acasă", path: "/" },
-          { name: "Galerie Foto", path: "/galerie" },
-          { name: initial.item.title, path: normalizedPath },
-        ]),
-      );
-    } else if (staticMeta?.crumb) {
-      jsonLdBlocks.push(
-        buildBreadcrumbJsonLd(canonicalOrigin, [
-          { name: "Acasă", path: "/" },
-          { name: staticMeta.crumb, path: meta.canonicalPath },
-        ]),
-      );
-    }
+      },
+      organizer: buildOrgRef(canonicalOrigin),
+      ...(initial.item.register_url
+        ? {
+            offers: {
+              "@type": "Offer",
+              url: initial.item.register_url,
+              availability: "https://schema.org/InStock",
+            },
+          }
+        : {}),
+    });
+    jsonLdBlocks.push(
+      buildBreadcrumbJsonLd(canonicalOrigin, [
+        { name: "Acasă", path: "/" },
+        { name: initial.item.title, path: normalizedPath },
+      ]),
+    );
+  } else if (initial?.type === "album" && initial.item) {
+    jsonLdBlocks.push({
+      "@context": "https://schema.org",
+      "@type": "ImageGallery",
+      name: initial.item.title,
+      description: initial.description,
+      url: canonicalUrl,
+      ...(initial.coverUrl
+        ? { image: [toAbsoluteUrl(initial.coverUrl, canonicalOrigin)] }
+        : {}),
+      author: buildOrgRef(canonicalOrigin),
+    });
+    jsonLdBlocks.push(
+      buildBreadcrumbJsonLd(canonicalOrigin, [
+        { name: "Acasă", path: "/" },
+        { name: "Galerie Foto", path: "/galerie" },
+        { name: initial.item.title, path: normalizedPath },
+      ]),
+    );
+  } else if (staticMeta?.crumb) {
+    jsonLdBlocks.push(
+      buildBreadcrumbJsonLd(canonicalOrigin, [
+        { name: "Acasă", path: "/" },
+        { name: staticMeta.crumb, path: meta.canonicalPath },
+      ]),
+    );
   }
 
   for (const block of jsonLdBlocks) {

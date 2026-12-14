@@ -1,11 +1,10 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import usePageMeta from "../../utils/usePageMeta.js";
+import { STATIC_META } from "../../shared/routeMeta.js";
 
 export default function PrivacyPolicyPage() {
-  usePageMeta({
-    title: "Politică de Confidențialitate | Binderbubi Run & Hike",
-  });
+  usePageMeta(STATIC_META["/politica-confidentialitate"]);
 
   return (
     <div className="max-w-3xl mx-auto px-6 py-16 md:py-20">

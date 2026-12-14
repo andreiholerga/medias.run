@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { useLightbox } from "../../components/shared/Lightbox.jsx";
 import usePageMeta from "../../utils/usePageMeta.js";
+import { STATIC_META } from "../../shared/routeMeta.js";
 
 const FORM_URL = "https://forms.gle/dLbJozpEtnwXq4Vh8";
 const EXAMPLE_IMG = "/images/exemplu.webp";
@@ -37,7 +38,7 @@ const STEPS = [
 const CONSENT = [
   "Prelucrarea datelor personale furnizate prin formularul de înscriere, exclusiv în scopul organizării, desfășurării și validării concursului.",
   "Verificarea activităților sportive și a traseelor GPS transmise organizatorilor.",
-  "Publicarea numelui, a distanței realizate, a traseului și a rezultatelor pe pagina de Facebook Binderbubi Backyard Running și pe site-ul www.medias.run.",
+  "Publicarea numelui, a distanței realizate, a traseului și a rezultatelor pe pagina de Facebook Binderbubi Backyard Running și pe site-ul medias.run.",
   "Utilizarea și publicarea informațiilor și materialelor aferente participării, în scopul comunicării și promovării provocării.",
 ];
 
@@ -89,9 +90,7 @@ const UL = ({ items }) => (
 export default function ProvocarePage() {
   const { openImage } = useLightbox();
 
-  usePageMeta({
-    title: "Provocare: Aleargă pe străzile Mediașului | Mediaș Summer Trails",
-  });
+  usePageMeta(STATIC_META["/provocare"]);
 
   return (
     <div className="bg-[#fadfce] min-h-screen">
@@ -141,12 +140,12 @@ export default function ProvocarePage() {
         <div className="grid sm:grid-cols-2 gap-4 my-6">
           <div className="bg-white border border-ink/10 p-6">
             <p className="font-mono text-xs tracking-widest uppercase text-[#ff751f] mb-2">Perioada provocării</p>
-            <p className="font-display text-2xl font-black uppercase">15 Noiembrie – 15 Decembrie</p>
+            <p className="font-display text-2xl font-black uppercase">15 Noiembrie - 15 Decembrie 2026</p>
             <p className="text-sm text-ink/60 mt-2">Alergi, încerci și îți depășești propriul record!</p>
           </div>
           <div className="bg-white border border-ink/10 p-6">
             <p className="font-mono text-xs tracking-widest uppercase text-[#ff751f] mb-2">Anunțarea câștigătorului</p>
-            <p className="font-display text-2xl font-black uppercase">16 Decembrie</p>
+            <p className="font-display text-2xl font-black uppercase">16 Decembrie 2026</p>
             <p className="text-sm text-ink/60 mt-2">Câștigă cel mai lung traseu valid.</p>
           </div>
         </div>
@@ -200,7 +199,7 @@ export default function ProvocarePage() {
           </Accordion>
 
           <Accordion title="5. Acord privind publicarea rezultatelor">
-            <UL items={["Pagina Facebook Binderbubi Backyard Running;", "Site-ul oficial www.medias.run."]} />
+            <UL items={["Pagina Facebook Binderbubi Backyard Running;", "Site-ul oficial medias.run."]} />
           </Accordion>
         </div>
 

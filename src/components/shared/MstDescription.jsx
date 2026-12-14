@@ -1,5 +1,6 @@
+import { Link } from "react-router-dom";
+
 // Descrierea completă a Mediaș Summer Trails 2027, formatată pentru secțiunea "Despre".
-// Se folosește în interiorul <ExpandableText>: primul bloc (sloganul + introducerea) devine preview-ul.
 
 const ACCENT = "#ff751f";
 
@@ -119,7 +120,7 @@ export default function MstDescription() {
         </p>
       </Section>
 
-      <Section title="Alege-ți provocarea!">
+      <Section title="Ce probe și distanțe include MST 2027?">
         <p className="font-semibold text-ink">Patru probe. Patru experiențe. Un singur eveniment!</p>
         <div className="grid sm:grid-cols-2 gap-4">
           {PROBES.map((p) => (
@@ -186,7 +187,11 @@ export default function MstDescription() {
           </p>
           <p>
             Mediaș Summer Trails 2027 își asumă și o componentă socială importantă. 10% din taxele
-            de înscriere vor fi direcționate către proiectul „Bursele Specialiștilor”.
+            de înscriere vor fi direcționate către proiectul{" "}
+            <Link to="/bursele-specialistilor" className="underline text-[#ff751f] hover:text-paper">
+              „Bursele Specialiștilor”
+            </Link>
+            .
           </p>
           <p>
             Prin această inițiativă susținem specialiștii care lucrează zi de zi cu copiii cu
@@ -205,9 +210,12 @@ export default function MstDescription() {
             ))}
           </div>
           <p>
-            Prin Bursele Specialiștilor ne dorim să oferim sprijin financiar terapeuților, să
-            încurajăm continuitatea activității lor și să contribuim la accesul copiilor la
-            terapiile necesare.
+            Prin{" "}
+            <Link to="/bursele-specialistilor" className="underline text-[#ff751f] hover:text-paper">
+              Bursele Specialiștilor
+            </Link>{" "}
+            ne dorim să oferim sprijin financiar terapeuților, să încurajăm continuitatea activității
+            lor și să contribuim la accesul copiilor la terapiile necesare.
           </p>
           <div className="flex items-center gap-4 border-y border-paper/15 py-4">
             <span className="font-mono text-3xl md:text-4xl font-bold shrink-0" style={{ color: ACCENT }}>
@@ -287,9 +295,9 @@ export default function MstDescription() {
           Organizator: Asociația Binderbubi Run &amp; Hike
           <br />
           Website:{" "}
-          <a href="https://www.medias.run" className="underline" style={{ color: ACCENT }}>
-            www.medias.run
-          </a>
+          <Link to="/" className="underline" style={{ color: ACCENT }}>
+            medias.run
+          </Link>
           <br />
           Contact:{" "}
           <a href="mailto:medias.run@gmail.com" className="underline" style={{ color: ACCENT }}>

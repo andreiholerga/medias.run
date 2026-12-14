@@ -3,13 +3,10 @@ import { Search, X } from "lucide-react";
 import api from "../services/api.js";
 import ArticleCard from "../features/articles/ArticleCard.jsx";
 import usePageMeta from "../utils/usePageMeta.js";
+import { STATIC_META } from "../shared/routeMeta.js";
 
 export default function ArticlesPage() {
-  usePageMeta({
-    title: "Articole & Noutăți | Binderbubi Run & Hike",
-    description:
-      "Noutăți, povești din comunitate, rapoarte de cursă și anunțuri ale Asociației Binderbubi Run & Hike Mediaș.",
-  });
+  usePageMeta(STATIC_META["/articole"]);
 
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);

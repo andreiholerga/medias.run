@@ -2,8 +2,9 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, Copy } from "lucide-react";
 import usePageMeta from "../../utils/usePageMeta.js";
+import { ORG_BANK, ORG_EMAIL, ORG_FB, ORG_IBAN, STATIC_META } from "../../shared/routeMeta.js";
 
-const IBAN = "RO14BACX0000004241256001";
+const IBAN = ORG_IBAN;
 
 function IbanBox() {
   const [copied, setCopied] = useState(false);
@@ -20,7 +21,7 @@ function IbanBox() {
     <div className="mt-4 bg-paper/70 border border-ink/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div className="space-y-0.5 text-sm">
         <p className="font-semibold text-ink">Asociația Binderbubi Run &amp; Hike</p>
-        <p className="text-ink/70">UniCredit Bank Mediaș</p>
+        <p className="text-ink/70">{ORG_BANK}</p>
         <p className="font-mono text-xs sm:text-sm font-bold text-ink select-all">
           IBAN: {IBAN}
         </p>
@@ -46,21 +47,31 @@ const FAQS = [
     q: "Când au loc alergările?",
     a: (
       <>
-        De obicei ne întâlnim marți și joi. Ora și ziua exactă sunt anunțate pe{" "}
+        De obicei ne întâlnim marți și joi în Mediaș. Ora și ziua exactă sunt anunțate pe{" "}
         <a
-          href="https://www.facebook.com/people/Binderbubi-Backyard-Running/61571813673482/"
+          href={ORG_FB}
           target="_blank"
           rel="noreferrer"
           className="text-trail font-semibold hover:underline"
         >
-          pagina noastră de Facebook.
+          pagina noastră de Facebook Binderbubi Backyard Running.
         </a>
       </>
     ),
   },
   {
     q: "Cum pot descărca și folosi un fișier GPX?",
-    a: "Pe pagina Trasee sau în paginile concursurilor poți explora traseul direct pe harta interactivă și poți apăsa «Descarcă GPX» pentru a-l încărca în Garmin Connect, Strava, Coros, Suunto sau aplicații de navigație de pe telefon.",
+    a: (
+      <>
+        Pe{" "}
+        <Link to="/alergari#trasee" className="text-trail font-semibold hover:underline">
+          pagina Alergări săptămânale și Trasee
+        </Link>{" "}
+        sau în paginile concursurilor poți explora traseul direct pe harta interactivă și poți apăsa
+        «Descarcă GPX» pentru a-l încărca în Garmin Connect, Strava, Coros, Suunto sau aplicații de
+        navigație de pe telefon.
+      </>
+    ),
   },
   {
     q: "Cum pot susține Asociația Binderbubi Run & Hike?",
@@ -68,18 +79,18 @@ const FAQS = [
       <div className="space-y-3">
         <p>
           Poți redirecționa gratuit 3,5% din impozitul pe venit prin Formularul 230 de pe{" "}
-          <Link to="/asociatie" className="text-trail font-semibold hover:underline">
-            pagina Asociației
+          <Link to="/" className="text-trail font-semibold hover:underline">
+            pagina principală a asociației
           </Link>
           , poți participa la alergările caritabile sau te poți implica ca voluntar la evenimente.
         </p>
         <p>
           <strong className="text-ink">Ești firmă?</strong> Ne poți solicita un{" "}
           <a
-            href="mailto:medias.run@gmail.com?subject=Contract%20de%20sponsorizare%20Binderbubi%20Run%20%26%20Hike"
+            href={`mailto:${ORG_EMAIL}?subject=Contract%20de%20sponsorizare%20Binderbubi%20Run%20%26%20Hike`}
             className="text-trail font-semibold hover:underline"
           >
-            contract de sponsorizare la medias.run@gmail.com
+            contract de sponsorizare la {ORG_EMAIL}
           </a>{" "}
           și poți dona direct în contul asociației:
         </p>
@@ -90,9 +101,7 @@ const FAQS = [
 ];
 
 export default function FaqPage() {
-  usePageMeta({
-    title: "Întrebări frecvente (FAQ) | Binderbubi Run & Hike",
-  });
+  usePageMeta(STATIC_META["/faq"]);
 
   return (
     <div className="max-w-3xl mx-auto px-6 py-16 md:py-20">

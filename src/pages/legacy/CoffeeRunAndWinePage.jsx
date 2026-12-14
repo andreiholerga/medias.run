@@ -1,18 +1,15 @@
-import { Download, MapPin } from "lucide-react";
-import CountdownTimer from "../../components/shared/CountdownTimer.jsx";
+import { Link } from "react-router-dom";
+import { ArrowRight, Download, MapPin } from "lucide-react";
 import MiniRouteCard from "../../features/routes/MiniRouteCard.jsx";
 import PartnersSection from "../../components/shared/PartnersSection.jsx";
 import TopoDivider from "../../components/ui/TopoDivider.jsx";
 import { coffeeRunWineRoutes } from "../../features/routes/data/eventRoutes.js";
 import { coffeeRunWineOrganizers } from "../../features/events/data/partners.js";
 import usePageMeta from "../../utils/usePageMeta.js";
-
-const EVENT_DATE = new Date("August 29, 2026 09:30:00");
+import { STATIC_META } from "../../shared/routeMeta.js";
 
 export default function CoffeeRunAndWinePage() {
-  usePageMeta({
-    title: "Coffee Run & Wine | Binderbubi Run & Hike",
-  });
+  usePageMeta(STATIC_META["/coffeerunandwine"]);
 
   return (
     <div className="bg-[#b7dce3]">
@@ -26,40 +23,32 @@ export default function CoffeeRunAndWinePage() {
         className="w-full h-auto aspect-[1566/601] object-cover"
       />
 
-      <section className="max-w-2xl mx-auto px-6 py-10 text-center">
-        <p className="uppercase tracking-widest text-sm text-ink/50 mb-3">Au mai rămas</p>
-        <CountdownTimer targetDate={EVENT_DATE} accent="text-[#AC0000]" />
-      </section>
-
-      <section className="max-w-2xl mx-auto px-6 pb-10 text-center">
-        <h1 className="font-display text-3xl md:text-5xl font-black uppercase mb-2">
-          29 August, Ora <span className="text-trail">9:30</span>
+      <section className="max-w-2xl mx-auto px-6 pt-10 pb-10 text-center">
+        <span className="inline-block bg-ink text-paper font-mono text-xs font-bold tracking-[0.2em] uppercase px-3 py-1 mb-4">
+          Ediție finalizată · 29 August 2026
+        </span>
+        <h1 className="font-display text-3xl md:text-5xl font-black uppercase mb-3">
+          Coffee Run &amp; Wine, <span className="text-trail">Via Medwine Mediaș</span>
         </h1>
-        <h2 className="font-display text-xl font-bold mb-3">Taxă de participare:</h2>
         <p className="font-display text-lg font-bold mb-6">
-          &lt;10 ani - <span className="text-trail">Gratuit</span>
-          <br />
-          10-17 ani - <span className="text-trail">20 RON</span>
-          <br />
-          Adulți - <span className="text-trail">70 RON</span>
+          Taxe ediție: &lt;10 ani Gratuit · 10-17 ani 20 RON · Adulți 70 RON
         </p>
-        <p className="text-sm text-ink/60 mb-1">
-          * Înscrierea se face la Bean Roasters Centru (Strada Petőfi Sándor 2) sau la The Wine
-          Corner (Strada Johannes Honterus 40)
-        </p>
-        <p className="text-sm text-ink/60 mb-6">* Și copiii sub 10 ani trebuie înscriși</p>
 
-        <p className="text-trail font-semibold mb-4">
-          Pentru participarea la eveniment este necesară completarea declarației pe proprie răspundere:
-        </p>
         <div className="flex flex-wrap justify-center gap-3 mb-8">
+          <Link
+            to="/summertrails"
+            className="inline-flex items-center gap-2 bg-trail text-paper text-xs font-display font-bold uppercase tracking-wide px-6 py-3 hover:bg-ink transition-colors"
+          >
+            Vezi următorul concurs: MST 2027
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
           <a
             href="/declaratii/declaratie_COFFEE_RUN_AND_WINE.doc"
             download
             className="inline-flex items-center gap-2 bg-ink text-paper text-xs font-display font-bold uppercase tracking-wide px-5 py-3 hover:bg-trail transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
-            Declarație
+            Declarație (arhivă)
           </a>
           <a
             href="/declaratii/declaratie_minori_COFFEE_RUN_AND_WINE.doc"
@@ -67,7 +56,7 @@ export default function CoffeeRunAndWinePage() {
             className="inline-flex items-center gap-2 bg-ink text-paper text-xs font-display font-bold uppercase tracking-wide px-5 py-3 hover:bg-trail transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
-            Declarație Minori
+            Declarație Minori (arhivă)
           </a>
           <a
             href="/declaratii/declaratie_minori_cluburi_COFFEE_RUN_AND_WINE.doc"
@@ -75,31 +64,31 @@ export default function CoffeeRunAndWinePage() {
             className="inline-flex items-center gap-2 bg-ink text-paper text-xs font-display font-bold uppercase tracking-wide px-5 py-3 hover:bg-trail transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
-            Declarație Minori - Cluburi
+            Declarație Cluburi (arhivă)
           </a>
         </div>
 
         <p className="inline-flex items-center gap-1.5 font-display text-xl font-bold">
           <MapPin className="w-4 h-4 text-trail" />
-          <span className="text-trail">Start:</span> Via Medwine
+          <span className="text-trail">Start:</span> Via Medwine, Mediaș
         </p>
       </section>
 
       <section className="max-w-3xl mx-auto px-6 py-10 space-y-4 text-ink/75 leading-relaxed">
         <h2 className="font-display text-2xl font-black uppercase text-ink mb-4">
-          Despre<span className="text-trail">.</span>
+          Despre Coffee Run &amp; Wine<span className="text-trail">.</span>
         </h2>
-        <p>Coffee Run &amp; Wine — alergare în via Medwine!</p>
+        <p>Coffee Run &amp; Wine, alergare printre viile Medwine din Mediaș.</p>
         <p>
-          Pe 29 august, de la ora 9:30, vă invităm la o alergare specială în cadrul Povestea Vinului
-          la Mediaș, direct printre viile Medwine.
+          Pe 29 august 2026, de la ora 9:30, alergătorii din Mediaș s-au reunit în cadrul Povestea
+          Vinului la Mediaș pentru o alergare specială direct printre viile Medwine.
         </p>
-        <p>Va fi o dimineață cu alergare, voie bună, socializare și o cauză frumoasă.</p>
+        <p>A fost o dimineață cu alergare, voie bună, socializare și o cauză frumoasă.</p>
       </section>
 
       <section className="max-w-5xl mx-auto px-6 pb-16">
         <h2 className="font-display text-2xl font-black uppercase mb-6">
-          Trasee<span className="text-trail">.</span>
+          Trasee GPX Via Medwine<span className="text-trail">.</span>
         </h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {coffeeRunWineRoutes.map((r) => (

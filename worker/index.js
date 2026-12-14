@@ -63,11 +63,42 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
+    if (url.hostname === "www.medias.run") {
+      const target = new URL(url.pathname + url.search, "https://medias.run");
+      return new Response(null, {
+        status: 301,
+        headers: {
+          Location: target.toString(),
+          "Cache-Control": "public, max-age=3600",
+        },
+      });
+    }
+
     if (url.pathname === "/230" || url.pathname === "/230/") {
       return new Response(null, {
         status: 302,
         headers: {
           Location: FORMULAR_230_URL,
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+
+    if (url.pathname === "/doneaza" || url.pathname === "/doneaza/") {
+      return new Response(null, {
+        status: 302,
+        headers: {
+          Location: `${url.origin}/bursele-specialistilor`,
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+
+    if (url.pathname === "/statistici" || url.pathname === "/statistici/") {
+      return new Response(null, {
+        status: 302,
+        headers: {
+          Location: `${url.origin}/admin?tab=stats`,
           "Cache-Control": "no-store",
         },
       });

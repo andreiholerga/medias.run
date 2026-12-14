@@ -66,9 +66,9 @@ export default function AlbumDetailPage() {
   const [zipState, setZipState] = useState({ running: false, done: 0, total: 0, error: "" });
 
   usePageMeta({
-    title: album ? `${album.title} — Galerie Foto | Binderbubi Run & Hike` : "Album Foto | Binderbubi Run & Hike",
+    title: album ? `${album.title} | Galerie Foto Binderbubi Run & Hike` : "Album Foto | Binderbubi Run & Hike",
     description: album?.description || undefined,
-    noindex: Boolean(album?.is_private),
+    noindex: Boolean(album?.is_private) || notFound,
   });
 
   async function tryUnlock(code, silent = false) {
@@ -589,6 +589,24 @@ export default function AlbumDetailPage() {
           onDownloadOne={downloadSinglePhoto}
         />
       )}
+
+      <nav
+        aria-label="Continuă navigarea"
+        className="mt-12 pt-6 border-t border-ink/10 flex flex-wrap items-center justify-between gap-4 text-xs font-display font-bold uppercase tracking-wide"
+      >
+        <Link to="/galerie" className="inline-flex items-center gap-1.5 text-ink hover:text-trail">
+          <ArrowLeft className="w-4 h-4" />
+          Înapoi la Galerie Foto
+        </Link>
+        <div className="flex flex-wrap gap-4">
+          <Link to="/alergari" className="text-ink/80 hover:text-trail">
+            Alergări săptămânale &amp; Trasee GPX
+          </Link>
+          <Link to="/summertrails" className="text-trail hover:text-ink">
+            Mediaș Summer Trails 2027
+          </Link>
+        </div>
+      </nav>
     </div>
   );
 }

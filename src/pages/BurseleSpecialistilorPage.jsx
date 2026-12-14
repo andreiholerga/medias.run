@@ -16,8 +16,9 @@ import TopoDivider from "../components/ui/TopoDivider.jsx";
 import BurseProgressBar from "../features/burse/BurseProgressBar.jsx";
 import { formatLei, useBurseProgress } from "../features/burse/useBurseProgress.js";
 import usePageMeta from "../utils/usePageMeta.js";
+import { ORG_IBAN, STATIC_META } from "../shared/routeMeta.js";
 
-const IBAN = "RO14BACX0000004241256001";
+const IBAN = ORG_IBAN;
 
 const BENEFICIARIES = [
   {
@@ -47,11 +48,7 @@ export default function BurseleSpecialistilorPage() {
   const [copiedLink, setCopiedLink] = useState(false);
   const burse = useBurseProgress();
 
-  usePageMeta({
-    title: "Bursele Specialiștilor — Împreună putem face mai mult! | Binderbubi Run & Hike",
-    description:
-      "Proiectul caritabil Bursele Specialiștilor (obiectiv 30.000 lei) al Asociației Binderbubi Run & Hike: sprijinim terapeuții de la Centrul Terapeutic Pruncul Isus și Asociația Sfântul Casian din Mediaș.",
-  });
+  usePageMeta(STATIC_META["/bursele-specialistilor"]);
 
   async function copyIban() {
     try {
@@ -222,14 +219,14 @@ export default function BurseleSpecialistilorPage() {
                 to="/coffeerun"
                 className="inline-flex items-center gap-1.5 font-display font-bold uppercase text-xs tracking-wide text-trail hover:text-ink"
               >
-                Detalii eveniment
+                Detalii Mediaș Coffee Run
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               <Link
                 to="/galerie/medias-coffee-run"
                 className="inline-flex items-center gap-1.5 font-display font-bold uppercase text-xs tracking-wide text-ink/70 hover:text-trail"
               >
-                Vezi pozele
+                Poze Mediaș Coffee Run
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>

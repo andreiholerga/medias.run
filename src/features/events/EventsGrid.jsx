@@ -39,15 +39,14 @@ function CardInner({ event }) {
 
 export default function EventsGrid({ events = [] }) {
   const [expanded, setExpanded] = useState(false);
-  const visible = expanded ? events : events.slice(0, 4);
 
   return (
     <div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5">
-        {visible.map((event) => {
+        {events.map((event, idx) => {
           const key = event.slug || event.href || event.title;
-          const cardClass =
-            "group border border-ink/10 bg-white p-3.5 hover:border-trail hover:shadow-lg hover:-translate-y-1 transition-all flex flex-col";
+          const hiddenClass = !expanded && idx >= 4 ? "hidden" : "flex flex-col";
+          const cardClass = `group border border-ink/10 bg-white p-3.5 hover:border-trail hover:shadow-lg hover:-translate-y-1 transition-all ${hiddenClass}`;
           return event.external ? (
             <a key={key} href={event.href} target="_blank" rel="noreferrer" className={cardClass}>
               <CardInner event={event} />

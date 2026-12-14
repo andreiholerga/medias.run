@@ -2,7 +2,11 @@ import { Link } from "react-router-dom";
 import usePageMeta from "../../utils/usePageMeta.js";
 
 export default function NotFoundPage() {
-  usePageMeta({ title: "404 — Pagina nu există | Binderbubi Run & Hike" });
+  usePageMeta({
+    title: "404 - Pagina nu există | Binderbubi Run & Hike",
+    description: "Această pagină nu există pe medias.run.",
+    noindex: true,
+  });
 
   return (
     <div className="max-w-xl mx-auto px-6 py-32 text-center">

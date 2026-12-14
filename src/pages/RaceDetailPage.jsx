@@ -29,6 +29,7 @@ export default function RaceDetailPage() {
   usePageMeta({
     title: race ? `${race.title} | Binderbubi Run & Hike` : "Concurs | Binderbubi Run & Hike",
     description: race?.summary || undefined,
+    noindex: notFound,
   });
 
   useEffect(() => {

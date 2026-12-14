@@ -6,7 +6,6 @@ import AsociatiePage from "../pages/AsociatiePage.jsx";
 import ArticleDetailPage from "../pages/ArticleDetailPage.jsx";
 
 const AlergariPage = lazy(() => import("../pages/AlergariPage.jsx"));
-const TraseePage = lazy(() => import("../pages/TraseePage.jsx"));
 const BurseleSpecialistilorPage = lazy(() => import("../pages/BurseleSpecialistilorPage.jsx"));
 const ArticlesPage = lazy(() => import("../pages/ArticlesPage.jsx"));
 const GalleryPage = lazy(() => import("../pages/GalleryPage.jsx"));
@@ -53,9 +52,9 @@ export default function App() {
       <Suspense fallback={<PageFallback />}>
         <Routes>
           <Route path="/" element={<AsociatiePage />} />
-          <Route path="/asociatie" element={<AsociatiePage />} />
+          <Route path="/asociatie" element={<Navigate to="/" replace />} />
           <Route path="/alergari" element={<AlergariPage />} />
-          <Route path="/trasee" element={<TraseePage />} />
+          <Route path="/trasee" element={<Navigate to="/alergari#trasee" replace />} />
           <Route path="/bursele-specialistilor" element={<BurseleSpecialistilorPage />} />
           <Route path="/articole" element={<ArticlesPage />} />
           <Route path="/articole/:slug" element={<ArticleDetailPage />} />
@@ -68,7 +67,7 @@ export default function App() {
           <Route path="/coffeerun2" element={<CoffeeRun2Page />} />
           <Route path="/coffeerunandwine" element={<CoffeeRunAndWinePage />} />
           <Route path="/summertrails" element={<MediasSummerTrailsPage />} />
-          <Route path="/mst" element={<MediasSummerTrailsPage />} />
+          <Route path="/mst" element={<Navigate to="/summertrails" replace />} />
           <Route path="/provocare" element={<ProvocarePage />} />
           <Route path="/statistici" element={<Navigate to="/admin?tab=stats" replace />} />
           <Route

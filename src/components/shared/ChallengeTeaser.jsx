@@ -16,7 +16,7 @@ export default function ChallengeTeaser() {
         <p className="text-paper/75 max-w-xl mx-auto mb-3 leading-relaxed">
           Desenează prin alergare cel mai lung traseu posibil pe străzile orașului.
         </p>
-        <p className="font-mono text-sm text-paper/60 mb-8">15 noiembrie – 15 decembrie</p>
+        <p className="font-mono text-sm text-paper/60 mb-8">15 noiembrie - 15 decembrie 2026</p>
         <Link
           to="/provocare"
           className="inline-flex items-center gap-2 bg-[#ff751f] text-ink font-display font-bold uppercase tracking-wide px-8 py-4 hover:bg-paper transition-colors"

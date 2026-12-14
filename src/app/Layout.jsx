@@ -16,10 +16,8 @@ export default function Layout({ children }) {
       <ScrollManager />
       <div className="min-h-screen flex flex-col bg-paper text-ink">
         {normalizedPath === "/" && <MstBanner />}
-        {(normalizedPath === "/asociatie" || normalizedPath === "/bursele-specialistilor") && (
-          <Formular230Banner />
-        )}
-        {(normalizedPath === "/" || normalizedPath === "/asociatie") && <TopografBanner />}
+        {normalizedPath === "/bursele-specialistilor" && <Formular230Banner />}
+        {normalizedPath === "/" && <TopografBanner />}
         <Navbar />
         <main className="flex-1 min-h-[100dvh]">{children}</main>
         <Footer />

@@ -5,6 +5,7 @@ import api from "../services/api.js";
 import { scrollTopInstant } from "../components/layout/ScrollManager.jsx";
 import { estimateReadingMinutes, formatDateRo } from "../utils/formatDate.js";
 import usePageMeta from "../utils/usePageMeta.js";
+import ArticleCard from "../features/articles/ArticleCard.jsx";
 
 const MarkdownContent = lazy(() => import("../components/shared/MarkdownContent.jsx"));
 
@@ -32,6 +33,7 @@ export default function ArticleDetailPage() {
   const [loading, setLoading] = useState(!initial);
   const [notFound, setNotFound] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [related, setRelated] = useState([]);
   const userScrolledRef = useRef(false);
 
   useEffect(() => {
@@ -58,7 +60,23 @@ export default function ArticleDetailPage() {
   usePageMeta({
     title: article ? `${article.title} | Binderbubi Run & Hike` : "Articol | Binderbubi Run & Hike",
     description: article?.excerpt || undefined,
+    noindex: notFound,
   });
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .get("/api/articles")
+      .then((res) => {
+        if (!cancelled) {
+          setRelated((res?.items || []).filter((a) => a.slug !== slug).slice(0, 2));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
 
   useEffect(() => {
     const boot = readBootstrappedArticle(slug);
@@ -207,22 +225,52 @@ export default function ArticleDetailPage() {
         </Suspense>
       </div>
 
-      <footer className="mt-8 pt-6 border-t border-ink/10 flex flex-wrap items-center justify-between gap-4">
-        <Link
-          to="/articole"
-          className="inline-flex items-center gap-1.5 font-display font-bold uppercase text-sm text-ink hover:text-trail transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Înapoi la articole
-        </Link>
-        <button
-          type="button"
-          onClick={handleShare}
-          className="inline-flex items-center gap-2 border border-ink/15 bg-white px-4 py-2 text-xs font-display font-bold uppercase tracking-wide hover:border-trail hover:text-trail transition-colors"
-        >
-          {copied ? <Check className="w-3.5 h-3.5 text-moss" /> : <Share2 className="w-3.5 h-3.5" />}
-          {copied ? "Link copiat!" : "Copiază link-ul"}
-        </button>
+      <footer className="mt-8 pt-6 border-t border-ink/10 space-y-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <Link
+            to="/articole"
+            className="inline-flex items-center gap-1.5 font-display font-bold uppercase text-sm text-ink hover:text-trail transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Înapoi la articole
+          </Link>
+          <button
+            type="button"
+            onClick={handleShare}
+            className="inline-flex items-center gap-2 border border-ink/15 bg-white px-4 py-2 text-xs font-display font-bold uppercase tracking-wide hover:border-trail hover:text-trail transition-colors"
+          >
+            {copied ? <Check className="w-3.5 h-3.5 text-moss" /> : <Share2 className="w-3.5 h-3.5" />}
+            {copied ? "Link copiat!" : "Copiază link-ul"}
+          </button>
+        </div>
+
+        <div className="bg-white border border-ink/10 p-5 flex flex-wrap items-center justify-between gap-3 text-xs font-display font-bold uppercase tracking-wide">
+          <span className="text-mist font-mono">Explorează pe medias.run:</span>
+          <div className="flex flex-wrap gap-4">
+            <Link to="/summertrails" className="text-trail hover:text-ink transition-colors">
+              Mediaș Summer Trails 2027
+            </Link>
+            <Link to="/alergari" className="text-ink hover:text-trail transition-colors">
+              Alergări săptămânale &amp; Trasee GPX
+            </Link>
+            <Link to="/bursele-specialistilor" className="text-ink hover:text-trail transition-colors">
+              Bursele Specialiștilor
+            </Link>
+          </div>
+        </div>
+
+        {related.length > 0 && (
+          <section aria-label="Alte articole din comunitate">
+            <h2 className="font-display text-2xl font-black uppercase text-ink mb-4">
+              Alte articole din comunitate<span className="text-trail">.</span>
+            </h2>
+            <div className="grid sm:grid-cols-2 gap-5">
+              {related.map((item) => (
+                <ArticleCard key={item.id || item.slug} article={item} headingLevel="h3" />
+              ))}
+            </div>
+          </section>
+        )}
       </footer>
     </article>
   );

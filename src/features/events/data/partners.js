@@ -60,7 +60,7 @@ export const coffeeRunPartners = [
     href: "https://www.facebook.com/p/Centrul-Medical-SMD-Cop%C8%99a-Mic%C4%83-61557971640465/",
     img: "/images/logo-smd.webp",
   },
-  { name: "BBR", href: "https://www.medias.run", img: "/images/logo-bbr.webp" },
+  { name: "BBR", href: "https://medias.run", img: "/images/logo-bbr.webp" },
   {
     name: "reya",
     href: "https://reyaeventclub.ro",

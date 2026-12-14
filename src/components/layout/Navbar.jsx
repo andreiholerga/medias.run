@@ -4,7 +4,7 @@ import { Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
   { to: "/alergari", label: "Alergări săptămânale", aliases: ["/trasee"] },
-  { to: "/summertrails", label: "MST", aliases: ["/mst"] },
+  { to: "/summertrails", label: "Summer Trails 2027", aliases: ["/mst"] },
   { to: "/galerie", label: "Galerie" },
   { to: "/bursele-specialistilor", label: "Bursele Specialiștilor" },
   { to: "/articole", label: "Articole" },

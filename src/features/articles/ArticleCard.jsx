@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Calendar, Eye } from "lucide-react";
 import { formatShortDateRo } from "../../utils/formatDate.js";
 
-export default function ArticleCard({ article }) {
+export default function ArticleCard({ article, headingLevel = "h2" }) {
+  const Heading = headingLevel;
   return (
     <Link
       to={`/articole/${article.slug}`}
@@ -44,9 +45,9 @@ export default function ArticleCard({ article }) {
             </span>
           )}
         </div>
-        <h2 className="font-display font-bold text-2xl leading-tight text-ink group-hover:text-trail transition-colors mb-2 break-words [overflow-wrap:anywhere]">
+        <Heading className="font-display font-bold text-2xl leading-tight text-ink group-hover:text-trail transition-colors mb-2 break-words [overflow-wrap:anywhere]">
           {article.title}
-        </h2>
+        </Heading>
         {article.excerpt && (
           <p className="text-sm text-ink/70 leading-relaxed line-clamp-3 mb-4 break-words [overflow-wrap:anywhere]">{article.excerpt}</p>
         )}

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import ProjectShowcase from "../../features/autism24h/ProjectShowcase.jsx";
 import RunnerGrid from "../../features/autism24h/RunnerGrid.jsx";
 import PartnersSection from "../../components/shared/PartnersSection.jsx";
@@ -5,6 +6,7 @@ import TopoDivider from "../../components/ui/TopoDivider.jsx";
 import { binderbubiRunners, beanRoastersRunners } from "../../features/autism24h/data/runners.js";
 import { autismPartners } from "../../features/events/data/partners.js";
 import usePageMeta from "../../utils/usePageMeta.js";
+import { STATIC_META } from "../../shared/routeMeta.js";
 
 const STATS = [
   ["24h", "Timp de alergare"],
@@ -41,10 +43,7 @@ function DonationTeam({ name, current, goal, moneyRaised, moneyGoal, href }) {
 }
 
 export default function Autism24hPage() {
-  usePageMeta({
-    title: "Autism24h 2026 | Binderbubi Run & Hike",
-    description: "24 alergători din Mediaș. 24 de ore de efort continuu pe nisip pentru a transforma kilometrii în terapie.",
-  });
+  usePageMeta(STATIC_META["/autism24h"]);
 
   return (
     <div>
@@ -57,12 +56,12 @@ export default function Autism24hPage() {
         />
         <div className="relative z-10 px-6 py-20 md:py-28 max-w-3xl mx-auto">
           <span className="inline-block bg-trail text-paper text-xs font-display font-bold tracking-[0.3em] uppercase px-3 py-1.5 mb-6">
-            Ultramaraton Caritabil
+            Ultramaraton Caritabil · Ediție finalizată 2026
           </span>
           <div className="flex items-center justify-center gap-3 mb-4">
             <img src="/images/logo-bbr.webp" className="h-12 md:h-16" alt="" />
             <h1 className="font-display text-3xl md:text-6xl font-black uppercase text-paper">
-              Autism 24h Mamaia
+              Autism 24h Mamaia 2026: Echipele din Mediaș
             </h1>
           </div>
           <p className="text-paper/85 text-lg max-w-xl mx-auto">
@@ -87,10 +86,13 @@ export default function Autism24hPage() {
           Proiectul <span className="text-trail">Nostru</span>
         </h2>
         <p className="text-ink/70 text-lg leading-relaxed mb-6">
-          Între 12 și 13 septembrie, echipele <strong className="text-ink">Binderbubi Running Mediaș</strong>{" "}
-          și <strong className="text-ink">Bean Roasters Running Mediaș</strong> vor fi pe plaja din
-          Mamaia pentru a susține copiii cu nevoi speciale. Nu este o competiție de viteză, ci un
-          maraton al solidarității.
+          Între 12 și 13 septembrie 2026, echipele <strong className="text-ink">Binderbubi Running Mediaș</strong>{" "}
+          și <strong className="text-ink">Bean Roasters Running Mediaș</strong> au alergat pe plaja din
+          Mamaia pentru a susține copiii cu nevoi speciale. Continuăm misiunea în Mediaș prin{" "}
+          <Link to="/bursele-specialistilor" className="text-trail font-semibold hover:underline">
+            proiectul Bursele Specialiștilor
+          </Link>
+          .
         </p>
 
         <div className="bg-white border border-dashed border-trail p-5 mb-8">

@@ -186,7 +186,7 @@ export const summerTrailsRoutes = [
   {
     id: 4,
     name: "Family Run",
-    tag: "1.4 KM • Trail",
+    tag: "1.4 KM • TRAIL",
     km: 1.4,
     elevation: 34,
     surface: "trail",

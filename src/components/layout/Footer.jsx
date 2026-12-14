@@ -22,9 +22,9 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className="font-display text-xs font-bold tracking-[0.22em] uppercase text-paper/70 mb-4">
+          <p className="font-display text-xs font-bold tracking-[0.22em] uppercase text-paper/70 mb-4">
             Navigație
-          </h3>
+          </p>
           <ul className="space-y-2.5">
             <li>
               <Link to="/" className="hover:text-trail-light transition-colors">
@@ -65,9 +65,9 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className="font-display text-xs font-bold tracking-[0.22em] uppercase text-paper/70 mb-4">
+          <p className="font-display text-xs font-bold tracking-[0.22em] uppercase text-paper/70 mb-4">
             Contact &amp; Social
-          </h3>
+          </p>
           <ul className="space-y-2.5">
             <li className="flex items-center gap-2 text-paper/75">
               <MapPin className="w-4 h-4 text-trail-light shrink-0" />

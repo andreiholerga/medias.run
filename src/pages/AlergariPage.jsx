@@ -6,6 +6,7 @@ import RouteCard from "../features/routes/RouteCard.jsx";
 import SectionHeader from "../components/ui/SectionHeader.jsx";
 import TopoDivider from "../components/ui/TopoDivider.jsx";
 import usePageMeta from "../utils/usePageMeta.js";
+import { STATIC_META } from "../shared/routeMeta.js";
 
 const FB_URL = "https://www.facebook.com/people/Binderbubi-Backyard-Running/61571813673482/";
 
@@ -45,11 +46,7 @@ const FILTERS = [
 export default function AlergariPage() {
   const [surface, setSurface] = useState("all");
 
-  usePageMeta({
-    title: "Alergări Săptămânale Mediaș — Binderbubi Backyard Running & Trasee GPX",
-    description:
-      "Alergările săptămânale de grup Binderbubi Backyard Running din Mediaș (marți și joi) și șapte trasee de alergare trail și șosea cu hărți interactive și descărcare GPX.",
-  });
+  usePageMeta(STATIC_META["/alergari"]);
 
   const filtered = surface === "all" ? routes : routes.filter((r) => r.surface === surface);
 
@@ -74,10 +71,10 @@ export default function AlergariPage() {
           <span className="inline-block bg-trail text-paper text-xs font-display font-bold tracking-[0.28em] uppercase px-3 py-1.5 mb-5">
             Alergări Săptămânale • Marți &amp; Joi • Mediaș
           </span>
-          <h1 className="font-display text-[13vw] sm:text-7xl md:text-8xl leading-[0.88] font-black uppercase text-paper mb-5 max-w-4xl">
-            Binderbubi
+          <h1 className="font-display text-[11vw] sm:text-6xl md:text-7xl leading-[0.95] font-black uppercase text-paper mb-5 max-w-4xl">
+            Alergări Săptămânale Mediaș
             <br />
-            <span className="text-trail-light">Backyard Running</span>
+            <span className="text-trail-light">Binderbubi Backyard Running</span>
           </h1>
           <p className="text-paper/85 max-w-xl text-base md:text-lg leading-relaxed mb-8">
             Trupa noastră de alergare din Mediaș: ieșim împreună în fiecare marți și joi, alternând
@@ -131,8 +128,8 @@ export default function AlergariPage() {
             <span className="inline-block font-mono text-xs tracking-[0.2em] uppercase text-trail mb-2">
               Trupa de alergare
             </span>
-            <h2 className="font-display text-3xl md:text-5xl font-black uppercase leading-none mb-5">
-              Aleargă cu noi <span className="text-trail">în inima naturii</span>
+            <h2 className="font-display text-3xl md:text-4xl font-black uppercase leading-none mb-5">
+              Cum funcționează <span className="text-trail">alergările de grup în Mediaș?</span>
             </h2>
             <p className="text-ink/75 text-base md:text-lg leading-relaxed mb-4">
               <strong className="text-ink">Binderbubi Backyard Running</strong> a crescut dintr-un
@@ -172,8 +169,8 @@ export default function AlergariPage() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <SectionHeader
             eyebrow="GPX • Mediaș & Împrejurimi"
-            title="Trasee"
-            accent="Recomandate"
+            title="Trasee de Alergare GPX"
+            accent="în Mediaș"
             subtitle="Șapte trasee testate în jurul Mediașului, de la bucle scurte de oraș la ture de 21 km pe Via Transilvanica. Descarcă fișierul GPX pentru ceas sau telefon."
             className="mb-0"
           />
@@ -202,18 +199,26 @@ export default function AlergariPage() {
           ))}
         </div>
 
-        {/* Invitație grup alergare (fără alte evenimente) */}
+        {/* Invitație grup alergare + link concurs MST 2027 */}
         <div className="mt-14 bg-ink text-paper p-7 md:p-9 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <span className="inline-block font-mono text-xs uppercase tracking-[0.2em] text-trail-light mb-1.5">
               Marți &amp; Joi · Mediaș
             </span>
             <h2 className="font-display text-2xl md:text-3xl font-black uppercase">
-              Hai cu noi la următoarea alergare săptămânală!
+              Cum te alături următoarei alergări săptămânale?
             </h2>
             <p className="text-paper/75 text-sm md:text-base mt-1 max-w-2xl">
               Anunțăm ora, locul de întâlnire și traseul fiecărei ieșiri pe pagina de Facebook
-              Binderbubi Backyard Running.
+              Binderbubi Backyard Running. Pentru detalii despre ritm și echipament, vezi{" "}
+              <Link to="/faq" className="text-trail-light underline hover:text-paper">
+                întrebările frecvente
+              </Link>{" "}
+              sau descoperă concursul{" "}
+              <Link to="/summertrails" className="text-trail-light underline hover:text-paper">
+                Mediaș Summer Trails 2027
+              </Link>
+              .
             </p>
           </div>
           <a

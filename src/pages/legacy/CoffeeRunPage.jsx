@@ -1,21 +1,15 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Camera, Download, MapPin } from "lucide-react";
-import CountdownTimer from "../../components/shared/CountdownTimer.jsx";
 import MiniRouteCard from "../../features/routes/MiniRouteCard.jsx";
 import PartnersSection from "../../components/shared/PartnersSection.jsx";
 import TopoDivider from "../../components/ui/TopoDivider.jsx";
 import { coffeeRunRoutes6Dec } from "../../features/routes/data/eventRoutes.js";
 import { coffeeRunOrganizers6Dec, coffeeRunPartners6Dec, coffeeRunBeneficiari6Dec } from "../../features/events/data/partners.js";
 import usePageMeta from "../../utils/usePageMeta.js";
-
-const EVENT_DATE = new Date("December 6, 2026 13:00:00");
+import { STATIC_META } from "../../shared/routeMeta.js";
 
 export default function CoffeeRunPage() {
-  usePageMeta({
-    title: "Mediaș Coffee Run | 6 Decembrie",
-    description:
-      "Pe 6 decembrie 2026, ora 13:00, Aterm și Primăria Municipiului Mediaș susțin un eveniment dedicat sportului și solidarității: Mediaș Coffee Run.",
-  });
+  usePageMeta(STATIC_META["/coffeerun"]);
 
   return (
     <div className="bg-[#ededed]">
@@ -31,25 +25,32 @@ export default function CoffeeRunPage() {
         className="w-full h-auto aspect-[1600/737] object-cover bg-[#ededed]"
       />
 
-      <section className="max-w-2xl mx-auto px-6 pt-8 pb-2 text-center">
-        <Link
-          to="/galerie/medias-coffee-run"
-          className="inline-flex items-center justify-center gap-2.5 bg-trail hover:bg-ink text-paper font-display font-bold uppercase tracking-wide text-base md:text-lg px-8 py-4 shadow-md transition-colors"
-        >
-          <Camera className="w-5 h-5" />
-          Vezi pozele de la eveniment
-          <ArrowRight className="w-5 h-5" />
-        </Link>
+      <section className="max-w-2xl mx-auto px-6 pt-8 pb-4 text-center">
+        <span className="inline-block bg-ink text-paper font-mono text-xs font-bold tracking-[0.2em] uppercase px-3 py-1 mb-4">
+          Ediție finalizată · 6 Decembrie 2026
+        </span>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Link
+            to="/galerie/medias-coffee-run"
+            className="inline-flex items-center justify-center gap-2.5 bg-trail hover:bg-ink text-paper font-display font-bold uppercase tracking-wide text-base md:text-lg px-8 py-4 shadow-md transition-colors"
+          >
+            <Camera className="w-5 h-5" />
+            Vezi pozele de la eveniment
+            <ArrowRight className="w-5 h-5" />
+          </Link>
+          <Link
+            to="/summertrails"
+            className="inline-flex items-center justify-center gap-2 border-2 border-ink bg-white text-ink hover:bg-ink hover:text-paper font-display font-bold uppercase tracking-wide text-sm px-6 py-4 transition-colors"
+          >
+            Următorul concurs: MST 2027
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
       </section>
 
       <section className="max-w-2xl mx-auto px-6 py-8 text-center">
-        <p className="uppercase tracking-widest text-sm text-ink/50 mb-3">Au mai rămas</p>
-        <CountdownTimer targetDate={EVENT_DATE} accent="text-[#AC0000]" />
-      </section>
-
-      <section className="max-w-2xl mx-auto px-6 pb-10 text-center">
         <h1 className="font-display text-3xl md:text-5xl font-black uppercase mb-4">
-          6 Decembrie, Ora <span className="text-trail">13:00</span>
+          Mediaș Coffee Run, <span className="text-trail">6 Decembrie 2026</span>
         </h1>
         <div className="inline-grid sm:grid-cols-3 gap-3 my-4 text-center">
           <div className="bg-white border border-ink/10 px-5 py-3">
@@ -97,31 +98,35 @@ export default function CoffeeRunPage() {
 
       <section className="max-w-3xl mx-auto px-6 py-10 space-y-4 text-ink/75 leading-relaxed">
         <h2 className="font-display text-2xl md:text-3xl font-black uppercase text-ink mb-4">
-          Despre<span className="text-trail">.</span>
+          Despre Mediaș Coffee Run<span className="text-trail">.</span>
         </h2>
         <p>
-          Pe 6 decembrie 2026, ora 13:00, Aterm și Primăria Municipiului Mediaș susțin un eveniment
-          dedicat sportului și solidarității: <strong className="text-ink">Mediaș Coffee Run</strong>.
+          Pe 6 decembrie 2026, la Aterm Mediaș, Aterm și Primăria Municipiului Mediaș au susținut un
+          eveniment dedicat sportului și solidarității: <strong className="text-ink">Mediaș Coffee Run</strong>.
         </p>
         <p>
-          Evenimentul este organizat de Asociația Binderbubi Run &amp; Hike și Bean Roasters Mediaș,
-          iar componenta caritabilă este dedicată Centrului de Recuperare Pruncul Isus Mediaș și
-          Asociației Sfântul Casian Mediaș.
+          Evenimentul a fost organizat de Asociația Binderbubi Run &amp; Hike și Bean Roasters Mediaș,
+          iar componenta caritabilă a fost dedicată Centrului de Recuperare Pruncul Isus Mediaș și
+          Asociației Sfântul Casian Mediaș, în cadrul proiectului{" "}
+          <Link to="/bursele-specialistilor" className="text-trail font-semibold hover:underline">
+            Bursele Specialiștilor
+          </Link>
+          .
         </p>
         <p>
           Obiectivul proiectului este strângerea a <strong className="text-ink">30.000 de lei</strong>{" "}
           pentru burse lunare destinate specialiștilor care lucrează în terapia și recuperarea
-          copiilor cu dizabilități — pentru atragerea și păstrarea terapeuților, creșterea calității
+          copiilor cu dizabilități, pentru atragerea și păstrarea terapeuților, creșterea calității
           serviciilor și sprijinirea unui număr cât mai mare de copii.
         </p>
         <p className="font-semibold text-ink">
-          Toate încep cu un prim pas. 4 km • 10 km • 500 m copii | Aterm, Mediaș | 13:00
+          Toate încep cu un prim pas. 5 km • 10 km • 500 m copii | Aterm, Mediaș | 6 Decembrie 2026
         </p>
       </section>
 
       <section className="max-w-5xl mx-auto px-6 pb-16">
         <h2 className="font-display text-2xl md:text-3xl font-black uppercase mb-6">
-          Trasee<span className="text-trail">.</span>
+          Trasee GPX Mediaș Coffee Run<span className="text-trail">.</span>
         </h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {coffeeRunRoutes6Dec.map((r) => (
@@ -132,11 +137,11 @@ export default function CoffeeRunPage() {
 
       <section className="max-w-3xl mx-auto px-6 py-10 [content-visibility:auto] [contain-intrinsic-size:auto_700px]">
         <h2 className="font-display text-2xl md:text-3xl font-black uppercase mb-6">
-          Regulament<span className="text-trail">.</span>
+          Regulament Mediaș Coffee Run<span className="text-trail">.</span>
         </h2>
         <div className="bg-white border border-ink/10 p-6 md:p-8 space-y-5 text-sm md:text-base text-ink/80 leading-relaxed">
           <p>
-            <strong>6 Decembrie 2026 · Mediaș – Aterm · Start eveniment: 12:30</strong>
+            <strong>6 Decembrie 2026 · Mediaș, Aterm · Deschidere zonă start: 12:30 · Start alergare: 13:00</strong>
             <br />
             Evenimentul nu este o competiție și nu există clasamente sau timpi oficiali. Fiecare
             participant parcurge traseul ales în ritmul propriu.

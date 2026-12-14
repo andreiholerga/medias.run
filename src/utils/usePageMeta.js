@@ -1,7 +1,5 @@
 import { useEffect } from "react";
-
-const DEFAULT_DESCRIPTION =
-  "O comunitate unită de pasiune, energie și dorința de a fi mai buni în fiecare zi. Alergări în grup, trasee și evenimente caritabile în Mediaș.";
+import { CANONICAL_ORIGIN } from "../shared/routeMeta.js";
 
 const ICON_SETS = {
   default: {
@@ -39,44 +37,72 @@ function applyIconSet(setKey) {
   setAttr('link[rel="manifest"]', "href", cfg.manifest);
 }
 
+function upsertMeta(attrName, attrValue, content) {
+  let el = document.querySelector(`meta[${attrName}="${attrValue}"]`);
+  if (!el) {
+    el = document.createElement("meta");
+    el.setAttribute(attrName, attrValue);
+    document.head.appendChild(el);
+  }
+  el.setAttribute("content", content);
+  return el;
+}
+
 export default function usePageMeta({
   title,
-  description = DEFAULT_DESCRIPTION,
+  description,
+  canonicalPath,
   noindex = false,
   iconSet = "default",
 } = {}) {
   useEffect(() => {
     if (title) {
       document.title = title;
+      upsertMeta("property", "og:title", title);
     }
 
-    let descEl = document.querySelector('meta[name="description"]');
-    if (!descEl) {
-      descEl = document.createElement("meta");
-      descEl.name = "description";
-      document.head.appendChild(descEl);
-    }
-    const prevDesc = descEl.getAttribute("content") || DEFAULT_DESCRIPTION;
     if (description) {
-      descEl.setAttribute("content", description);
+      upsertMeta("name", "description", description);
+      upsertMeta("property", "og:description", description);
+    }
+
+    if (!noindex) {
+      const path =
+        canonicalPath ||
+        (window.location.pathname.length > 1
+          ? window.location.pathname.replace(/\/+$/, "")
+          : "/");
+      const canonicalUrl = `${CANONICAL_ORIGIN}${path}`;
+      let canonicalEl = document.querySelector('link[rel="canonical"]');
+      if (!canonicalEl) {
+        canonicalEl = document.createElement("link");
+        canonicalEl.setAttribute("rel", "canonical");
+        document.head.appendChild(canonicalEl);
+      }
+      canonicalEl.setAttribute("href", canonicalUrl);
+      upsertMeta("property", "og:url", canonicalUrl);
     }
 
     applyIconSet(iconSet);
 
-    let robotsEl = null;
+    let createdRobotsEl = null;
     if (noindex) {
-      robotsEl = document.createElement("meta");
-      robotsEl.name = "robots";
-      robotsEl.content = "noindex";
-      document.head.appendChild(robotsEl);
+      const existingRobots = document.querySelector('meta[name="robots"]');
+      if (!existingRobots) {
+        createdRobotsEl = document.createElement("meta");
+        createdRobotsEl.name = "robots";
+        createdRobotsEl.content = "noindex, nofollow";
+        document.head.appendChild(createdRobotsEl);
+      }
     }
 
     return () => {
-      descEl.setAttribute("content", prevDesc);
       if (iconSet !== "default") {
         applyIconSet("default");
       }
-      if (robotsEl) robotsEl.remove();
+      if (createdRobotsEl) {
+        createdRobotsEl.remove();
+      }
     };
-  }, [title, description, noindex, iconSet]);
+  }, [title, description, canonicalPath, noindex, iconSet]);
 }

@@ -4,6 +4,7 @@ import { ArrowRight, Calendar, Camera, Flag, Images, Search, Users, X } from "lu
 import api from "../services/api.js";
 import { formatShortDateRo } from "../utils/formatDate.js";
 import usePageMeta from "../utils/usePageMeta.js";
+import { STATIC_META } from "../shared/routeMeta.js";
 
 function AlbumCard({ album }) {
   return (
@@ -92,11 +93,7 @@ function AlbumSection({ eyebrow, title, subtitle, icon: Icon, albums, emptyText 
 }
 
 export default function GalleryPage() {
-  usePageMeta({
-    title: "Galerie Foto Albume Alergare & Evenimente Mediaș | medias.run",
-    description:
-      "Albume foto din alergările de grup, concursurile și evenimentele organizate de Asociația Binderbubi Run & Hike în Mediaș. Răsfoiește și descarcă pozele la calitate HD.",
-  });
+  usePageMeta(STATIC_META["/galerie"]);
 
   const [albums, setAlbums] = useState([]);
   const [loading, setLoading] = useState(true);

@@ -15,6 +15,7 @@ import PartnersSection from "../components/shared/PartnersSection.jsx";
 import SectionHeader from "../components/ui/SectionHeader.jsx";
 import TopoDivider from "../components/ui/TopoDivider.jsx";
 import usePageMeta from "../utils/usePageMeta.js";
+import { STATIC_META } from "../shared/routeMeta.js";
 
 const DIRECTIONS = [
   {
@@ -41,11 +42,7 @@ export default function AsociatiePage() {
   const [latestArticles, setLatestArticles] = useState([]);
   const burse = useBurseProgress();
 
-  usePageMeta({
-    title: "Asociația Binderbubi Run & Hike | Alergare Mediaș, Concursuri Trail 2027 & Proiecte Caritabile",
-    description:
-      "Asociația Binderbubi Run & Hike Mediaș: alergări săptămânale, trasee GPX, competiții de trail precum Mediaș Summer Trails 2027 (MST) și proiectul caritabil Bursele Specialiștilor.",
-  });
+  usePageMeta(STATIC_META["/"]);
 
   useEffect(() => {
     let cancelled = false;
@@ -78,11 +75,11 @@ export default function AsociatiePage() {
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/15" />
         <div className="relative z-10 max-w-6xl mx-auto w-full px-6 md:px-8 pb-12 md:pb-16 pt-20">
           <span className="inline-block bg-trail text-paper text-xs font-display font-bold tracking-[0.28em] uppercase px-3 py-1.5 mb-4">
-            ONG • Mediaș, România
+            Asociația • Mediaș, România
           </span>
-          <h1 className="font-display text-[12vw] sm:text-7xl md:text-8xl leading-[1.12] font-black uppercase text-paper mb-5 max-w-4xl">
-            <span className="block">Asociația</span>
-            <span className="block text-trail-light mt-2.5 sm:mt-3.5">Binderbubi Run &amp; Hike</span>
+          <h1 className="font-display text-[11vw] sm:text-6xl md:text-7xl leading-[1.08] font-black uppercase text-paper mb-5 max-w-4xl">
+            <span className="block">Alergare &amp; Trail în Mediaș</span>
+            <span className="block text-trail-light mt-2 sm:mt-3">Binderbubi Run &amp; Hike</span>
           </h1>
           <p className="text-paper/85 max-w-xl text-base md:text-lg mb-7 leading-relaxed">
             Un nou început. Aceeași pasiune. Un proiect construit de comunitate, pentru comunitate —
@@ -243,7 +240,7 @@ export default function AsociatiePage() {
       {/* POVESTEA & DIRECȚII */}
       <section id="despre-noi" className="border-y border-ink/10 bg-white/60">
         <div className="max-w-4xl mx-auto px-6 py-16 md:py-20">
-          <SectionHeader eyebrow="Misiune" title="Un nou" accent="început" className="mb-8" />
+          <SectionHeader eyebrow="Misiune" title="Cine suntem" accent="și ce facem?" className="mb-8" />
           <div className="space-y-5 text-ink/75 text-base md:text-lg leading-relaxed mb-10">
             <p>
               Am înființat Asociația <strong className="text-ink">Binderbubi Run &amp; Hike</strong>{" "}
@@ -298,7 +295,7 @@ export default function AsociatiePage() {
           />
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {latestArticles.map((article) => (
-              <ArticleCard key={article.id || article.slug} article={article} />
+              <ArticleCard key={article.id || article.slug} article={article} headingLevel="h3" />
             ))}
           </div>
         </section>
@@ -320,7 +317,7 @@ export default function AsociatiePage() {
             Contact
           </span>
           <h2 className="font-display text-3xl md:text-5xl font-black uppercase mb-4">
-            Hai să <span className="text-trail">vorbim</span>
+            Cum te poți alătura sau <span className="text-trail">ne poți contacta?</span>
           </h2>
           <p className="text-ink/70 text-base md:text-lg mb-8 leading-relaxed">
             Pentru parteneriate, sponsorizări, voluntariat sau dacă vrei să te alături comunității
