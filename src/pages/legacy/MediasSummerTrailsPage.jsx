@@ -4,7 +4,6 @@ import CountdownTimer from "../../components/shared/CountdownTimer.jsx";
 import CronoHubParticipants from "../../components/shared/CronoHubParticipants.jsx";
 import PartnersSection from "../../components/shared/PartnersSection.jsx";
 import TopoDivider from "../../components/ui/TopoDivider.jsx";
-import ChallengeTeaser from "../../components/shared/ChallengeTeaser.jsx";
 import MstDescription from "../../components/shared/MstDescription.jsx";
 import RouteCard from "../../features/routes/RouteCard.jsx";
 import RouteAccordionList from "../../features/routes/RouteAccordionList.jsx";
@@ -116,8 +115,6 @@ export default function MediasSummerTrailsPage() {
           </div>
         </div>
       </section>
-
-      <ChallengeTeaser />
 
       <section className="max-w-3xl mx-auto px-6 py-10">
         <h2 className="font-display text-2xl md:text-3xl font-black uppercase mb-6">

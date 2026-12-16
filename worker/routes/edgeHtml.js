@@ -524,7 +524,7 @@ function buildSsrBodyHtml(normalizedPath, initial, listing) {
     const faqs = MST_FAQ_ITEMS.map(
       (f) => `<div><h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p></div>`,
     ).join("");
-    return `<section class="mt-8 space-y-6"><h2>Probe și trasee GPX Mediaș Summer Trails 2027</h2><ul>${probes}</ul><p>10% din fiecare taxă de înscriere susține <a href="/bursele-specialistilor">Bursele Specialiștilor</a>. Participă și la <a href="/provocare">provocarea de alergare pe străzile Mediașului</a>.</p><h2>Întrebări frecvente MST 2027</h2>${faqs}</section>`;
+    return `<section class="mt-8 space-y-6"><h2>Probe și trasee GPX Mediaș Summer Trails 2027</h2><ul>${probes}</ul><p>10% din fiecare taxă de înscriere susține <a href="/bursele-specialistilor">Bursele Specialiștilor</a>.</p><h2>Întrebări frecvente MST 2027</h2>${faqs}</section>`;
   }
 
   if (normalizedPath === "/bursele-specialistilor") {
