@@ -110,15 +110,22 @@ export const summerTrailsOrganizers = [
 ];
 
 export const summerTrailsPartners = [
-    {
+  {
     name: "Centrul-Medical-SMD-Copșa-Mică",
     href: "https://www.facebook.com/p/Centrul-Medical-SMD-Cop%C8%99a-Mic%C4%83-61557971640465/",
     img: "/images/logo-smd.webp",
   },
   { name: "Lilu Twins Oil", href: "#" },
-  {name: "Daas Taxcont", 
+  {
+    name: "Daas Taxcont",
     href: "https://www.facebook.com/DaasTaxcontMedias/",
-  img: "/images/daastaxcont.webp",}
+    img: "/images/daastaxcont.webp",
+  },
+  {
+    name: "Dianthus",
+    href: "https://dianthusmedias.ro",
+    img: "/images/logo-dianthus-medias.webp",
+  },
 ];
 
 export const autismPartners = [
