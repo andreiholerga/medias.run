@@ -347,7 +347,6 @@ export const coffeeRunBeneficiari6Dec = [
 
 export const parteneriatPartners = [
   { name: "Ambient", href: "https://www.ambient.ro", img: "/images/logo-ambient.webp" },
-  { name: "Leier", href: "https://www.leier.ro", img: "/images/leier-logo.webp" },
   { name: "Aterm", href: "https://aterm.ro", img: "/images/aterm.webp" },
   { name: "SC Emailul SA", href: "https://www.emailul-medias.ro", img: "/images/emailul_logo.webp" },
   { name: "Primăria Municipiului Mediaș", href: "http://www.primariamedias.ro", img: "/images/logo-primaria-medias.webp" },
