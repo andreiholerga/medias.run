@@ -4,7 +4,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://formular230.ro https://*.formular230.ro https://cronohub.ro https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://formular230.ro https://*.formular230.ro; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://formular230.ro https://*.formular230.ro https://cronohub.ro https://cloudflareinsights.com; frame-src 'self' https://formular230.ro https://*.formular230.ro https://cronohub.ro; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self' https://formular230.ro https://*.formular230.ro
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://formular230.ro https://*.formular230.ro https://cronohub.ro https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://formular230.ro https://*.formular230.ro; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://formular230.ro https://*.formular230.ro https://cronohub.ro https://cloudflareinsights.com; frame-src 'self' https://formular230.ro https://*.formular230.ro https://cronohub.ro https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self' https://formular230.ro https://*.formular230.ro
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
@@ -21,3 +21,6 @@
 
 /declaratii/*
   X-Robots-Tag: noindex, nofollow
+
+/documente/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

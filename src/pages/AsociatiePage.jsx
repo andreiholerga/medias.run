@@ -335,6 +335,13 @@ export default function AsociatiePage() {
                 <Mail className="w-4 h-4" />
                 Trimite email
               </a>
+              <Link
+                to="/parteneriat"
+                className="inline-flex items-center gap-2 bg-ink text-paper font-display font-bold uppercase tracking-wide px-7 py-4 hover:bg-trail transition-colors"
+              >
+                Parteneriat companii
+                <ArrowRight className="w-4 h-4" />
+              </Link>
               <Formular230 className="inline-flex items-center gap-2 border border-ink bg-transparent text-ink font-display font-bold uppercase tracking-wide px-8 py-4 hover:bg-ink hover:text-paper transition-colors" />
             </div>
           </div>

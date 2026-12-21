@@ -4,8 +4,12 @@ import {
   MST_FAQ_ITEMS,
   MST_REGISTER_URL,
   ORG_BANK,
+  ORG_CIF,
+  ORG_EMAIL,
   ORG_IBAN,
   ORG_NAME,
+  ORG_PHONE,
+  ORG_PRESIDENT,
   STATIC_META,
 } from "../../src/shared/routeMeta.js";
 import { routes as weeklyRoutes, summerTrailsRoutes } from "../../src/features/routes/data/routes.js";
@@ -16,6 +20,9 @@ const PERMANENT_REDIRECTS = {
   "/asociatie": "/",
   "/mst": "/summertrails",
   "/trasee": "/alergari#trasee",
+  "/parteneri": "/parteneriat",
+  "/sponsori": "/parteneriat",
+  "/parteneriat.html": "/parteneriat",
   "/index.html": "/",
   "/asociatie.html": "/",
   "/alergari.html": "/alergari",
@@ -172,6 +179,9 @@ const STATIC_PRELOADS = {
   ],
   "/summertrails": [
     `<link rel="preload" as="image" href="/images/evenimente/summertrails1-800.webp" imagesrcset="/images/evenimente/summertrails1-800.webp 800w, /images/evenimente/summertrails1.webp 1600w" imagesizes="(max-width: 768px) 100vw, 66vw" fetchpriority="high" />`,
+  ],
+  "/parteneriat": [
+    `<link rel="preload" as="image" href="/images/parteneriat-video-poster-800.webp" imagesrcset="/images/parteneriat-video-poster-800.webp 800w, /images/parteneriat-video-poster.webp 1600w" imagesizes="(max-width: 1024px) 100vw, 1024px" fetchpriority="high" />`,
   ],
 };
 
@@ -531,6 +541,10 @@ function buildSsrBodyHtml(normalizedPath, initial, listing) {
     return `<section class="mt-8 space-y-4"><h2>Beneficiari și donații</h2><p>Sprijinim terapeuții de la Centrul Terapeutic Pruncul Isus Mediaș și Asociația Sfântul Casian. Obiectiv campanie: 30.000 lei. Donații directe în contul ${escapeHtml(ORG_BANK)}: ${escapeHtml(ORG_IBAN)}.</p><p><a href="/summertrails">Înscrie-te la Mediaș Summer Trails 2027 (10% spre proiect)</a> · <a href="/coffeerun">Detalii Mediaș Coffee Run</a></p></section>`;
   }
 
+  if (normalizedPath === "/parteneriat") {
+    return `<section class="mt-8 space-y-4"><h2>Parteneriat companii - Asociația Binderbubi Run &amp; Hike</h2><p>Susține cele 4 proiecte din Mediaș (Alergările de grup, Autism 24h, Bursele Specialiștilor și prima ediție Mediaș Summer Trails 2027 - țintă 500 de alergători) cu cost net zero prin credit fiscal (20% din impozitul pe profit în limita a 0,75% din cifra de afaceri, direct sau prin Formularul 177).</p><p>Pachete orientative: Partener Principal UNIC (15.000+ LEI - exclusiv pe industrie, dă denumirea cursei de 24 km), Partener Oficial (7.500 LEI), Partener Comunitate (3.500 LEI) și În Natură / Custom.</p><p>Date juridice: CIF ${escapeHtml(ORG_CIF)}, înscrisă în Registrul entităților/unităților de cult ANAF · Cont ${escapeHtml(ORG_BANK)}: ${escapeHtml(ORG_IBAN)} · Contact: ${escapeHtml(ORG_PRESIDENT)} (Președinte), ${escapeHtml(ORG_EMAIL)}, ${escapeHtml(ORG_PHONE)}.</p><p><a href="/documente/Prezentare_Companii_Binderbubi.pdf">Descarcă prezentarea PDF pentru companii</a></p></section>`;
+  }
+
   if (normalizedPath === "/faq") {
     const faqs = GENERAL_FAQ_ITEMS.map(
       (f) => `<div><h2>${escapeHtml(f.q)}</h2><p>${escapeHtml(f.a)}</p></div>`,
@@ -710,7 +724,7 @@ export async function handleEdgeHtml(request, env, url) {
 
   // Semantic SSR fallback inside #root with full content and crawlable links for non-JS crawlers
   if (meta.h1) {
-    const navHtml = `<nav aria-label="Navigație" class="flex flex-wrap gap-4 text-xs font-mono uppercase mb-8 text-ink/70"><a href="/">Asociație</a><a href="/alergari">Alergări săptămânale</a><a href="/summertrails">Summer Trails 2027</a><a href="/galerie">Galerie</a><a href="/bursele-specialistilor">Bursele Specialiștilor</a><a href="/articole">Articole</a><a href="/faq">FAQ</a></nav>`;
+    const navHtml = `<nav aria-label="Navigație" class="flex flex-wrap gap-4 text-xs font-mono uppercase mb-8 text-ink/70"><a href="/">Asociație</a><a href="/alergari">Alergări săptămânale</a><a href="/summertrails">Summer Trails 2027</a><a href="/galerie">Galerie</a><a href="/bursele-specialistilor">Bursele Specialiștilor</a><a href="/parteneriat">Parteneriat</a><a href="/articole">Articole</a><a href="/faq">FAQ</a></nav>`;
     const bodyHtml = buildSsrBodyHtml(normalizedPath, initial, listing);
     const ssrShell = `<div id="root"><main class="min-h-screen bg-paper text-ink max-w-4xl mx-auto px-6 py-16">${navHtml}<h1 class="font-display text-4xl md:text-6xl font-black uppercase mb-4">${escapeHtml(meta.h1)}</h1><p class="text-ink/75 text-base md:text-lg leading-relaxed">${escapeHtml(meta.description)}</p>${bodyHtml}</main></div>`;
     html = html.replace('<div id="root"></div>', ssrShell);

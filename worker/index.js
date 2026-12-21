@@ -16,7 +16,7 @@ const HTML_CSP = [
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "connect-src 'self' https://formular230.ro https://*.formular230.ro https://cronohub.ro https://cloudflareinsights.com",
-  "frame-src 'self' https://formular230.ro https://*.formular230.ro https://cronohub.ro",
+  "frame-src 'self' https://formular230.ro https://*.formular230.ro https://cronohub.ro https://www.youtube-nocookie.com https://www.youtube.com",
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'none'",

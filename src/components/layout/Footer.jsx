@@ -52,6 +52,11 @@ export default function Footer() {
               </Link>
             </li>
             <li>
+              <Link to="/parteneriat" className="hover:text-trail-light transition-colors">
+                Parteneriat companii
+              </Link>
+            </li>
+            <li>
               <Link to="/articole" className="hover:text-trail-light transition-colors">
                 Articole &amp; Noutăți
               </Link>

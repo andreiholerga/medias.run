@@ -1,8 +1,11 @@
 export const CANONICAL_ORIGIN = "https://medias.run";
 export const ORG_NAME = "Asociația Binderbubi Run & Hike";
-export const ORG_IBAN = "RO14BACX0000004241256001";
+export const ORG_CIF = "55432693";
+export const ORG_IBAN = "RO41BACX0000004241256000";
 export const ORG_BANK = "UniCredit Bank Mediaș";
 export const ORG_EMAIL = "medias.run@gmail.com";
+export const ORG_PHONE = "0725 990 001";
+export const ORG_PRESIDENT = "Cristian Holerga";
 export const ORG_FB = "https://www.facebook.com/people/Binderbubi-Backyard-Running/61571813673482/";
 export const MST_REGISTER_URL = "https://cronohub.ro/events/medias-summer-trails-2027/registration";
 
@@ -29,6 +32,14 @@ export const STATIC_META = {
     description:
       "Susținem terapeuții de la Pruncul Isus și Asociația Sfântul Casian din Mediaș. Obiectiv 30.000 lei prin donații, Formularul 230 și evenimente sportive.",
     image: "/images/hero1.webp",
+  },
+  "/parteneriat": {
+    h1: "Parteneriat Companii & Sponsorizări Mediaș",
+    crumb: "Parteneriat",
+    title: "Parteneriat Companii & Sponsorizări | Binderbubi Run & Hike Mediaș",
+    description:
+      "Susține sportul, comunitatea și proiectele caritabile din Mediaș cu cost net zero prin credit fiscal (20% impozit profit, CIF 55432693). Video, prezentare PDF și pachete MST 2027.",
+    image: "/images/parteneriat-video-poster.webp",
   },
   "/articole": {
     h1: "Articole Comunitate",

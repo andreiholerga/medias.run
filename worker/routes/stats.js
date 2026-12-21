@@ -10,7 +10,15 @@ const STATS_CACHE_TTL_SEC = 60;
 const BOT_RE =
   /bot|crawler|spider|crawling|headless|preview|facebookexternalhit|slurp|lighthouse|pagespeed|bingpreview|whatsapp|telegrambot|discordbot/i;
 
-const ALLOWED_EVENTS = new Set(["mst_register", "high_five", "formular_230", "landsat_banner"]);
+const ALLOWED_EVENTS = new Set([
+  "mst_register",
+  "high_five",
+  "formular_230",
+  "landsat_banner",
+  "parteneriat_pdf",
+  "parteneriat_video",
+  "parteneriat_contact",
+]);
 
 const STATIC_ROUTES = new Set([
   "/",
@@ -18,6 +26,7 @@ const STATIC_ROUTES = new Set([
   "/alergari",
   "/trasee",
   "/bursele-specialistilor",
+  "/parteneriat",
   "/articole",
   "/galerie",
   "/faq",

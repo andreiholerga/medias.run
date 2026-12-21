@@ -6,6 +6,7 @@ const STATIC_ROUTES = [
   { path: "/summertrails", changefreq: "weekly", priority: "0.9" },
   { path: "/galerie", changefreq: "weekly", priority: "0.9" },
   { path: "/bursele-specialistilor", changefreq: "monthly", priority: "0.9" },
+  { path: "/parteneriat", changefreq: "monthly", priority: "0.9" },
   { path: "/articole", changefreq: "weekly", priority: "0.9" },
   { path: "/coffeerun", changefreq: "monthly", priority: "0.8" },
   { path: "/autism24h", changefreq: "monthly", priority: "0.8" },

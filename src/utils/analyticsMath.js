@@ -6,6 +6,7 @@ export const STATIC_PAGE_LABELS = {
   "/": "Asociația Run & Hike (Acasă)",
   "/alergari": "Alergări săptămânale & Trasee",
   "/bursele-specialistilor": "Bursele Specialiștilor",
+  "/parteneriat": "Parteneriat Companii",
   "/summertrails": "Mediaș Summer Trails 2027 (MST)",
   "/trasee": "Trasee GPX Mediaș",
   "/articole": "Articole & Noutăți",
@@ -48,6 +49,27 @@ export const EVENT_META = {
     color: "#3FA9D4",
     basePath: "/",
     hint: "Click-uri pe bannerul LANDSAT de pe pagina asociației",
+  },
+  parteneriat_pdf: {
+    label: "Descărcare PDF Parteneriat",
+    short: "PDF Companii",
+    color: "#C7361F",
+    basePath: "/parteneriat",
+    hint: "Click-uri pe descărcarea prezentării PDF de pe /parteneriat",
+  },
+  parteneriat_video: {
+    label: "Play Video Parteneriat",
+    short: "Video Companii",
+    color: "#FF751F",
+    basePath: "/parteneriat",
+    hint: "Click-uri pe videoclipul de prezentare de pe /parteneriat",
+  },
+  parteneriat_contact: {
+    label: "Contact Parteneriat (Email/Tel)",
+    short: "Contact Companii",
+    color: "#4B5D45",
+    basePath: "/parteneriat",
+    hint: "Click-uri pe email sau telefon pe pagina /parteneriat",
   },
 };
 

@@ -344,3 +344,24 @@ export const coffeeRunBeneficiari6Dec = [
     img: "/images/caritas.webp",
   },
 ];
+
+export const parteneriatPartners = [
+  { name: "Ambient", href: "https://www.ambient.ro", img: "/images/logo-ambient.webp" },
+  { name: "Leier", href: "https://www.leier.ro", img: "/images/leier-logo.webp" },
+  { name: "Aterm", href: "https://aterm.ro", img: "/images/aterm.webp" },
+  { name: "SC Emailul SA", href: "https://www.emailul-medias.ro", img: "/images/emailul_logo.webp" },
+  { name: "Primăria Municipiului Mediaș", href: "http://www.primariamedias.ro", img: "/images/logo-primaria-medias.webp" },
+  { name: "The Bean Roasters", href: "https://beancoffee.ro", img: "/images/logo-bean-roasters.webp" },
+  { name: "Coffee Coop", href: "https://www.coffeecoop.ro", img: "/images/logo-coffee-coop.webp" },
+  { name: "Centrul Medical SMD Copșa Mică", href: "https://www.facebook.com/p/Centrul-Medical-SMD-Cop%C8%99a-Mic%C4%83-61557971640465/", img: "/images/logo-smd.webp" },
+  { name: "Ostenweg", href: "https://ostenweg.com/ro/home-2/", img: "/images/ostenweg.webp" },
+  { name: "Daas Taxcont", href: "https://www.facebook.com/DaasTaxcontMedias/", img: "/images/daastaxcont.webp" },
+  { name: "Landsat Vector Application", href: "https://topograf-medias.ro", img: "/images/logo-landsat.webp" },
+  { name: "ATE Dianthus Mediaș", href: "https://dianthusmedias.ro", img: "/images/logo-dianthus-medias.webp" },
+  { name: "Nova TV Mediaș", href: "https://novatv.ro", img: "/images/logo-nova.webp" },
+  { name: "Aria Sibiu", href: "https://ariasibiu.ro", img: "/images/ariasibiu.webp" },
+  { name: "Hanul Greweln", href: "https://hanulgreweln.ro", img: "/images/hanulgreweln.webp" },
+  { name: "Clinica Noemi Med", href: "https://noemimed.ro", img: "/images/noemimed.webp" },
+  { name: "Bit Trans", href: "https://www.facebook.com/p/SC-BIT-TRANS-SRL-100054499597647/", img: "/images/bittrans.webp" },
+  { name: "Kendra Salon", href: "https://www.facebook.com/salon.kendra/", img: "/images/kendra1.webp" },
+];

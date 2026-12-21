@@ -7,6 +7,7 @@ import ArticleDetailPage from "../pages/ArticleDetailPage.jsx";
 
 const AlergariPage = lazy(() => import("../pages/AlergariPage.jsx"));
 const BurseleSpecialistilorPage = lazy(() => import("../pages/BurseleSpecialistilorPage.jsx"));
+const ParteneriatPage = lazy(() => import("../pages/ParteneriatPage.jsx"));
 const ArticlesPage = lazy(() => import("../pages/ArticlesPage.jsx"));
 const GalleryPage = lazy(() => import("../pages/GalleryPage.jsx"));
 const AlbumDetailPage = lazy(() => import("../pages/AlbumDetailPage.jsx"));
@@ -56,6 +57,9 @@ export default function App() {
           <Route path="/alergari" element={<AlergariPage />} />
           <Route path="/trasee" element={<Navigate to="/alergari#trasee" replace />} />
           <Route path="/bursele-specialistilor" element={<BurseleSpecialistilorPage />} />
+          <Route path="/parteneriat" element={<ParteneriatPage />} />
+          <Route path="/parteneri" element={<Navigate to="/parteneriat" replace />} />
+          <Route path="/sponsori" element={<Navigate to="/parteneriat" replace />} />
           <Route path="/articole" element={<ArticlesPage />} />
           <Route path="/articole/:slug" element={<ArticleDetailPage />} />
           <Route path="/galerie" element={<GalleryPage />} />

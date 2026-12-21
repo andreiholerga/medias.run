@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../../services/api.js";
 
 export const DEFAULT_BURSE_PROGRESS = {
-  raised: 10436,
+  raised: 10672,
   goal: 30000,
   updated_at: null,
 };
