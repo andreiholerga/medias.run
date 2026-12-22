@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Mail, MapPin, ExternalLink } from "lucide-react";
 import TopoDivider from "../ui/TopoDivider.jsx";
 import VisitStats from "./VisitStats.jsx";
+import FestiveBrandLogo from "../shared/FestiveBrandLogo.jsx";
 
 export default function Footer() {
   return (
@@ -10,8 +11,8 @@ export default function Footer() {
 
       <div className="max-w-6xl mx-auto px-6 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-10 text-sm">
         <div className="lg:col-span-2 space-y-4">
-          <div className="flex items-center gap-3">
-            <img src="/images/logo-brh.webp" width={40} height={40} loading="lazy" decoding="async" alt="Asociația Binderbubi Run & Hike" className="h-10 w-10 object-contain" />
+          <div className="flex items-center gap-4">
+            <FestiveBrandLogo sizeClass="h-10 w-10" width={40} height={40} loading="lazy" />
             <img src="/images/logo-bbr-mascot.webp" width={40} height={40} loading="lazy" decoding="async" alt="Binderbubi Backyard Running" className="h-10 w-10 object-contain" />
           </div>
           <p className="text-paper/75 max-w-md leading-relaxed">

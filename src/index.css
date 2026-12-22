@@ -174,3 +174,39 @@
     scroll-behavior: auto !important;
   }
 }
+
+@keyframes xmas-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.84);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes xmas-halo {
+  0%,
+  100% {
+    opacity: 0.08;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.35);
+  }
+}
+
+.xmas-bulb {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xmas-twinkle 1.7s ease-in-out infinite;
+}
+
+.xmas-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xmas-halo 1.7s ease-in-out infinite;
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
+import FestiveBrandLogo from "../shared/FestiveBrandLogo.jsx";
 
 const NAV_LINKS = [
   { to: "/alergari", label: "Alergări săptămânale", aliases: ["/trasee"] },
@@ -69,14 +70,7 @@ export default function Navbar() {
       <div className="max-w-6xl mx-auto flex items-center justify-between px-5 md:px-8 h-16 md:h-[72px]">
         <div className="flex items-center shrink-0">
           <Link to="/" aria-label="Asociația Binderbubi Run & Hike — Acasă" className="flex items-center">
-            <img
-              src="/images/logo-brh.webp"
-              width={44}
-              height={44}
-              decoding="async"
-              alt="Asociația Binderbubi Run & Hike"
-              className="h-10 md:h-11 w-10 md:w-11 object-contain"
-            />
+            <FestiveBrandLogo sizeClass="h-10 md:h-11 w-10 md:w-11" width={44} height={44} />
           </Link>
         </div>
 
