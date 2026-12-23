@@ -1,5 +1,85 @@
 export const events = [
   {
+    href: "https://albaiulia.cityrace.ro/",
+    external: true,
+    eyebrow: "ALBA IULIA • AB",
+    title: "Alba Iulia City Race",
+    img: "/images/evenimente/alba-iulia-city-race.webp",
+    date: "13 MARTIE 2027",
+  },
+  {
+    href: "https://sa-run-i.ro/",
+    external: true,
+    eyebrow: "ZLATNA • AB",
+    title: "Să-Run-I",
+    img: "/images/evenimente/sa-run-i.webp",
+    date: "20 MARTIE 2027",
+  },
+  {
+    href: "https://www.urmepeplay.ro/",
+    external: true,
+    eyebrow: "RĂȘINARI • SB",
+    title: "Urme Pe Play",
+    img: "/images/evenimente/urme-pe-play.webp",
+    date: "17–18 APRILIE 2027",
+  },
+  {
+    href: "https://www.maratonscaunuldomnului.ro/",
+    external: true,
+    eyebrow: "BISTRA MUREȘULUI • MS",
+    title: "Maraton Scaunul Domnului",
+    img: "/images/evenimente/maraton-scaunul-domnului.webp",
+    date: "8 MAI 2027",
+  },
+  {
+    href: "https://www.sebesulalearga.ro/",
+    external: true,
+    eyebrow: "SEBEȘ • AB",
+    title: "Sebeș Trail Race",
+    img: "/images/evenimente/sebes-trail-race.webp",
+    date: "8 MAI 2027",
+  },
+  {
+    href: "https://www.maratonsibiu.ro/",
+    external: true,
+    eyebrow: "SIBIU • SB",
+    title: "Maratonul Internațional Sibiu",
+    img: "/images/evenimente/maratonul-international-sibiu.webp",
+    date: "29–30 MAI 2027",
+  },
+  {
+    href: "https://www.turnurosuchallenge.ro/",
+    external: true,
+    eyebrow: "TURNU ROȘU • SB",
+    title: "Turnu Roșu Challenge",
+    img: "/images/evenimente/turnu-rosu-challenge.webp",
+    date: "5 IUNIE 2027",
+  },
+  {
+    href: "https://www.rosiamontanamarathon.ro/",
+    external: true,
+    eyebrow: "ROȘIA MONTANĂ • AB",
+    title: "Roșia Montană Marathon",
+    img: "/images/evenimente/rosia-montana-marathon.webp",
+    date: "19 IUNIE 2027",
+  },
+  {
+    href: "https://sighisoara10k.ro/",
+    external: true,
+    eyebrow: "SIGHIȘOARA • MS",
+    title: "Sighișoara 10K",
+    img: "/images/evenimente/sighisoara-10k.webp",
+    date: "4–5 SEPTEMBRIE 2027",
+  },
+  {
+    href: "https://trascautrailrun.ro/",
+    external: true,
+    eyebrow: "RIMETEA • AB",
+    title: "Trascău Trail Run",
+    img: "/images/evenimente/trascau-trail-run.webp",
+    date: "9 OCTOMBRIE 2027",
+  },
+  {
     href: "/autism24h",
     external: false,
     eyebrow: "MAMAIA",
@@ -23,7 +103,6 @@ export const events = [
     img: "/images/evenimente/alergari_iulie.webp",
     date: "MEDIAȘ • FINALIZAT",
   },
-  
 ];
 
 export const brhEvents = [
