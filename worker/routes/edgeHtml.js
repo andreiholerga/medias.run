@@ -1,4 +1,5 @@
 import {
+  BURSE_IBAN,
   CANONICAL_ORIGIN,
   GENERAL_FAQ_ITEMS,
   MST_FAQ_ITEMS,
@@ -538,7 +539,7 @@ function buildSsrBodyHtml(normalizedPath, initial, listing) {
   }
 
   if (normalizedPath === "/bursele-specialistilor") {
-    return `<section class="mt-8 space-y-4"><h2>Beneficiari și donații</h2><p>Sprijinim terapeuții de la Centrul Terapeutic Pruncul Isus Mediaș și Asociația Sfântul Casian. Obiectiv campanie: 30.000 lei. Donații directe în contul ${escapeHtml(ORG_BANK)}: ${escapeHtml(ORG_IBAN)}.</p><p><a href="/summertrails">Înscrie-te la Mediaș Summer Trails 2027 (10% spre proiect)</a> · <a href="/coffeerun">Detalii Mediaș Coffee Run</a></p></section>`;
+    return `<section class="mt-8 space-y-4"><h2>Beneficiari și donații</h2><p>Sprijinim terapeuții de la Centrul Terapeutic Pruncul Isus Mediaș și Asociația Sfântul Casian. Obiectiv campanie: 30.000 lei. Donații directe în contul ${escapeHtml(ORG_BANK)}: ${escapeHtml(BURSE_IBAN)}.</p><p><a href="/summertrails">Înscrie-te la Mediaș Summer Trails 2027 (10% spre proiect)</a> · <a href="/coffeerun">Detalii Mediaș Coffee Run</a></p></section>`;
   }
 
   if (normalizedPath === "/parteneriat") {

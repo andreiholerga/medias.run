@@ -2,6 +2,7 @@ export const CANONICAL_ORIGIN = "https://medias.run";
 export const ORG_NAME = "Asociația Binderbubi Run & Hike";
 export const ORG_CIF = "55432693";
 export const ORG_IBAN = "RO41BACX0000004241256000";
+export const BURSE_IBAN = "RO14BACX0000004241256001";
 export const ORG_BANK = "UniCredit Bank Mediaș";
 export const ORG_EMAIL = "medias.run@gmail.com";
 export const ORG_PHONE = "0725 990 001";

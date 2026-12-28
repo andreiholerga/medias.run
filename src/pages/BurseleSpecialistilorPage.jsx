@@ -17,9 +17,9 @@ import BurseProgressBar from "../features/burse/BurseProgressBar.jsx";
 import BurseTransfersCalendar from "../features/burse/BurseTransfersCalendar.jsx";
 import { formatLei, useBurseProgress } from "../features/burse/useBurseProgress.js";
 import usePageMeta from "../utils/usePageMeta.js";
-import { ORG_IBAN, STATIC_META } from "../shared/routeMeta.js";
+import { BURSE_IBAN, STATIC_META } from "../shared/routeMeta.js";
 
-const IBAN = ORG_IBAN;
+const IBAN = BURSE_IBAN;
 
 const BENEFICIARIES = [
   {
