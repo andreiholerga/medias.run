@@ -14,6 +14,7 @@ import Formular230 from "../components/shared/Formular230.jsx";
 import SectionHeader from "../components/ui/SectionHeader.jsx";
 import TopoDivider from "../components/ui/TopoDivider.jsx";
 import BurseProgressBar from "../features/burse/BurseProgressBar.jsx";
+import BurseTransfersCalendar from "../features/burse/BurseTransfersCalendar.jsx";
 import { formatLei, useBurseProgress } from "../features/burse/useBurseProgress.js";
 import usePageMeta from "../utils/usePageMeta.js";
 import { ORG_IBAN, STATIC_META } from "../shared/routeMeta.js";
@@ -102,9 +103,14 @@ export default function BurseleSpecialistilorPage() {
       </section>
       <TopoDivider className="-mt-1" />
 
-      {/* BARĂ DE PROGRES CAMPANIE */}
-      <section className="max-w-5xl mx-auto px-6 md:px-8 pt-12 md:pt-16 pb-2">
+      {/* BARĂ DE PROGRES + CALENDAR TRANSFERURI */}
+      <section className="max-w-5xl mx-auto px-6 md:px-8 pt-12 md:pt-16 pb-2 space-y-6">
         <BurseProgressBar raised={burse.raised} goal={burse.goal} />
+        <BurseTransfersCalendar
+          year={burse.transfer_year}
+          transferGoal={burse.transfer_goal}
+          monthlyTransfers={burse.monthly_transfers}
+        />
       </section>
 
       {/* PE CINE SUSȚINEM */}

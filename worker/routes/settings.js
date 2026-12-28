@@ -2,9 +2,14 @@ import { isAuthorized } from "../lib/auth.js";
 import { isSameOrigin, json, readJsonBody } from "../lib/response.js";
 
 const SETTING_KEY = "burse_progress";
+const ZERO_MONTHS = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
 export const DEFAULT_BURSE_PROGRESS = {
-  raised: 10436,
+  raised: 10672,
   goal: 30000,
+  transfer_year: 2027,
+  transfer_goal: 24000,
+  monthly_transfers: [...ZERO_MONTHS],
 };
 
 const CREATE_TABLE_SQL = `CREATE TABLE IF NOT EXISTS site_settings (
@@ -31,18 +36,60 @@ function parseAmount(raw, { fieldName, allowZero = false }) {
   return Math.round(num * 100) / 100;
 }
 
+function parseYear(raw) {
+  const num = Number(raw);
+  if (!Number.isInteger(num) || num < 2020 || num > 2100) {
+    throw Object.assign(new Error("Anul calendarului trebuie să fie între 2020 și 2100."), { status: 400 });
+  }
+  return num;
+}
+
+function parseMonthlyTransfers(raw) {
+  if (!Array.isArray(raw) || raw.length !== 12) {
+    throw Object.assign(new Error("Calendarul transferurilor trebuie să conțină exact 12 luni."), { status: 400 });
+  }
+  return raw.map((val, idx) =>
+    parseAmount(val === "" || val === null || val === undefined ? 0 : val, {
+      fieldName: `Transferul pentru luna ${idx + 1}`,
+      allowZero: true,
+    }),
+  );
+}
+
+function normalizeStoredMonths(raw) {
+  if (!Array.isArray(raw) || raw.length !== 12) return [...ZERO_MONTHS];
+  return raw.map((v) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : 0;
+  });
+}
+
 function parseStoredValue(rawValue) {
   try {
     const parsed = JSON.parse(rawValue);
     const raised = Number(parsed?.raised);
     const goal = Number(parsed?.goal);
     if (Number.isFinite(raised) && raised >= 0 && Number.isFinite(goal) && goal > 0) {
-      return { raised, goal };
+      const yearNum = Number(parsed?.transfer_year);
+      const transfer_year =
+        Number.isInteger(yearNum) && yearNum >= 2020 && yearNum <= 2100
+          ? yearNum
+          : DEFAULT_BURSE_PROGRESS.transfer_year;
+      const tGoalNum = Number(parsed?.transfer_goal);
+      const transfer_goal =
+        Number.isFinite(tGoalNum) && tGoalNum > 0
+          ? Math.round(tGoalNum * 100) / 100
+          : DEFAULT_BURSE_PROGRESS.transfer_goal;
+      const monthly_transfers = normalizeStoredMonths(parsed?.monthly_transfers);
+      return { raised, goal, transfer_year, transfer_goal, monthly_transfers };
     }
   } catch {
     // Fallback to defaults
   }
-  return { ...DEFAULT_BURSE_PROGRESS };
+  return {
+    ...DEFAULT_BURSE_PROGRESS,
+    monthly_transfers: [...ZERO_MONTHS],
+  };
 }
 
 export async function readBurseProgress(env) {
@@ -86,9 +133,22 @@ export async function handleSettings(request, env, url) {
         return json({ error: "Origine nepermisă." }, { status: 403 });
       }
       const body = await readJsonBody(request, 8192);
+      const existing = await readBurseProgress(env);
       const raised = parseAmount(body?.raised, { fieldName: "Suma strânsă", allowZero: true });
       const goal = parseAmount(body?.goal, { fieldName: "Obiectivul", allowZero: false });
-      const payload = JSON.stringify({ raised, goal });
+      const transfer_year =
+        body?.transfer_year !== undefined
+          ? parseYear(body.transfer_year)
+          : existing.transfer_year;
+      const transfer_goal =
+        body?.transfer_goal !== undefined
+          ? parseAmount(body.transfer_goal, { fieldName: "Obiectivul transferurilor", allowZero: false })
+          : existing.transfer_goal;
+      const monthly_transfers =
+        body?.monthly_transfers !== undefined
+          ? parseMonthlyTransfers(body.monthly_transfers)
+          : existing.monthly_transfers;
+      const payload = JSON.stringify({ raised, goal, transfer_year, transfer_goal, monthly_transfers });
 
       const upsert = () =>
         env.DB.prepare(
